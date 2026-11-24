@@ -3552,4 +3552,19 @@ Update (52511275), 2026-11-23 22:40: both RUNNING, GPUs 63-100% util. Lightning'
     DETR   epoch00 20:52 val_loss 0.651, epoch01 22:29 val_loss 0.587  -> ~97 min/epoch -> 15 ep end ~19:30 11-24 (36 h limit OK)
   (1000 px R50 52502097 is at val_cls 0.1136 at epoch01; val_cls is not comparable across architectures/scales -- context only.)
   Empty dirs training/checkpoints/52511275 and /52512566 are the non-zero-rank _run_id fallback (only rank 0 writes); harmless.
-Result (52511275): PENDING
+Result (52511275_0, DINOv3), checked 2026-11-24 16:35: COMPLETED 20h26m, exit 0:0, clean .err. 15 epochs, ~81 min each.
+  val_cls by epoch: 0.1205 0.0973 0.0902 0.0860 0.0916 0.0876 0.0829 0.0891 0.0861 0.0914 0.0846 0.0853 0.0849 0.0845 0.0847.
+  Min = epoch06 (0.0829), mid-cosine; epochs 10-14 flat ~0.0846. Checkpoint records input_size 1000. The log's post-training
+  zero-shot validate() "box recall 0.853 / precision 0.793" is DeepForest's per-tile mean -- NOT pooled box recall, not quoted.
+  Scoring epoch06 and epoch14 below. 52511275_1 (DETR) still running.
+Result (52511275_1): PENDING
+
+##  52645770(dinov3_e06) 52645776(dinov3_e14) — 2026-11-24 — submit_score_detector.sh, DINOv3 Phase 1 epoch06 (min val_cls) and epoch14 (final), branch detector-architecture-comparison @30ba9be
+Why: [architecture comparison] score the DINOv3 RetinaNet (6fc49164) against c6ecec12. Per checkpoint, at its recorded
+1000 px input: VALIDATION pooled recall/precision (eval_detection_checkpoint.py, test_max_empty_0_25.csv); density strata at
+equal precision 0.97; training-tile fit on dense_flock/phase0/0d_train_sample.csv; ZERO-SHOT threshold_sweep.py
+(pinned holdout + 2000-frame queue). Outputs: /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scores/<label>/.
+Next: compare with c6ecec12 at 800 (52344877 / 52121265) and at 1000 inference-only (dense-flock 0c, 52502538), and with the
+1000 px R50 retrain 52502097 once the dense-flock chat scores it -- that is the same-scale, same-data reference.
+Validation and zero-shot reported separately, size-binned.
+Result: PENDING

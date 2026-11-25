@@ -3574,4 +3574,16 @@ Result (52645770, dinov3_e06), checked 2026-11-24: FAILED 23m, exit 1 at step 2 
   VALIDATION pooled box recall / precision (IoU 0.4): 0.40 87.2/92.3  0.50 79.6/95.1  0.60 67.2/96.9  0.70 49.0/98.2  0.80 30.8/99.3.
   [c6ecec12@800, 52344877: 0.40 84.0/92.0  0.60 61.6/96.4  0.70 45.7/97.9]. Scorer fixed @4b3ae1e; steps 2-4 rerun as 52679157 (SKIP_VAL=1).
   52645776 (e14) still pending; picks up the fixed scorer at runtime.
-Result (52645776): PENDING
+Result (52645776 e14, 52679157 e06 steps 2-4), checked 2026-11-25: both COMPLETED exit 0:0; every predict step logged input
+  (1000,)/1000. Outputs architecture_comparison/scores/dinov3_e{06,14}/. Interpolated, one seed:
+  ZERO-SHOT recall at matched precision 80 / 85.4 / 90%:  c6ecec12@800 62.7 / 59.0 / 52.9 (ceiling 70.0)
+    c6ecec12@1000 61.3 / 56.4 / 47.0   R50 retrain@1000 e0cb9f95 60.4 / 55.6 / 48.0   DINOv3 e06 62.8 / 57.5 / 50.7 (71.0)
+    DINOv3 e14 63.3 / 57.5 / 50.4 (71.4). => beats same-scale R50 by ~+2 but does NOT clear the production gate (59.0 @85.4%).
+    Unpaired; no bootstrap yet.
+  VALIDATION @ precision 0.97, all / 11-20 / 21-50: R50@1000 62.3 / 43.2 / 37.7; c6ecec12@1000 62.4 / 44.2 / 41.3;
+    DINOv3 e06 66.5 / 53.4 / 43.8; e14 66.0 / 51.3 / 41.9.
+  TRAINING-tile fit (0d sample) @ precision 0.97, all / 11-20 / 21-50: R50@1000 17.2 / 22.1 / 16.0; c6ecec12@1000 19.2 / 22.8 / 18.0;
+    DINOv3 e06 21.5 / 25.3 / 21.3; e14 22.5 / 27.3 / 22.8 -> DINOv3 fits its own flock tiles better at equal precision
+    (at a fixed 0.70 it is LOWER, 30.9 vs 34.8 at 11-20: its scores sit lower, so fixed thresholds are not comparable).
+Result (52679158 DETR e12): FAILED in 50 s -- eval_detection_checkpoint.py printed m.model.score_thresh, which the DETR wrapper
+  lacks. Logging fixed; rescoring as 52695755.

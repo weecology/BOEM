@@ -3557,7 +3557,9 @@ Result (52511275_0, DINOv3), checked 2026-11-24 16:35: COMPLETED 20h26m, exit 0:
   Min = epoch06 (0.0829), mid-cosine; epochs 10-14 flat ~0.0846. Checkpoint records input_size 1000. The log's post-training
   zero-shot validate() "box recall 0.853 / precision 0.793" is DeepForest's per-tile mean -- NOT pooled box recall, not quoted.
   Scoring epoch06 and epoch14 below. 52511275_1 (DETR) still running.
-Result (52511275_1): PENDING
+Result (52511275_1, Deformable DETR), checked 2026-11-24 20:40: COMPLETED 1d00h34m, exit 0:0, clean .err. 15 epochs ~97 min.
+  val_loss 0.651 0.587 0.572 0.606 0.549 0.515 0.498 0.473 0.442 0.460 0.428 0.434 0.405 0.413 0.406; min epoch12 (0.4053), flat to e14.
+  Checkpoints training/checkpoints/5b01a721da604e5da5177ae248f61d20/. Scoring epoch12: job 52679158.
 
 ##  52645770(dinov3_e06) 52645776(dinov3_e14) — 2026-11-24 — submit_score_detector.sh, DINOv3 Phase 1 epoch06 (min val_cls) and epoch14 (final), branch detector-architecture-comparison @30ba9be
 Why: [architecture comparison] score the DINOv3 RetinaNet (6fc49164) against c6ecec12. Per checkpoint, at its recorded
@@ -3567,4 +3569,9 @@ equal precision 0.97; training-tile fit on dense_flock/phase0/0d_train_sample.cs
 Next: compare with c6ecec12 at 800 (52344877 / 52121265) and at 1000 inference-only (dense-flock 0c, 52502538), and with the
 1000 px R50 retrain 52502097 once the dense-flock chat scores it -- that is the same-scale, same-data reference.
 Validation and zero-shot reported separately, size-binned.
-Result: PENDING
+Result (52645770, dinov3_e06), checked 2026-11-24: FAILED 23m, exit 1 at step 2 -- density_strata.py report() KeyError 'tp'
+  (matched_precision rows had no tp column; same bug upstream on dense-flock-diagnostics). Step 1 OK at input (1000,)/1000.
+  VALIDATION pooled box recall / precision (IoU 0.4): 0.40 87.2/92.3  0.50 79.6/95.1  0.60 67.2/96.9  0.70 49.0/98.2  0.80 30.8/99.3.
+  [c6ecec12@800, 52344877: 0.40 84.0/92.0  0.60 61.6/96.4  0.70 45.7/97.9]. Scorer fixed @4b3ae1e; steps 2-4 rerun as 52679157 (SKIP_VAL=1).
+  52645776 (e14) still pending; picks up the fixed scorer at runtime.
+Result (52645776): PENDING

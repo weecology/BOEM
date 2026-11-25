@@ -3587,3 +3587,12 @@ Result (52645776 e14, 52679157 e06 steps 2-4), checked 2026-11-25: both COMPLETE
     (at a fixed 0.70 it is LOWER, 30.9 vs 34.8 at 11-20: its scores sit lower, so fixed thresholds are not comparable).
 Result (52679158 DETR e12): FAILED in 50 s -- eval_detection_checkpoint.py printed m.model.score_thresh, which the DETR wrapper
   lacks. Logging fixed; rescoring as 52695755.
+
+## 52696169 — 2026-11-25 — submit_dinov3_size_sweep.sh array 0-1 (800, 1200; hpg-b200, 1 GPU, 16 CPU, 10h), branch detector-architecture-comparison @ebf1310
+Why: [architecture comparison] paired zero-shot bootstrap (dense-flock chat): DINOv3 e14@1000 beats same-scale R50@1000 at every
+precision (+2.0 [+0.6,+3.5] at 85.4%), ties production c6ecec12@800 at 80% / 85.4% (-1.2 [-2.9,+0.3]) and loses at 90%
+(-2.8 [-4.8,-1.3]). Every model loses zero-shot going 800 -> 1000, increasingly at high precision, so predict DINOv3 (trained at
+1000) at 800 (production 800/1333) and 1200. Uses the dense-flock input_size_sweep.py (37732b5) from this worktree: validation
+strata, zero-shot sweep, July review load (production gates 0.60), cost. Outputs dense_flock/size_sweep/dinov3_e14/in{800,1200}/.
+Next: `input_size_sweep.py aggregate dinov3_e14` + paired bootstrap vs c6ecec12@800; gate = beat 59.0 at 85.4% (paired CI > 0).
+Result: PENDING

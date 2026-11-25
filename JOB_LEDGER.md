@@ -3595,4 +3595,20 @@ precision (+2.0 [+0.6,+3.5] at 85.4%), ties production c6ecec12@800 at 80% / 85.
 1000) at 800 (production 800/1333) and 1200. Uses the dense-flock input_size_sweep.py (37732b5) from this worktree: validation
 strata, zero-shot sweep, July review load (production gates 0.60), cost. Outputs dense_flock/size_sweep/dinov3_e14/in{800,1200}/.
 Next: `input_size_sweep.py aggregate dinov3_e14` + paired bootstrap vs c6ecec12@800; gate = beat 59.0 at 85.4% (paired CI > 0).
+Result (52696169_0/_1), checked 2026-11-25: both FAILED exit 1 at the July step: CropModel.forward() got an unexpected
+  keyword argument 'metadata' -- the pipeline's classifier call needs friendly-beaver CropModel (PR #1334), absent from this
+  worktree's PR #1473 venv (the load-only CPU check passed; prediction does not). Validation predictions and the zero-shot sweep
+  finished at the right sizes (logged 800/1333 and 1200/1200). No July review load for DINOv3 until #1473 + #1334 share a ref.
+  ZERO-SHOT paired frame bootstrap vs c6ecec12@800 (input_size_sweep.py paired, 904a975), recall diff at precision 80/85.4/90%:
+    DINOv3 e14@800   -0.5 [-1.7,+0.6] / -1.7 [-3.5,-0.1] / -3.4 [-5.4,-1.6]
+    DINOv3 e14@1000  +0.7 [-1.0,+2.4] / -1.2 [-2.9,+0.3] / -2.8 [-4.8,-1.3]
+    DINOv3 e14@1200  +1.2 [-0.4,+2.9] / -3.5 [-5.4,-1.6] / -9.3 [-11.9,-7.2]
+  => DINOv3 does not clear the production zero-shot gate at any input size; best at its training size (1000).
+
+
+## 52755339 — 2026-11-25 — threshold_sweep.py DETR epoch12 zero-shot only (sbatch --wrap, hpg-b200, 1 GPU, 4h), branch detector-architecture-comparison
+Why: 52695755 (DETR e12 scoring) finished validation, strata and 0d train fit, then FAILED in the zero-shot step on my own
+logging line (threshold_sweep.py printed m.model.transform; the DETR wrapper has none). Fixed (detection.input_size); this
+reruns only step 4. Outputs architecture_comparison/scores/detr_e12/threshold_sweep_detr_e12.json.
+Next: paired bootstrap vs c6ecec12@800 and vs e0cb9f95@1000; DETR's validation / train-fit tables are already in detr_e12/.
 Result: PENDING

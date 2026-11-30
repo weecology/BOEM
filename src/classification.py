@@ -92,7 +92,8 @@ def map_dolphin_family_labels(labels: pd.Series) -> pd.Series:
 
 def _temperature_forward(self, x, metadata=None):
     """CropModel.forward with the logits divided by the model's fitted temperature."""
-    return CropModel.forward(self, x, metadata=metadata) / self._temperature
+    kwargs = {} if metadata is None else {"metadata": metadata}  # upstream main has no metadata arg
+    return CropModel.forward(self, x, **kwargs) / self._temperature
 
 
 def apply_temperature(model, temperature):

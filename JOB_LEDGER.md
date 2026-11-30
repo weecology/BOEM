@@ -3612,3 +3612,13 @@ logging line (threshold_sweep.py printed m.model.transform; the DETR wrapper has
 reruns only step 4. Outputs architecture_comparison/scores/detr_e12/threshold_sweep_detr_e12.json.
 Next: paired bootstrap vs c6ecec12@800 and vs e0cb9f95@1000; DETR's validation / train-fit tables are already in detr_e12/.
 Result: PENDING
+
+## 53559406 — 2026-11-30 — slurm/submit_scale_probe.sh array 0-16 (hpg-b200, 1 GPU each, 6h), branch detector-architecture-comparison @9603a87
+Why: [scale robustness S0, docs/scale_robustness_plan.md] DETR's zero-shot gap is low scores on >128 px birds (21% of Gulf
+zero-shot GT, 1.4% of training). Ben 2026-11-30: IoU 0.3 is now the primary detection metric (0.4 alongside); probe with
+inference only before any augmentation training. Tasks: 0-3 zoom probe (3,000 validation tiles, seed 0, shown 1/1.5/2/3x
+larger) for R50 prod c6ecec12, R50@1000 e0cb9f95, DINOv3 e14, DETR e12; 4-12 zero-shot with 1250/1500/2000 px patches resized to
+1000 (0.8/0.67/0.5x) for c6ecec12, DINOv3 e14, DETR e12; 13-16 DETR zero-shot at epochs 03/06/09/14. Zero-shot at --iou 0.3,
+queue sample 500. Outputs /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scale_probe/{zoom,downscale,detr_epochs}/.
+Next: `zoom_probe.py --score scale_probe/zoom/*`; rescore downscale/epochs at matched precision 85.4/90% by GT size, IoU 0.3 and
+0.4, paired frame bootstrap vs c6ecec12@800. Decide whether a downscale beats production and whether S1 augmentation runs are needed.

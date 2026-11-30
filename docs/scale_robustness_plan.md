@@ -69,4 +69,4 @@ Plot dose vs response, and dose vs cost, across arms and epochs. That plot is th
 ## Decisions for Ben
 1. **Decided 2026-11-30: IoU 0.3 is the primary detection metric**, IoU 0.4 reported alongside.
 2. **Decided 2026-11-30: run S0 first** (job 53559406, slurm/submit_scale_probe.sh).
-3. Monitor size-reweighted validation recall instead of val_loss / val_cls for checkpoint selection in S1?
+3. **Decided 2026-11-30: keep val_loss / val_cls checkpoint selection in S1** (change only the augmentations). Size-reweighted validation recall is reported as a metric, not used to pick checkpoints.

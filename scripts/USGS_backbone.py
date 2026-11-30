@@ -1,4 +1,5 @@
 from deepforest import main
+from deepforest.models.retinanet import RetinaNetHub
 import pandas as pd
 import os
 from pytorch_lightning.loggers import CometLogger
@@ -96,7 +97,8 @@ parser.add_argument(
     "--weights",
     default=None,
     help="HF repo to initialise from (non-retinanet). Defaults: retinanet_dinov3 -> "
-         "facebook/dinov3-vitl16-pretrain-sat493m, DeformableDetr -> SenseTime/deformable-detr.",
+         "facebook/dinov3-vitl16-pretrain-sat493m, DeformableDetr -> SenseTime/deformable-detr. "
+         "retinanet: omit for deepforest-bird (production), or coco / imagenet for general weights.",
 )
 parser.add_argument("--freeze-backbone", action="store_true", help="Freeze the encoder (FPN/heads still train).")
 parser.add_argument("--optimizer", default="SGD", choices=["SGD", "Adam", "AdamW"])
@@ -241,9 +243,19 @@ print("Number of empty images in test set:", test["empty_image"].sum())
 # score_thresh must be set via config_args here: it is baked into the torchvision
 # RetinaNet at model construction. Assigning m.config["score_thresh"] after this
 # point updates only the dict, not the live model.
-if args.architecture == "retinanet":
+if args.architecture == "retinanet" and args.weights is None:
     m = main.deepforest(config_args={"score_thresh": 0.4})
     m.load_model("weecology/deepforest-bird")
+elif args.architecture == "retinanet":
+    # General (non-bird) weights, fresh RetinaNet heads. model.name None makes DeepForest build its
+    # default: torchvision COCO_V1 ResNet-50 + FPN. imagenet keeps only the ImageNet ResNet-50 (random FPN).
+    m = main.deepforest(config_args={"model": {"name": None}, "num_classes": 1,
+                                     "label_dict": {"Object": 0}, "score_thresh": 0.4})
+    if args.weights == "imagenet":
+        c = m.config
+        m.model = RetinaNetHub(backbone_weights=None, num_classes=1, nms_thresh=c.nms_thresh,
+                               score_thresh=c.score_thresh, label_dict={"Object": 0},
+                               detections_per_img=c.detections_per_img, topk_candidates=c.topk_candidates)
 else:
     m = main.deepforest(config_args={
         "architecture": args.architecture,

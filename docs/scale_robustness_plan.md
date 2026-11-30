@@ -67,6 +67,6 @@ Smoke test before launch: boxes cut by a crop are clipped or dropped, and no zer
 Plot dose vs response, and dose vs cost, across arms and epochs. That plot is the box-size/augmentation relation.
 
 ## Decisions for Ben
-1. Adopt IoU 0.3 as the primary detection metric (IoU 0.4 reported alongside)?
-2. Run S0 (inference only) before any S1 training?
+1. **Decided 2026-11-30: IoU 0.3 is the primary detection metric**, IoU 0.4 reported alongside.
+2. **Decided 2026-11-30: run S0 first** (job 53559406, slurm/submit_scale_probe.sh).
 3. Monitor size-reweighted validation recall instead of val_loss / val_cls for checkpoint selection in S1?

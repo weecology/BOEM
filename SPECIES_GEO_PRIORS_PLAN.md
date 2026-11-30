@@ -224,3 +224,25 @@ human-verified vs unverified split in E1 is not possible here.
 - **Reading:** on real birds the classifier rarely names an out-of-range species. The eider
   failure was foam (detection), which a prior cannot fix. A GBIF prior at region grain has no
   headroom here; do not spend E3/E4 GPU time until the zero-box question is resolved.
+
+### E4a: SINR location encoder, BOEM vs GBIF vs both (2026-11-30, CPU, no SLURM job)
+
+Scripts: `scripts/geo_priors_gbif_points.py` (391,231 GBIF points, 73 classes, lat 24-47 / lon -100 to -60,
+2000-2026, up to 600 per class x month), `scripts/geo_priors_sinr.py <arm>` (SINR-style encoder: Fourier
+features of lat/lon/day -> 4 residual blocks (256) -> linear head, whose rows are the species embeddings;
+"assume negative, full" loss), `scripts/geo_priors_sinr_viz.py`. Outputs in `geo_priors/sinr/<arm>/`, figures in
+`geo_priors/sinr/figures/`. Scored as a prior (logit + lam * log presence) on 26,645 valid held-out boxes;
+encoders with BOEM data are trained WITHOUT the scored half's flights, and lam is tuned on the other half.
+
+| Arm | box acc f0 / f1 | macro f0 / f1 | Atlantic box | Gulf box (n=896) |
+|---|---|---|---|---|
+| baseline 0139af8c | 84.8 / 77.0 | 58.8 / 57.7 | 82.8 | 63.4 |
+| boem (9,193 rows) | 84.9 / 77.5 | 58.8 / 57.7 | 83.1 | 63.8 |
+| gbif | 84.5 / 79.0 | 60.2 / 62.1 | 83.5 | **57.3** |
+| **boem_gbif** | **85.9 / 80.9** | **60.5 / 61.3** | **84.7** | **69.2** |
+
+- BOEM labels alone carry no transferable range signal. GBIF alone helps the Atlantic but breaks GulfWest
+  (38 correct herring gulls -> kittiwake). Combined, the prior gains everywhere: +1 to +4 box, about +2 to +4 macro.
+- This is E4's encoder used post hoc. It is not yet fed into the CropModel metadata slot.
+- Caveats: lam picked at the grid edge (2.0) for one gbif fold; GBIF is coastal/eBird-biased, with few
+  offshore points; one BOEM training crop labelled *Somateria* sits off FL in July (likely a mislabel).

@@ -197,6 +197,12 @@ def train(model, train_annotations, test_annotations, train_image_dir, comet_log
 
     return model
 
+def _new_model(train_df: pd.DataFrame) -> main.deepforest:
+    """Untrained detector whose classes are the labels in train_df."""
+    label_dict = {value: index for index, value in enumerate(train_df.label.unique())}
+    return main.deepforest(config_args={"label_dict": label_dict, "num_classes": len(label_dict)})
+
+
 def preprocess_and_train(train_annotations, validation_annotations, train_image_dir, crop_image_dir, patch_size, patch_overlap, limit_empty_frac, checkpoint, checkpoint_dir, trainer_config, comet_logger=None):
     """Preprocess data and train model.
     
@@ -268,11 +274,9 @@ def preprocess_and_train(train_annotations, validation_annotations, train_image_
     elif os.path.exists(checkpoint_dir):
         loaded_model = get_latest_checkpoint(checkpoint_dir)
         if loaded_model is None:
-            label_dict = {value: index for index, value in enumerate(train_df.label.unique())}
-            loaded_model = main.deepforest(label_dict=label_dict)
+            loaded_model = _new_model(train_df)
     else:
-        label_dict = {value: index for index, value in enumerate(train_df.label.unique())}
-        loaded_model = main.deepforest(label_dict=label_dict)
+        loaded_model = _new_model(train_df)
 
     if train_annotations is not None:
         if validation_df is None or validation_df.empty:

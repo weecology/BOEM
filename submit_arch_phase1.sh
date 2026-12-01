@@ -14,6 +14,8 @@
 # Architecture comparison Phase 1 (Ben 2026-11-23: 2 B200 per arm, 15 epochs).
 #   0 = RetinaNet + DINOv3 ViT-L/16 sat493m, unfrozen (MillionTrees E007 recipe: SGD lr 0.02 @ batch 32, cosine, bf16, clip 1.0)
 #   1 = Deformable DETR, COCO init (AdamW 1e-4, wd 1e-4, cosine, clip 0.1)
+#   2 = task 1 with the ResNet-50 body swapped for deepforest-bird's (encoder/decoder stay COCO). Added 2026-11-30;
+#       submit alone with --array=2. Isolates bird pretraining under the DETR head (cf. R50 general-init 53568896).
 # Same data as production c6ecec12 (its own train_max_empty_0_10.csv / test_max_empty_0_25.csv, read as-is), same
 # augmentations, native 1000 px input. Batch 16 per GPU x 2 (DDP). Fixed 15-epoch cosine budget, no early stopping;
 # every epoch is checkpointed and the best is picked by the monitored validation loss within each run.
@@ -29,6 +31,8 @@ case $SLURM_ARRAY_TASK_ID in
           --exp-name arch_p1_dinov3_sat493m) ;;
   1) ARM=(--architecture DeformableDetr --optimizer AdamW --lr 0.0001 --weight-decay 0.0001
           --gradient-clip 0.1 --monitor val_loss --exp-name arch_p1_deformable_detr) ;;
+  2) ARM=(--architecture DeformableDetr --bird-backbone --optimizer AdamW --lr 0.0001 --weight-decay 0.0001
+          --gradient-clip 0.1 --monitor val_loss --exp-name arch_p1_deformable_detr_birdbackbone) ;;
 esac
 nvidia-smi -L
 # SMOKE=N (sbatch --export=ALL,SMOKE=512): same arms and DDP layout on N tiles per split, 3 epochs, scratch dir.

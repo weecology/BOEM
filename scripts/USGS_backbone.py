@@ -100,6 +100,12 @@ parser.add_argument(
          "facebook/dinov3-vitl16-pretrain-sat493m, DeformableDetr -> SenseTime/deformable-detr. "
          "retinanet: omit for deepforest-bird (production), or coco / imagenet for general weights.",
 )
+parser.add_argument(
+    "--bird-backbone",
+    action="store_true",
+    help="DeformableDetr only: replace its COCO ResNet-50 with weecology/deepforest-bird's ResNet-50 body "
+         "(all 265 tensors map 1:1); the transformer encoder/decoder keep their COCO weights.",
+)
 parser.add_argument("--freeze-backbone", action="store_true", help="Freeze the encoder (FPN/heads still train).")
 parser.add_argument("--optimizer", default="SGD", choices=["SGD", "Adam", "AdamW"])
 parser.add_argument("--weight-decay", type=float, default=0.0)
@@ -265,6 +271,13 @@ else:
         "score_thresh": 0.4,
         "train": {"freeze_backbone": args.freeze_backbone},
     })
+if args.bird_backbone:
+    bird = main.deepforest(config_args={"score_thresh": 0.4})
+    bird.load_model("weecology/deepforest-bird")
+    body = {k.removeprefix("backbone.body."): v for k, v in bird.model.state_dict().items()
+            if k.startswith("backbone.body.")}
+    result = m.model.net.model.backbone.model.load_state_dict(body, strict=True)
+    print(f"Loaded deepforest-bird ResNet-50 body into {args.architecture}: {len(body)} tensors, {result}")
 if args.input_size is not None:
     detection.set_input_size(m, args.input_size)
 print(f"Model {args.architecture} ({type(m.model).__name__}), input resize {detection.input_size(m)}")
@@ -339,6 +352,7 @@ if args.max_test_empty_fraction is not None:
 comet_logger.experiment.log_parameter("input_size", args.input_size or 800)
 comet_logger.experiment.log_parameter("architecture", args.architecture)
 comet_logger.experiment.log_parameter("weights", args.weights or DEFAULT_WEIGHTS.get(args.architecture, "weecology/deepforest-bird"))
+comet_logger.experiment.log_parameter("bird_backbone", args.bird_backbone)
 comet_logger.experiment.log_parameter("optimizer", args.optimizer)
 comet_logger.experiment.log_parameter("cosine", args.cosine)
 comet_logger.experiment.log_parameter("monitor", args.monitor)

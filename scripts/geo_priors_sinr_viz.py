@@ -1,7 +1,7 @@
 """Figures for the SINR location encoders (geo_priors_sinr.py): species embeddings, range maps, location embedding.
 
 Usage: python geo_priors_sinr_viz.py boem gbif boem_gbif   (any arms that have sinr_full.pt)
-Writes PNGs to geo_priors/sinr/figures/.
+Writes PNGs to geo_priors/sinr/figures/<arm1>_vs_<arm2>.../.
 """
 import sys
 from pathlib import Path
@@ -18,7 +18,7 @@ from sklearn.manifold import TSNE
 ARMS = sys.argv[1:]
 import geo_priors_sinr as G
 
-FIG = G.D / "sinr" / "figures"
+FIG = G.D / "sinr" / "figures" / "_vs_".join(ARMS)
 FIG.mkdir(parents=True, exist_ok=True)
 coast = gpd.read_file(G.D / "ne" / "ne_50m_coastline.shp").cx[G.LON[0]:G.LON[1], G.LAT[0]:G.LAT[1]]
 
@@ -37,7 +37,7 @@ GROUPS = {
 group_of = {g: grp for grp, genera in GROUPS.items() for g in genera}
 groups = [group_of[c.split()[0]] for c in G.classes]
 palette = dict(zip(GROUPS, plt.cm.tab20.colors[::2] + plt.cm.tab20.colors[1::2]))
-MAP_SPECIES = ["Somateria mollissima", "Morus bassanus", "Thalasseus maximus", "Pelecanus occidentalis",
+MAP_SPECIES = ["Halichoerus grypus", "Somateria mollissima", "Morus bassanus", "Thalasseus maximus", "Pelecanus occidentalis",
                "Melanitta perspicillata", "Gavia immer", "Larus argentatus", "Fregata magnificens"]
 MONTHS = {"Jan": 15, "Apr": 105, "Jul": 196, "Oct": 288}
 

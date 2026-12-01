@@ -9,8 +9,9 @@ location is a weak negative, and every class is negative at a uniformly random l
 
 Evaluation reuses E2: held-out human boxes, cached 0139af8c logits, adjusted = logit + lam * log sigma(z).
 Encoders that see BOEM data are trained once per flight half, WITHOUT that half's flights, and scored on it;
-lam is tuned on the other half. Usage: python geo_priors_sinr.py boem|gbif|boem_gbif
+lam is tuned on the other half. Usage: python geo_priors_sinr.py boem|gbif|boem_gbif [jitter_degrees]
 """
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from torch import nn
 D = Path("/blue/ewhite/b.weinstein/BOEM/geo_priors")
 LAT, LON = (24.0, 47.0), (-100.0, -60.0)
 torch.manual_seed(0)
-torch.set_num_threads(2)
+torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", 2)))
 
 classes = (D / "eval_classes_0139af8c.txt").read_text().split("\n")
 cidx = {c: i for i, c in enumerate(classes)}
@@ -75,21 +76,26 @@ class SINR(nn.Module):
         return self.head(self.encoder(feats))
 
 
-def train(df: pd.DataFrame, epochs: int = 30, pos_weight: float = 16.0) -> SINR:
+def train(df: pd.DataFrame, epochs: int = 30, pos_weight: float = 16.0, jitter: float = 0.0) -> SINR:
+    """jitter: s.d. in degrees of Gaussian noise added to every presence point each batch (spatial coarsening)."""
     model = SINR()
     opt = torch.optim.Adam(model.parameters(), lr=5e-4, weight_decay=1e-5)
-    feats, y = features(df.lat, df.lon, df.doy), torch.as_tensor(df.label.map(cidx).to_numpy())
+    coords = torch.as_tensor(df[["lat", "lon", "doy"]].to_numpy(np.float32))
+    y = torch.as_tensor(df.label.map(cidx).to_numpy())
     # rebalance the two sources so GBIF's volume does not drown BOEM's at-sea records
     w = torch.as_tensor(np.where(df.src == "boem", 1.0 / max((df.src == "boem").mean(), 1e-9),
                                  1.0 / max((df.src == "gbif").mean(), 1e-9)), dtype=torch.float32)
     sampler = torch.utils.data.WeightedRandomSampler(w, num_samples=len(df), replacement=True)
-    loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(feats, y), batch_size=1024, sampler=sampler)
+    loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(coords, y), batch_size=1024, sampler=sampler)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs * len(loader))
     for epoch in range(epochs):
         model.train()
         total = 0.0
-        for xb, yb in loader:
+        for cb, yb in loader:
             n = len(yb)
+            lat = cb[:, 0].numpy() + np.random.normal(0, jitter, n)
+            lon = cb[:, 1].numpy() + np.random.normal(0, jitter, n) / np.cos(np.radians(lat))
+            xb = features(lat, lon, cb[:, 2].numpy())
             rand = features(np.random.uniform(*LAT, n), np.random.uniform(*LON, n), np.random.uniform(1, 366, n))
             p = torch.sigmoid(model(torch.cat([xb, rand])))
             p_obs, p_rand = p[:n], p[n:]
@@ -113,8 +119,8 @@ def log_presence(model: SINR, lat, lon, day) -> np.ndarray:
     return torch.nn.functional.logsigmoid(model(features(lat, lon, day))).numpy()
 
 
-def main(ARM: str):
-    OUT = D / "sinr" / ARM
+def main(ARM: str, jitter: float = 0.0):
+    OUT = D / "sinr" / (ARM if jitter == 0 else f"{ARM}_j{jitter:g}")
     OUT.mkdir(parents=True, exist_ok=True)
     data = pd.concat([load() for load in {"boem": [load_boem], "gbif": [load_gbif],
                                           "boem_gbif": [load_boem, load_gbif]}[ARM]])
@@ -128,7 +134,8 @@ def main(ARM: str):
     boxes, logits = boxes[valid].reset_index(drop=True), logits[valid]
     y = boxes.label.map(cidx).to_numpy()
     fold = fold_of(boxes.flight.fillna(boxes.basename))
-    LAMS = [0.0, 0.1, 0.25, 0.5, 1.0, 2.0]
+    LAMS = [0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0]
+    EPS = [0.0, 1e-3, 1e-2, 0.05, 0.2]
 
     def metrics(z, mask):
         pred, yy = z[mask].argmax(1), y[mask]
@@ -138,23 +145,26 @@ def main(ARM: str):
     prior = np.zeros_like(logits)
     for f in (0, 1):
         print(f"fold {f}: training encoder without fold-{f} BOEM flights", flush=True)
-        m = train(data[data.fold != f])
+        m = train(data[data.fold != f], jitter=jitter)
         sel = fold == f
         prior[sel] = log_presence(m, boxes.lat[sel], boxes.lon[sel], doy(boxes.date[sel]))
     np.save(OUT / "eval_log_presence.npy", prior)
 
-    rows = [{"lam": lam, "fold": f, **dict(zip(["box_acc", "macro_acc"], metrics(logits + lam * prior, fold == f)))}
-            for lam in LAMS for f in (0, 1)]
+    adj = lambda lam, eps: logits + lam * np.maximum(prior, np.log(eps) if eps else -np.inf)
+    rows = [{"lam": lam, "eps": eps, "fold": f,
+             **dict(zip(["box_acc", "macro_acc"], metrics(adj(lam, eps), fold == f)))}
+            for lam in LAMS for eps in EPS for f in (0, 1)]
     res = pd.DataFrame(rows)
     res.to_csv(OUT / "lam_sweep.csv", index=False)
-    lines = [f"arm {ARM}: {len(boxes):,} valid held-out boxes, baseline = 0139af8c logits",
+    lines = [f"arm {OUT.name}: {len(boxes):,} valid held-out boxes, baseline = 0139af8c logits",
              f"location-only top-1 (encoder alone): box {metrics(prior, np.ones(len(y), bool))[0]:.4f}"]
     tuned = np.zeros_like(logits)
     for f in (0, 1):
-        lam = res[res.fold == 1 - f].sort_values("macro_acc").lam.iloc[-1]
-        tuned[fold == f] = logits[fold == f] + lam * prior[fold == f]
+        best = res[res.fold == 1 - f].sort_values("macro_acc").iloc[-1]
+        lam, eps = best.lam, best.eps
+        tuned[fold == f] = adj(lam, eps)[fold == f]
         b, t = metrics(logits, fold == f), metrics(tuned, fold == f)
-        lines.append(f"fold {f}: lam={lam} (tuned on other half) box {b[0]:.4f}->{t[0]:.4f}  macro {b[1]:.4f}->{t[1]:.4f}")
+        lines.append(f"fold {f}: lam={lam} eps={eps} (tuned on other half) box {b[0]:.4f}->{t[0]:.4f}  macro {b[1]:.4f}->{t[1]:.4f}")
     for region in ["Atlantic", "Gulf"]:
         r = (boxes.region == region).to_numpy()
         b, t = metrics(logits, r), metrics(tuned, r)
@@ -164,9 +174,9 @@ def main(ARM: str):
 
     # ---- full-data encoder for the visualizations ----
     print("training full encoder for visualizations", flush=True)
-    model = train(data)
+    model = train(data, jitter=jitter)
     torch.save(model.state_dict(), OUT / "sinr_full.pt")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.0)

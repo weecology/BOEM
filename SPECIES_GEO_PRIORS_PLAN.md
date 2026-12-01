@@ -246,3 +246,24 @@ encoders with BOEM data are trained WITHOUT the scored half's flights, and lam i
 - This is E4's encoder used post hoc. It is not yet fed into the CropModel metadata slot.
 - Caveats: lam picked at the grid edge (2.0) for one gbif fold; GBIF is coastal/eBird-biased, with few
   offshore points; one BOEM training crop labelled *Somateria* sits off FL in July (likely a mislabel).
+
+### E4b: spatial scale (2026-11-30, job 53580170 + CPU range-mask sweep)
+
+Blur = Gaussian jitter on every BOEM+GBIF training point (`geo_priors_sinr.py boem_gbif <sigma>`). Held-out means of halves:
+
+| Prior | box | macro | Gulf box |
+|---|---|---|---|
+| none | 80.9 | 58.2 | 63.4 |
+| encoder, sigma 0 | 83.4 | 61.1 | 69.0 |
+| encoder, sigma 1 deg | **84.2** | 60.3 | 66.1 |
+| encoder, sigma 2.5 deg | 83.5 | 59.0 | 66.0 |
+| encoder, sigma 5 deg | 83.3 | 58.4 | 65.4 |
+| binary range mask, 0.5 deg cells (`geo_priors_range_mask.py`) | 81.8 | 59.3 | - |
+| binary range mask, 5 deg cells (full-sample best) | 81.0 | 58.3 | - |
+
+- A probability floor (eps 1e-3 to 0.2) never helped. Blur spreads probability thinner instead of widening ranges.
+- The 5 deg yes/no mask is safe (rules out the true species in 0.02% of boxes) but gains nothing: on real birds the
+  classifier rarely makes range-scale errors (consistent with E1). The gain is within-range, nearshore vs offshore by season.
+- Every resolution keeps grey seal at ~0 in the Gulf. The test set is inside the surveyed range, so it cannot reward
+  tolerance of new locations. Next: a held-out-region test (drop GulfEast BOEM data from the encoder, score GulfEast).
+- Probable BOEM mislabels: *Somateria* off FL in July; *Halichoerus grypus* on the TX coast (Jan) and in the FL Keys (Jul).

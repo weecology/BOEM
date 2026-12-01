@@ -3622,3 +3622,72 @@ larger) for R50 prod c6ecec12, R50@1000 e0cb9f95, DINOv3 e14, DETR e12; 4-12 zer
 queue sample 500. Outputs /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scale_probe/{zoom,downscale,detr_epochs}/.
 Next: `zoom_probe.py --score scale_probe/zoom/*`; rescore downscale/epochs at matched precision 85.4/90% by GT size, IoU 0.3 and
 0.4, paired frame bootstrap vs c6ecec12@800. Decide whether a downscale beats production and whether S1 augmentation runs are needed.
+
+## 53568334 — 2026-11-30 — slurm/submit_r50_general_init.sh SMOKE=256 array 0-1 (hpg-b200, 1 GPU, 1h), branch detector-architecture-comparison @c846247
+Why: [architecture comparison, backbone-init control] Ben: production R50 and the R50@1000 retrain e0cb9f95 both start from
+weecology/deepforest-bird (a general bird detector), while DINOv3 starts from sat493m and DETR from COCO, so "nothing beats
+production" may be bird pretraining, not architecture. New arm: e0cb9f95's recipe exactly (batch 64, lr 0.001, ReduceLROnPlateau,
+early stop 5, 30 ep, native 1000 px, c6ecec12's split files as-is, same augs) with only the init changed:
+task 0 = COCO_V1 ResNet-50+FPN, fresh heads (DeepForest default); task 1 = ImageNet ResNet-50 only, random FPN+heads.
+CPU check: same RetinaNetHub, anchors and 11 frozen stem/layer1 params as the bird init; weights differ as intended.
+Worktree venv (DeepForest main + #1473), not the friendly-beaver venv e0cb9f95 used -- a minor second variable.
+This is the 256-tile, 3-epoch smoke run; it confirms the plumbing and that detection.load reloads a model.name=None checkpoint.
+Next: if both tasks pass and the checkpoint reloads, submit the full array.
+Result (53568334), checked 2026-11-30: both COMPLETED exit 0:0 (2m08s coco, 1m50s imagenet); logged input (1000,1000); train,
+  val and zero-shot steps ran (zero-shot recall 0.0 is expected: fresh heads after 3 epochs on 256 tiles score nothing above 0.4).
+  Smoke checkpoints sit in node /tmp, so reload was checked locally instead: a model.name=None Lightning checkpoint reloads through
+  detection.load with the trained weights (marker bias kept), label Object, input (1000,1000). Full array submitted: 53568896.
+
+## 53568896 — 2026-11-30 — slurm/submit_r50_general_init.sh array 0-1 (hpg-b200, 1 GPU, 16 CPU, 120GB, 48h), branch detector-architecture-comparison @c846247
+Why: [architecture comparison, backbone-init control] full runs of the 53568334 arm: R50 RetinaNet with e0cb9f95's recipe at 1000 px,
+init = 0 COCO_V1 ResNet-50+FPN / 1 ImageNet ResNet-50 (no deepforest-bird pretraining). Comet names r50_init_{coco,imagenet}_1000.
+Next: ~30-35 min/epoch, so <=17 h for 30 epochs (early stop 5). Then score the min val_cls epoch per run with submit_score_detector.sh
+(validation pooled + density strata, 0d train fit, zero-shot) at IoU 0.3 (primary) and 0.4, paired frame bootstrap vs e0cb9f95@1000 (the
+cost of dropping bird pretraining) and vs DINOv3 e14 / DETR e12 (architecture with no bird pretraining on either side).
+Result: PENDING
+
+## 53579966 (smoke) → 53579967 (full, afterok) — 2026-11-30 — submit_arch_phase1.sh --array=2 (hpg-b200, 2 GPU DDP, 36h), branch detector-architecture-comparison @2950ef5
+Why: [architecture comparison, backbone-init 2x2] Ben: put the general bird detector's ResNet-50 into Deformable DETR. HF
+SenseTime/deformable-detr uses a timm ResNet-50; all 265 deepforest-bird backbone.body tensors load 1:1 (strict, CPU-verified),
+encoder/decoder keep COCO weights, same frozen stem/layer1 as the COCO arm. Recipe identical to 52511275_1 (DETR COCO, 5b01a721):
+AdamW 1e-4, wd 1e-4, cosine 15 ep, clip 0.1, batch 16x2, native 1000 px, c6ecec12's split files, monitor val_loss. Fills the
+missing cell of {RetinaNet, DETR} x {bird R50, general R50}: e0cb9f95 / 53568896 / 5b01a721 / this.
+Smoke = 256 tiles, 3 epochs; full run starts only if it exits 0. Expect ~97 min/epoch -> ~25 h.
+Next: score min-val_loss epoch with submit_score_detector.sh; paired frame bootstrap vs DETR-COCO e12 (value of bird pretraining under
+the DETR head) and vs e0cb9f95 (head/neck with backbone weights fixed). IoU 0.3 primary, 0.4 alongside; validation and zero-shot
+separately, by box size (watch >128 px marine animals, DETR-COCO's zero-shot hole).
+Result (53579966 smoke), checked 2026-11-30: COMPLETED 3m23s exit 0:0. Both DDP ranks logged "Loaded deepforest-bird ResNet-50
+  body into DeformableDetr: 265 tensors, All keys matched"; input (1000,1000); train/val/zero-shot ran (near-zero recall expected at
+  256 tiles x 3 epochs). Full run 53579967 released from the dependency, PENDING (Priority).
+
+## 53580170 — 2026-11-30 — slurm/submit_sinr_jitter.sh array 0-3 (hpg-default, 16 CPU, 6h), branch species-geo-priors (worktree)
+Why: [geo priors] the BOEM+GBIF SINR encoder (E4a, CPU run in-session, b7b7b73) gives +1-4 box / +2-4 macro as a post-hoc prior,
+but its ranges are coast-tight. User wants a coarse "can it occur here at all" prior. Jitter every presence point by
+N(0, sigma) degrees, sigma in {0, 1, 2.5, 5}; also sweep a probability floor eps in {0, 1e-3, 1e-2, 0.05, 0.2}, with lam and eps
+tuned on the other flight half. sigma=0 reruns geo_priors/sinr/boem_gbif (overwrites the in-session result with the eps sweep added).
+Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/sinr/boem_gbif{,_j1,_j2.5,_j5}/report.txt
+Next: range maps per sigma (royal tern, grey seal, gannet, eider) + an HTML artifact for the user.
+
+## 53583437 (smoke) → 53583438 (train, afterok) → 53583439 (score, aftercorr) → 53583440 (summary, afterany) — 2026-11-30 — DETR recipe ablation, branch detr-recipe-ablation @824d0a1 (worktree .claude/worktrees/detr-recipe-ablation)
+Why: [DETR box-size audit] Ben: measure what each Deformable DETR paper-recipe setting buys, without changing defaults. DETR
+5b01a721 ties R50/DINOv3 on birds and leads below 32 px, but zero-shot it gets ~0-1% of dolphins and 0% of rays (R50/DINOv3 ~48% / ~30%):
+it localises them but scores them 0.1-0.3. The audit found 3 HF defaults that depart from the paper: auxiliary_loss off (only the last
+of 6 decoder layers is supervised), class weight 1 (paper 2), no box refinement (sampling offsets do not scale with box size).
+RetinaNet also gives a >128 px box ~28 positive anchors vs DETR's 1 Hungarian match (1.1% of training GT is >128 px).
+Arms (array 0-4, 2 B200 DDP each, 40 h): 0 base (new seed = noise floor vs 5b01a721), 1 aux (--detr-aux-loss), 2 cls2
+(--detr-class-weight 2: class_cost 2, box coefs /2 since HF hard-codes loss_ce=1), 3 refine (SenseTime/deformable-detr-with-box-refine),
+4 paper (all three). Everything else = 5b01a721 (AdamW 1e-4 wd 1e-4, cosine 15 ep, clip 0.1, 1000 px, 16x2, val_loss, same CSVs/augs).
+transformers 5.9 crashes loading the box-refine weights with 1 class; detection.meta_safe_tie_check works around it (CPU-verified:
+loss terms, save, reload with identical weights, predict). Plan: docs/detr_recipe_ablation.md on the branch.
+Smoke 53583437 = all 5 arms, 256 tiles, 3 ep; training starts only if all 5 exit 0. Scoring (per arm, best-val_loss epoch AND epoch 14,
+since val_loss is not comparable across arms): validation, density strata, 0d train fit, zero-shot sweep ->
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/detr_recipe/scores/detr_recipe_<arm>_<best|last>/. Summary ->
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/detr_recipe/summary_{best,last}.txt (scripts/size_taxon_recall.py: matched
+precision zero-shot 85.4% / val 95+97%, IoU 0.3 primary + 0.4, by size bin and taxon, paired frame bootstrap vs base) + min/epoch.
+Compute: ~250-300 B200-hours training + 5 x <=12 h 1-GPU scoring.
+Next: check smoke (each arm's "DETR recipe:" line shows the intended with_box_refine/auxiliary_loss/class_cost; aux arms log loss_ce_0..4).
+On completion: per setting, buys = arm - base on zero-shot dolphins / rays / >128 px / overall (IoU 0.3); costs = arm - base on
+validation <16 and 16-32 px + min/epoch. Count an effect only if it clears the bootstrap CI AND the base vs 5b01a721 seed gap.
+paper vs the sum of single effects = interaction. If one setting closes the marine gap, re-score it with the scale probe (S0) and
+consider it for the DETR arm of the architecture comparison.
+Result: PENDING

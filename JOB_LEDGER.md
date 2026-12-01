@@ -3690,4 +3690,14 @@ On completion: per setting, buys = arm - base on zero-shot dolphins / rays / >12
 validation <16 and 16-32 px + min/epoch. Count an effect only if it clears the bootstrap CI AND the base vs 5b01a721 seed gap.
 paper vs the sum of single effects = interaction. If one setting closes the marine gap, re-score it with the scale probe (S0) and
 consider it for the DETR arm of the architecture comparison.
-Result: PENDING
+Result (53583437 smoke), checked 2026-12-01: all 5 tasks COMPLETED exit 0:0 (2m11-2m14 plain, 3m35-3m37 box-refine), no Traceback.
+  "DETR recipe:" lines as intended: base refine F/aux F/class_cost 1; aux aux T; cls2 class_cost 2.0, bbox 2.5, giou 1.0; refine
+  with_box_refine T (box-refine weights loaded, no meta-tensor crash); paper refine T + aux T + cls 2.0/2.5/1.0. Aux arms (1, 4) log
+  loss_ce_0..4. Train 53583438 released: tasks 0-1 RUNNING, 2-4 PENDING (QOSGrpMemLimit, the group's memory quota; they start as
+  memory frees). Score 53583439 / summary 53583440 waiting on dependencies.
+Result (53583438 train / 53583439 score / 53583440 summary): PENDING
+Result (53580170, checked 2026-11-30): all 4 tasks COMPLETED (42-64 min). Held-out mean box / macro: sigma0 83.4/61.1,
+  sigma1 84.2/60.3, sigma2.5 83.5/59.0, sigma5 83.3/58.4 (baseline 80.9/58.2). eps floor never selected. Coarser = less macro gain;
+  1 deg best on box. A binary 5 deg range mask (CPU, geo_priors_range_mask.py) is safe but gains ~0. Write-up: SPECIES_GEO_PRIORS_PLAN.md E4b
+  (species-geo-priors @ worktree), artifact https://claude.ai/artifact/Nh26k5kHy37wA95iYHWSmu.
+Next: held-out-region test (GulfEast) to measure generalization to new locations.

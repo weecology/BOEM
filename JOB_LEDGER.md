@@ -3622,6 +3622,37 @@ larger) for R50 prod c6ecec12, R50@1000 e0cb9f95, DINOv3 e14, DETR e12; 4-12 zer
 queue sample 500. Outputs /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scale_probe/{zoom,downscale,detr_epochs}/.
 Next: `zoom_probe.py --score scale_probe/zoom/*`; rescore downscale/epochs at matched precision 85.4/90% by GT size, IoU 0.3 and
 0.4, paired frame bootstrap vs c6ecec12@800. Decide whether a downscale beats production and whether S1 augmentation runs are needed.
+Result (53559406), checked 2026-12-01: all 17 tasks COMPLETED exit 0:0 (8-32 min). Scored on CPU in-session:
+  zoom_probe.py --score -> scale_probe/zoom/zoom_probe_summary.csv; detr-recipe-ablation scripts/size_taxon_recall.py (500-frame
+  paired bootstrap vs c6ecec12@800 p1000) -> scale_probe/{downscale,detr_epochs}_summary_p{0.854,0.90}.{csv,txt}. ZERO-SHOT at 85.4%:
+  S0a ZOOM (VALIDATION tiles, IoU 0.3, precision 0.95; recall at 1/1.5/2/3x, retention at 2x): R50 prod .660/.754/.641/.277 (0.97),
+    R50@1000 .738/.760/.598/.266 (0.81), DINOv3 e14 .834/.776/.629/.258 (0.75), DETR e12 .856/.683/.431/.117 (0.50). DETR is the
+    most scale-fragile: shown 2x larger, its native 32-64 px birds fall .86->.34 and 64-128 .83->.28 (R50 prod .82->.62, .88->.76).
+    So DETR's size problem is not only dolphins; enlarged birds also collapse. Caveat: upsampled = blurrier, not truly larger.
+  S0b DOWNSCALE (ZERO-SHOT, 85.4%, IoU 0.3 / 0.4, vs R50 prod p1000 69.7 / 58.9): no arm beats production beyond the CI. R50 p1250
+    71.0 (+1.2 [-0.6,+3.0]) / 61.4 (+2.5 [-0.2,+6.1]); p2000 costs rays -18 at IoU 0.3. DINOv3 p2000 71.0 (+1.3 [-1.5,+4.5]).
+    DETR p1250 vs its own p1000: 65.8 vs 63.4 (IoU 0.3), 57.9 vs 47.0 (IoU 0.4, mostly better box fit on 32-128 px birds),
+    but dolphins stay 0.6-8% and rays 0-3% at every downscale; >128 px only 30 -> 37 at p2000. Same picture at 90% precision.
+  S0c DETR PER EPOCH (ZERO-SHOT, 85.4%, IoU 0.3): all 59.7/62.4/65.9/63.4/63.8 at e03/06/09/12/14; >128 px 24.9/34.6/35.8/30.0/29.6;
+    dolphins 2.4/7.7/8.3/1.2/0.6. The marine hole exists from epoch 3; it is not overfitting caused by val_loss selection. e09 is best
+    overall (-3.8 [-7.4,+0.5] vs R50 prod) and has a slight large-box peak, so val_loss picking e12 costs ~2.5 pts.
+Conclusions: (1) keep production at patch 1000 / input 800; no downscale clears the CI. (2) Shrinking the input does not fix DETR's
+  dolphins/rays, so the marine gap is not just apparent size. It points at the recipe/supervision (ablation 53583438 running) and
+  taxon rarity. (3) S1 augmentation is justified for DETR (half its recall lost at 2x zoom) but low priority for R50 prod (0.97 retention).
+Next: wait for the DETR recipe ablation; if no recipe arm fixes the marine animals, run S1-3 (oversample >64 px tiles) on DETR before S1-1/S1-2.
+Result (53559406, checked 2026-12-01): all 17 tasks COMPLETED exit 0, no Traceback. Zoom probe (tasks 0-3) ran 1/1.5/2/3x
+  on 3,000 val tiles (2x: 4,594 boxes; 3x: 4,580); predictions written, NOT YET SCORED (zoom_probe.py --score still to run).
+  Zero-shot (648 frames, 1,229 GT, 2 Gulf flights, IoU 0.3), best recall at precision >=85.4% / >=90% on the 0.05 threshold grid:
+    downscale  r50_prod c6ecec12: p1250 71.2/66.6  p1500 70.8/67.5  p2000 69.4/64.8
+               dinov3_e14:        p1250 69.4/66.0  p1500 70.2/64.4  p2000 70.8/68.2
+               detr_e12:          p1250 66.2/61.6  p1500 63.4/61.2  p2000 64.9/62.6
+    DETR epochs (native): e03 60.5/56.1  e06 60.9/56.5  e09 66.8/62.2  e14 63.2/60.4 (e09 best; later epochs lose recall)
+  80% recall is unreachable for every model except DETR e09/e14 (80.1-80.8% at thr 0.10, 11.6-14.2 FP/img).
+  CAVEAT: there is no native-1000 px sweep at IoU 0.3 for any model (the existing scores/* sweeps are IoU 0.4: dinov3_e14 56.1,
+  detr_e12 44.2 @P85.4), so these numbers do NOT yet say whether downscaling helps. The ranking R50 >= DINOv3 > DETR holds at every
+  downscale.
+Next: run a native (p1000) IoU 0.3 sweep for c6ecec12/dinov3_e14/detr_e12 as the baseline; score the zoom probe; break recall down by
+  GT size (>128 px) before deciding on S1 augmentation runs.
 
 ## 53568334 — 2026-11-30 — slurm/submit_r50_general_init.sh SMOKE=256 array 0-1 (hpg-b200, 1 GPU, 1h), branch detector-architecture-comparison @c846247
 Why: [architecture comparison, backbone-init control] Ben: production R50 and the R50@1000 retrain e0cb9f95 both start from
@@ -3644,6 +3675,10 @@ init = 0 COCO_V1 ResNet-50+FPN / 1 ImageNet ResNet-50 (no deepforest-bird pretra
 Next: ~30-35 min/epoch, so <=17 h for 30 epochs (early stop 5). Then score the min val_cls epoch per run with submit_score_detector.sh
 (validation pooled + density strata, 0d train fit, zero-shot) at IoU 0.3 (primary) and 0.4, paired frame bootstrap vs e0cb9f95@1000 (the
 cost of dropping bird pretraining) and vs DINOv3 e14 / DETR e12 (architecture with no bird pretraining on either side).
+Update, 2026-12-01 13:45: both RUNNING, ~46 min/epoch (slower than the 30-35 min guess), no errors. Checkpoints (by start time / epoch timing):
+  coco = training/checkpoints/aadbe037be6b4f9082ef84192caae40b, epoch25 done, min val_cls 0.0809 @e24; imagenet = 551908c6189648068a16cdd8a0a2b483,
+  epoch24 done, min 0.0818 @e22/e23. Neither early-stopped; 30 epochs end ~17:15 (coco) / ~17:05 (imagenet) today.
+  (bird-init e0cb9f95 reference ran the same recipe; val_cls is comparable WITHIN the R50 1000 px family only.)
 Result: PENDING
 
 ## 53579966 (smoke) → 53579967 (full, afterok) — 2026-11-30 — submit_arch_phase1.sh --array=2 (hpg-b200, 2 GPU DDP, 36h), branch detector-architecture-comparison @2950ef5
@@ -3659,6 +3694,10 @@ separately, by box size (watch >128 px marine animals, DETR-COCO's zero-shot hol
 Result (53579966 smoke), checked 2026-11-30: COMPLETED 3m23s exit 0:0. Both DDP ranks logged "Loaded deepforest-bird ResNet-50
   body into DeformableDetr: 265 tensors, All keys matched"; input (1000,1000); train/val/zero-shot ran (near-zero recall expected at
   256 tiles x 3 epochs). Full run 53579967 released from the dependency, PENDING (Priority).
+Update (53579967), 2026-12-01 13:45: RUNNING 18.5 h, ~98 min/epoch, clean .err. Checkpoints training/checkpoints/77765a6340b9433fa3b94279beceb0c2
+  (empty training/checkpoints/53579967 is the non-rank-0 fallback dir). val_loss e00-e10: 0.714 0.586 0.558 0.546 0.522 0.527 0.463 0.487
+  0.454 0.431 0.444 -- tracking DETR-COCO 5b01a721 (0.651 0.587 0.572 0.606 0.549 0.515 0.498 0.473 0.442 0.460 0.428) within noise.
+  15 epochs end ~20:00 today.
 
 ## 53580170 — 2026-11-30 — slurm/submit_sinr_jitter.sh array 0-3 (hpg-default, 16 CPU, 6h), branch species-geo-priors (worktree)
 Why: [geo priors] the BOEM+GBIF SINR encoder (E4a, CPU run in-session, b7b7b73) gives +1-4 box / +2-4 macro as a post-hoc prior,

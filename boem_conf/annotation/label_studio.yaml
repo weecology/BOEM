@@ -16,3 +16,6 @@ label_studio:
     dolphin_review:
       csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/dolphin_review
       project_name: "BOEM - Dolphin Species Review"
+    shearwater_review:
+      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/shearwater_review
+      project_name: "BOEM - Shearwater Review"

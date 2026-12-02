@@ -3679,7 +3679,8 @@ Update, 2026-12-01 13:45: both RUNNING, ~46 min/epoch (slower than the 30-35 min
   coco = training/checkpoints/aadbe037be6b4f9082ef84192caae40b, epoch25 done, min val_cls 0.0809 @e24; imagenet = 551908c6189648068a16cdd8a0a2b483,
   epoch24 done, min 0.0818 @e22/e23. Neither early-stopped; 30 epochs end ~17:15 (coco) / ~17:05 (imagenet) today.
   (bird-init e0cb9f95 reference ran the same recipe; val_cls is comparable WITHIN the R50 1000 px family only.)
-Result: PENDING
+Result (53568896), checked 2026-12-01 23:40: both COMPLETED exit 0:0, 30 epochs each, no early stop. Min val_cls: coco 0.0806 @e26,
+  imagenet 0.0806 @e29 (e26 0.0807). Scoring submitted: 53773395 (r50_coco_e26), 53773396 (r50_imagenet_e29).
 
 ## 53579966 (smoke) → 53579967 (full, afterok) — 2026-11-30 — submit_arch_phase1.sh --array=2 (hpg-b200, 2 GPU DDP, 36h), branch detector-architecture-comparison @2950ef5
 Why: [architecture comparison, backbone-init 2x2] Ben: put the general bird detector's ResNet-50 into Deformable DETR. HF
@@ -3698,6 +3699,8 @@ Update (53579967), 2026-12-01 13:45: RUNNING 18.5 h, ~98 min/epoch, clean .err. 
   (empty training/checkpoints/53579967 is the non-rank-0 fallback dir). val_loss e00-e10: 0.714 0.586 0.558 0.546 0.522 0.527 0.463 0.487
   0.454 0.431 0.444 -- tracking DETR-COCO 5b01a721 (0.651 0.587 0.572 0.606 0.549 0.515 0.498 0.473 0.442 0.460 0.428) within noise.
   15 epochs end ~20:00 today.
+Result (53579967), checked 2026-12-01 23:40: COMPLETED exit 0:0, 15 epochs. val_loss e11-e14 0.418 0.409 0.425 0.406; min @e14 (final).
+  Scoring submitted: 53773397 (detr_birdr50_e14).
 
 ## 53580170 — 2026-11-30 — slurm/submit_sinr_jitter.sh array 0-3 (hpg-default, 16 CPU, 6h), branch species-geo-priors (worktree)
 Why: [geo priors] the BOEM+GBIF SINR encoder (E4a, CPU run in-session, b7b7b73) gives +1-4 box / +2-4 macro as a post-hoc prior,
@@ -3740,3 +3743,13 @@ Result (53580170, checked 2026-11-30): all 4 tasks COMPLETED (42-64 min). Held-o
   1 deg best on box. A binary 5 deg range mask (CPU, geo_priors_range_mask.py) is safe but gains ~0. Write-up: SPECIES_GEO_PRIORS_PLAN.md E4b
   (species-geo-priors @ worktree), artifact https://claude.ai/artifact/Nh26k5kHy37wA95iYHWSmu.
 Next: held-out-region test (GulfEast) to measure generalization to new locations.
+
+## 53773395 (r50_coco_e26) 53773396 (r50_imagenet_e29) 53773397 (detr_birdr50_e14) — 2026-12-01 — submit_score_detector.sh, branch detector-architecture-comparison @2950ef5
+Why: [architecture comparison, backbone-init 2x2] score the min-validation epoch of the three finished init-control runs
+(53568896_0 coco aadbe037 e26, 53568896_1 imagenet 551908c6 e29, 53579967 bird-R50 DETR 77765a63 e14). Same 4 steps as
+52645770: VALIDATION pooled (test_max_empty_0_25), density strata at precision 0.97, 0d train fit, ZERO-SHOT threshold sweep.
+Outputs: /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scores/{r50_coco_e26,r50_imagenet_e29,detr_birdr50_e14}/.
+Next: paired frame bootstrap at IoU 0.3 (primary) and 0.4: R50 coco/imagenet vs e0cb9f95@1000 (cost of dropping bird pretraining);
+detr_birdr50_e14 vs detr_e12 (bird pretraining under DETR head) and vs e0cb9f95. Validation and zero-shot separately, size-binned
+(>128 px marine animals).
+Result: PENDING

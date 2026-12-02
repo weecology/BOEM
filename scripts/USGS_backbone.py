@@ -106,6 +106,13 @@ parser.add_argument(
     help="DeformableDetr only: replace its COCO ResNet-50 with weecology/deepforest-bird's ResNet-50 body "
          "(all 265 tensors map 1:1); the transformer encoder/decoder keep their COCO weights.",
 )
+parser.add_argument(
+    "--init-checkpoint",
+    default=None,
+    help="Lightning checkpoint of the same architecture (e.g. the general bird detector) whose full state_dict "
+         "(backbone, FPN, heads) initialises the model, loaded strictly. Use with --weights set to the repo "
+         "the checkpoint was trained from so the module is built identically.",
+)
 parser.add_argument("--freeze-backbone", action="store_true", help="Freeze the encoder (FPN/heads still train).")
 parser.add_argument("--optimizer", default="SGD", choices=["SGD", "Adam", "AdamW"])
 parser.add_argument("--weight-decay", type=float, default=0.0)
@@ -278,6 +285,9 @@ if args.bird_backbone:
             if k.startswith("backbone.body.")}
     result = m.model.net.model.backbone.model.load_state_dict(body, strict=True)
     print(f"Loaded deepforest-bird ResNet-50 body into {args.architecture}: {len(body)} tensors, {result}")
+if args.init_checkpoint:
+    state = torch.load(args.init_checkpoint, map_location="cpu", weights_only=False)["state_dict"]
+    print(f"Loaded {args.init_checkpoint} into {args.architecture}: {m.load_state_dict(state, strict=True)}")
 if args.input_size is not None:
     detection.set_input_size(m, args.input_size)
 print(f"Model {args.architecture} ({type(m.model).__name__}), input resize {detection.input_size(m)}")

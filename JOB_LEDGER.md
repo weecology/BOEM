@@ -3074,3 +3074,17 @@ classifier_confusion_a3dc30a0_predictions.csv (116 val crops touching either cla
 confusion_qc_a3dc30a0). LS 197 live: 511 -> 576 tasks, 65 unlabeled, all preannotated.
 Next: when annotated, download + backup_annotations.py; compare human labels vs USGS labels on the 56 tiles (label noise?)
 and vs a3dc30a0 calls; then decide whether the pelican/egret fix is labels or more crops.
+
+## 53882613 (smoke) → 53882619 (train, afterok) — 2026-12-02 — submit_arch_phase1.sh --array=3, branch detector-architecture-comparison
+Session: boem-e6
+Why: [architecture comparison, bird-pretrained DINOv3] Ben: the general bird detector's RetinaNet + DINOv3 ViT-L backbone (lvd1689m "web"
+weights, DeepForest bird_arch_comparison in_domain task 1, job 53697001_1, ckpt .../arch_comparison/runs/in_domain_retinanet_dinov3_web/53697172/bird-04-0.593.ckpt)
+looked strong: bird test pooled AP@0.4 0.751 / macro best-F1 0.815 vs R50 0.644 / 0.670 (sat493m DINOv3 0.759 / 0.811); boem_frames
+recall@P90 0.689 vs R50 0.004 / sat493m 0.072. This initialises BOEM's DINOv3 arm from that whole checkpoint (backbone+FPN+head,
+strict load, new --init-checkpoint in USGS_backbone.py) as e0cb9f95 / c6ecec12 start from deepforest-bird. Arm 3 = arm 0's exact recipe
+(SGD lr 0.02, cosine, bf16, clip 1.0, 15 epochs, 2xB200, native 1000 px, same crops CSVs); only the init differs. Smoke 53882613
+(SMOKE=512, 1 array task, 1.5 h) gates the 36 h full run 53882619.
+Next: check smoke prints "Loaded ... _IncompatibleKeys([]...)" and runs 3 epochs; then score min-val_loss epoch with submit_score_detector.sh;
+paired frame bootstrap vs DINOv3 sat493m e14 (value of bird pretraining under DINOv3), vs e0cb9f95 (bird-pretrained R50) and vs DETR
+bird-R50 (detr_birdr50_e14). IoU 0.3 primary, 0.4 alongside; validation and zero-shot separately, size-binned.
+Caveat: lr 0.02 may be hot for a fine-tune from a trained checkpoint; if epoch 1 loss spikes above the bird run's, a lower-lr arm is the follow-up.

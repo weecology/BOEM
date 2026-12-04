@@ -3102,4 +3102,6 @@ role. lr 0.02 may be hot for a fine-tune from a trained detector: arm 3's val_cl
 Next: check the smoke logs "Loaded ... <All keys matched successfully>" and runs 3 epochs. After training (~21 h), score the min-val_cls epoch with
 submit_score_detector.sh: validation and zero-shot separately, IoU 0.3 primary and 0.4, by size and density, paired bootstrap vs production c6ecec12,
 DINOv3 sat493m e14 and DETR cls2; add Everglades 2026 as a second zero-shot set. If <32 px recall still lags, run A5 (16 px anchors) from the same init.
-Result: PENDING
+Result (54157251 smoke), checked 2026-12-04: COMPLETED 4m54s exit 0:0; both DDP ranks logged "Loaded .../54023561/bird-05-0.645.ckpt ... All keys
+  matched successfully" and input (1000, 1000). Full run 54157252 released from its dependency, PENDING (Priority).
+Result (54157252): PENDING

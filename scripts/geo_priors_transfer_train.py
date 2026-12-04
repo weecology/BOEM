@@ -1,6 +1,7 @@
 """Train the flat classifier on non-Gulf crops plus a fraction of one Gulf fold, then score the other fold.
 
-Same recipe as production 0139af8c (CropModel, lr 1e-5, batch 96, 45 epochs). Saves logits for the Gulf test crops and
+Same recipe production 0139af8c really ran: 45 epochs, batch 4, lr 1e-4 with ReduceLROnPlateau. The batch_size, lr and
+workers passed to train() have no effect, because CropModel reads them from config["cropmodel"] (true in production too). Saves logits for the Gulf test crops and
 for the non-Gulf validation crops (used only to tune the prior's weight) to geo_priors/transfer/runs/<pool><percent>/.
 Usage (1 GPU): python scripts/geo_priors_transfer_train.py <task 0-8> [epochs]
 """

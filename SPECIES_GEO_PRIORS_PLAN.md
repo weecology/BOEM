@@ -301,6 +301,11 @@ Question: how much does a GBIF+BOEM location prior help in a survey area the cla
 - **Limits fixed in advance:** *Fregata magnificens* and *Eudocimus albus* have no non-Gulf crops, so the 0% model cannot name
   them and no post-hoc prior can fix that. *Larus argentatus* is 41% of Gulf boxes, so read the macro panel too. One flight
   ordering and one seed.
+- **Training settings (found 2026-12-04):** `src/classification.train()` sets `model.batch_size/lr/num_workers`, but CropModel reads
+  `config["cropmodel"]`, so BOEM's `batch_size: 96, lr: 1e-5, workers: 8` are ignored. Checkpoint 0139af8c shows 535,500 steps in 45
+  epochs (batch 4, 47,600 crops) and a final lr of 1.25e-5 (1e-4 halved three times). E6 runs the same effective settings, so it is comparable
+  with production. Whether to fix `train()` is Ben's call: it would change the production recipe.
+- Smoke test 54240165 (1 epoch, fold B at 50%): passed, 4m55s, Gulf test accuracy 0.658. Not a result.
 - Scripts: `geo_priors_transfer_{data,train,prior,eval}.py`, `geo_priors_gbif_offshore.py`.
 
 ### E7: frigatebird location probe (2026-12-04, PENDING)

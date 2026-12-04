@@ -18,7 +18,7 @@ occurrence data (eBird, GBIF, OBIS, MDAT).
 
 ## Status (2026-12-04): read this first
 
-- **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + rerun 54245745, scoring 54245748). E7 (frigatebird probe) is done. See the main checkout's
+- **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + reruns 54245745 and 54254055 (task 9, 128GB), scoring 54254056). E7 (frigatebird probe) is done. See the main checkout's
   `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv`,
   fill in E6 below, then build the report page.
 - **Report page:** https://claude.ai/artifact/3zkhDn7pPM6dBjMcbgSR5x (source in `/blue/ewhite/b.weinstein/BOEM/geo_priors/report/`).

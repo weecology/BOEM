@@ -3122,4 +3122,9 @@ Outputs: checkpoints /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_ob
 Caveats: one seed per arm, no seed-noise control; flock results are validation only.
 Next: smoke must show the flags line, 3 epochs and finite losses. Then read summary.txt: recall < 32 px and > 10 birds/tile vs 32-64 px, false boxes on
 empty tiles, zero-shot overall and > 128 px. Repeat a winner from the general bird detector (54023561/bird-05-0.645.ckpt).
-Result: PENDING
+Result (54238982 smoke), checked 2026-12-04: all 3 tasks COMPLETED exit 0:0 (4m35-4m49); flags and anchor sizes logged as intended on both ranks,
+  input (1000, 1000), 3 epochs, finite losses. Epoch train_classification 1.05-1.06 (anchors), 1.10-1.13 (norm), 1.14 (both): same scale. The norm arms' ZERO-SHOT
+  validate() loss is ~10x higher (2.4-2.6 vs 0.23) because 96% of those tiles are empty: an all-empty batch is divided by 1, not by its
+  tile count. Training is shuffled and 10% empty, so that does not occur there. Box precision nan = no boxes >= 0.4 after ~48 steps from a fresh head.
+  Train 54238983 released from its dependency, PENDING (Priority).
+Result (54238983 / 54238984 / 54238985): PENDING

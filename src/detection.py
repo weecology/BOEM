@@ -13,7 +13,7 @@ from deepforest import main, visualize
 import torch
 
 # Local imports
-from src import data_processing
+from src import data_processing, small_objects
 from omegaconf import OmegaConf
 
 def evaluate(model, test_csv, image_root_dir):
@@ -61,11 +61,19 @@ def load(checkpoint, annotations = None, score_thresh = None):
         snapshot = main.deepforest(label_dict={"Bird":0})
         snapshot.use_bird_release()
     else:
-        snapshot = main.deepforest.load_from_checkpoint(checkpoint)
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        if saved.get("small_anchors"):
+            # The extra pyramid level must exist before the weights load; the anchors are not in the weights.
+            snapshot = main.deepforest(config=saved["hyper_parameters"]["config"])
+            small_objects.use_small_anchors(snapshot.model)
+            snapshot.load_state_dict(saved["state_dict"])
+            snapshot.on_load_checkpoint(saved)
+        else:
+            snapshot = main.deepforest.load_from_checkpoint(checkpoint)
         # The resize scale is not part of the weights; checkpoints trained with
         # USGS_backbone.py --input-size record it under "input_size". Older ones don't,
         # and keep torchvision's 800/1333 default they were trained at.
-        input_size = torch.load(checkpoint, map_location="cpu", weights_only=False).get("input_size")
+        input_size = saved.get("input_size")
         if input_size:
             set_input_size(snapshot, input_size)
 

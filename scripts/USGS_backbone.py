@@ -16,7 +16,7 @@ from deepforest.utilities import read_file
 from omegaconf import OmegaConf
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src import detection  # noqa: E402
+from src import detection, small_objects  # noqa: E402
 import kornia.augmentation as K
 
 # Register RandomAffine so it can be referenced from the augmentations config.
@@ -113,6 +113,10 @@ parser.add_argument(
          "(backbone, FPN, heads) initialises the model, loaded strictly. Use with --weights set to the repo "
          "the checkpoint was trained from so the module is built identically.",
 )
+parser.add_argument("--small-anchors", action="store_true",
+                    help="retinanet_dinov3 only: anchors from 16 px instead of 32, plus a stride-128 level for 256 px.")
+parser.add_argument("--batch-loss-norm", action="store_true",
+                    help="RetinaNet only: normalise losses by the positives of the per-GPU batch, not of each tile.")
 parser.add_argument("--freeze-backbone", action="store_true", help="Freeze the encoder (FPN/heads still train).")
 parser.add_argument("--optimizer", default="SGD", choices=["SGD", "Adam", "AdamW"])
 parser.add_argument("--weight-decay", type=float, default=0.0)
@@ -285,6 +289,13 @@ if args.bird_backbone:
             if k.startswith("backbone.body.")}
     result = m.model.net.model.backbone.model.load_state_dict(body, strict=True)
     print(f"Loaded deepforest-bird ResNet-50 body into {args.architecture}: {len(body)} tensors, {result}")
+if args.small_anchors:
+    small_objects.use_small_anchors(m.model)
+if args.batch_loss_norm:
+    small_objects.use_batch_loss_norm(m.model)
+if args.small_anchors or args.batch_loss_norm:
+    print(f"small_anchors={args.small_anchors} (sizes {m.model.anchor_generator.sizes}), "
+          f"batch_loss_norm={args.batch_loss_norm}")
 if args.init_checkpoint:
     state = torch.load(args.init_checkpoint, map_location="cpu", weights_only=False)["state_dict"]
     print(f"Loaded {args.init_checkpoint} into {args.architecture}: {m.load_state_dict(state, strict=True)}")
@@ -363,6 +374,8 @@ comet_logger.experiment.log_parameter("input_size", args.input_size or 800)
 comet_logger.experiment.log_parameter("architecture", args.architecture)
 comet_logger.experiment.log_parameter("weights", args.weights or DEFAULT_WEIGHTS.get(args.architecture, "weecology/deepforest-bird"))
 comet_logger.experiment.log_parameter("bird_backbone", args.bird_backbone)
+comet_logger.experiment.log_parameter("small_anchors", args.small_anchors)
+comet_logger.experiment.log_parameter("batch_loss_norm", args.batch_loss_norm)
 comet_logger.experiment.log_parameter("optimizer", args.optimizer)
 comet_logger.experiment.log_parameter("cosine", args.cosine)
 comet_logger.experiment.log_parameter("monitor", args.monitor)
@@ -515,6 +528,8 @@ class RecordInputSize(Callback):
     def on_save_checkpoint(self, trainer, pl_module, checkpoint):
         if args.input_size is not None:
             checkpoint["input_size"] = args.input_size
+        checkpoint["small_anchors"] = args.small_anchors
+        checkpoint["batch_loss_norm"] = args.batch_loss_norm
 
 
 callbacks.append(RecordInputSize())

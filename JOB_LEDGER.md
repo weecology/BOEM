@@ -3105,3 +3105,21 @@ DINOv3 sat493m e14 and DETR cls2; add Everglades 2026 as a second zero-shot set.
 Result (54157251 smoke), checked 2026-12-04: COMPLETED 4m54s exit 0:0; both DDP ranks logged "Loaded .../54023561/bird-05-0.645.ckpt ... All keys
   matched successfully" and input (1000, 1000). Full run 54157252 released from its dependency, PENDING (Priority).
 Result (54157252): PENDING
+
+## 54238982 (smoke) → 54238983 (train, afterok) → 54238984 (score, aftercorr) → 54238985 (summary, afterany) — 2026-12-04 — slurm/submit_small_objects.sh array 0-2 (2 B200 DDP each, 36h), branch retinanet-small-objects @c4e8bbe — SUBMITTED
+Session: boem-6a
+Why: [small birds / flocks] Ben approved running the small-object arms now from satellite DINOv3 instead of waiting for 54157252. Baseline = 6fc49164
+epoch 14 (submit_arch_phase1.sh arm 0, already scored); identical recipe, data and schedule, only these flags differ:
+  0 anchors  --small-anchors: 16-256 px anchors + a stride-128 level (A5 of deepforest-models EXPERIMENTS.md; 16-32 px birds 13% -> 43% of positives)
+  1 norm     --batch-loss-norm: losses divided by the per-GPU batch's positives, not each tile's (torchvision down-weights birds in dense tiles)
+  2 both
+DeepForest model, augmentation and training-data code is unchanged since the baseline run (diffed ac213f01 vs main-plus-1473).
+CPU checks: batch loss equals an independent focal-loss sum; all parameters get gradients; a saved 16 px-anchor checkpoint reloads through
+detection.load with identical predictions (the anchors are not in the weights, so always load these with this branch's detection.load).
+Plan and pass criteria: docs/small_object_experiments.md. Scores epoch 14 of each arm (val_cls is on a different scale per arm).
+Outputs: checkpoints /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/<arm>/<comet id>/; scores
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/scores/<arm>/; table .../small_objects/summary.{txt,csv}.
+Caveats: one seed per arm, no seed-noise control; flock results are validation only.
+Next: smoke must show the flags line, 3 epochs and finite losses. Then read summary.txt: recall < 32 px and > 10 birds/tile vs 32-64 px, false boxes on
+empty tiles, zero-shot overall and > 128 px. Repeat a winner from the general bird detector (54023561/bird-05-0.645.ckpt).
+Result: PENDING

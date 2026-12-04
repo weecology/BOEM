@@ -3761,6 +3761,9 @@ flights, and compare the image classifier alone with the same classifier plus a 
 (hpg-b200, 1 GPU, 8h, max 3 at once, ~3.5h each), matching location encoders (CPU array 0-9), then one figure.
 2 day-folds, 2,515 valid Gulf boxes, 30 flights. The prior's weight is tuned on non-Gulf crops only.
 Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/transfer/{manifest.csv,runs/,priors/,transfer_summary.csv,transfer_curve.png}
+Update 2026-12-04 15:30: smoke 54240165 passed (4m55s). Priors 54240235: tasks 0,2,6,8 COMPLETED; 1,3,4,5,7,9 OUT_OF_MEMORY at 24GB
+(cause not found; the probe runs the same training function in ~1GB). Those six resubmitted at 48GB as 54245745. Scoring 54240236 was
+cancelled (its dependency could never be met) and resubmitted as 54245748, afterok on 54240168 and 54245745.
 Result: PENDING
 Next: read transfer_summary.csv, fill in E6 in SPECIES_GEO_PRIORS_PLAN.md, add the figure to the report page.
 

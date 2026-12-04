@@ -3772,5 +3772,7 @@ Session: Spatial/metadata experiments and agent persistence
 Why: [geo priors E7] Ben: would the location prior stop a frigatebird being named in the unsurveyed middle of the Gulf? Keeps the
 image scores of held-out frigatebird crops fixed, moves them over a lat/lon grid, and maps where the name flips.
 Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/probe/{probe_summary.csv,probe_July.png,probe_January.png,birds.png}
-Result: PENDING
-Next: fill in E7 in SPECIES_GEO_PRIORS_PLAN.md and the report page.
+Result: COMPLETED. At the tuned strength (1) the current prior never blocks a frigatebird in the open Gulf (100% kept; 84% at strength 10), because
+every species is near zero there. Flips happen in surveyed water: at their true W Florida locations 3 of 4 survive at strength 1. Adding
+open-Gulf ship surveys made it worse (81% kept at strength 1); the effort gate recovers a little (86%). Only 4 usable birds.
+Next: add to the report page with E6. Idea: a "possible or not" prior (capped penalty or per-species normalisation).

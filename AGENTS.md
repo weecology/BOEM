@@ -26,6 +26,24 @@ job ID, with why/result/next. This repo's jobs also land in the shared
 etc.), so it's not sufficient on its own for reconstructing BOEM-only history.
 `JOB_LEDGER.md` is the source of truth for "what happened" in this project.
 
+## Session Handoff
+
+Agent sessions run inside a 48-hour SLURM job and then die. The next agent does not see
+the conversation, only what is on disk. So after every result, and before stopping or
+going idle with work in flight:
+
+1. **Plan file** (e.g. `SPECIES_GEO_PRIORS_PLAN.md`): update its status, the result with
+   its numbers, decisions the user made (including "not now"), and one concrete next step.
+   Work without a plan file records these in its `JOB_LEDGER.md` entry.
+2. **Ledger**: fill in `Result:` under that job's own entry. Log jobs in the `JOB_LEDGER.md`
+   of the main checkout, not a worktree's copy, because the copies diverge.
+3. **Commit and push** the working branch, including one-off analysis scripts whose numbers
+   were reported. /blue has no snapshots. If something must stay uncommitted or unpushed,
+   say so in the plan file, with its absolute path.
+4. **Memory**: one note per workstream that points to the plan file, branch and worktree.
+
+A finding that exists only in the chat is lost.
+
 # To set up a development environment with all dependencies (including extras for development and testing),
 # use uv (https://github.com/astral-sh/uv):
 

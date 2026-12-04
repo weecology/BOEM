@@ -47,6 +47,13 @@ def load_gbif() -> pd.DataFrame:
     return pd.DataFrame({"label": df.label, "lat": df.lat, "lon": df.lon, "doy": df.doy, "fold": -1, "src": "gbif"})
 
 
+def load_offshore() -> pd.DataFrame:
+    """Every GBIF record of our classes in the open Gulf, mostly ship surveys (geo_priors_gbif_offshore.py)."""
+    df = pd.read_csv(D / "gbif_offshore_gulf.csv")
+    df = df.assign(doy=doy(df.date)).dropna(subset=["doy"])
+    return pd.DataFrame({"label": df.label, "lat": df.lat, "lon": df.lon, "doy": df.doy, "fold": -1, "src": "offshore"})
+
+
 def features(lat, lon, day) -> torch.Tensor:
     """Multi-frequency Fourier features over the study box, circular in day of year."""
     x = torch.as_tensor((np.asarray(lon) - np.mean(LON)) / (np.ptp(LON) / 2), dtype=torch.float32)[:, None]
@@ -82,9 +89,8 @@ def train(df: pd.DataFrame, epochs: int = 30, pos_weight: float = 16.0, jitter: 
     opt = torch.optim.Adam(model.parameters(), lr=5e-4, weight_decay=1e-5)
     coords = torch.as_tensor(df[["lat", "lon", "doy"]].to_numpy(np.float32))
     y = torch.as_tensor(df.label.map(cidx).to_numpy())
-    # rebalance the two sources so GBIF's volume does not drown BOEM's at-sea records
-    w = torch.as_tensor(np.where(df.src == "boem", 1.0 / max((df.src == "boem").mean(), 1e-9),
-                                 1.0 / max((df.src == "gbif").mean(), 1e-9)), dtype=torch.float32)
+    # every source gets equal total weight, so GBIF's volume does not drown the at-sea records
+    w = torch.as_tensor(1.0 / df.src.map(df.src.value_counts(normalize=True)).to_numpy(), dtype=torch.float32)
     sampler = torch.utils.data.WeightedRandomSampler(w, num_samples=len(df), replacement=True)
     loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(coords, y), batch_size=1024, sampler=sampler)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs * len(loader))

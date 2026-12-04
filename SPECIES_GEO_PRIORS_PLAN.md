@@ -16,6 +16,18 @@ occurrence data (eBird, GBIF, OBIS, MDAT).
    and the PR will probably be closed eventually. How to hold that code inside BOEM is an
    open question, deferred for now. BOEM still pins DeepForest to the PR branch until then.
 
+## Status (2026-12-04): read this first
+
+- **Running:** E6 (Gulf transfer, jobs 54240165/68/235/236) and E7 (frigatebird probe, 54240170). See the main checkout's
+  `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv` and `geo_priors/probe/probe_summary.csv`,
+  fill in E6/E7 below, then build the report page.
+- **User decisions:** no prior goes into the production pipeline yet ("still brainstorming", 2026-11-26). Test
+  generalization by holding out the Gulf (2026-12-04). Get more offshore data and weight it up. Ben wants a report that
+  organizes E1-E7.
+- DeepForest PR #1334 is closed (2026-11-25). Its code is the local, unpushed branch `main-plus-metadata` at
+  `/blue/ewhite/b.weinstein/src/DeepForest-patches/main-plus-metadata`, which this worktree's `.venv` installs.
+- E3 (metadata trained into the classifier) and the in-classifier half of E4 have never been run.
+
 ## 1. Where things stand (2026-11-23)
 
 **DeepForest PR [#1334](https://github.com/weecology/DeepForest/pull/1334)**
@@ -267,3 +279,34 @@ Blur = Gaussian jitter on every BOEM+GBIF training point (`geo_priors_sinr.py bo
 - Every resolution keeps grey seal at ~0 in the Gulf. The test set is inside the surveyed range, so it cannot reward
   tolerance of new locations. Next: a held-out-region test (drop GulfEast BOEM data from the encoder, score GulfEast).
 - Probable BOEM mislabels: *Somateria* off FL in July; *Halichoerus grypus* on the TX coast (Jan) and in the FL Keys (Jul).
+
+### Production audit (2026-11-26, `scripts/geo_priors_production_audit.py`, output `geo_priors/production_audit_report.txt`)
+
+1,538 production predictions from the sampled pools of 31 flights; those with coordinates are all Gulf. Predicted species has fewer than
+20 GBIF records in the sub-region for 8.3% of GulfEast and 9.9% of GulfWest predictions (10% at classifier score <= 0.5,
+2.7% above 0.9). Largest: *Somateria mollissima* 43 (mean score 0.29, foam), grey seal 14. A hard range mask on the held-out
+labelled boxes fixed 5 and broke 0 of 28,170. Not implemented (user decision).
+
+### E6: Atlantic -> Gulf transfer (designed 2026-12-04, PENDING)
+
+Question: how much does a GBIF+BOEM location prior help in a survey area the classifier has little or no data from?
+
+- **Base:** 40,111 train / 3,371 validation crops of 0139af8c known to be outside the Gulf (71 classes). Crops with no known
+  location (boemy1/2, unknown) are excluded, because they could be Gulf.
+- **Gulf:** all 2,515 valid labelled boxes (30 flights, 44 classes), in two folds by calendar day, so both aircraft and
+  neighbouring tracks of a day stay together. Train on x% of one fold's flights (nested, seeded order), test on the other.
+- **x axis:** 0, 10, 25, 50, 100% of the available half. 9 classifiers: one at 0%, then 4 fractions x 2 folds.
+- **Lines:** image classifier alone; the same classifier + prior. The encoder sees only the Gulf flights its classifier saw.
+  Its weight is tuned on non-Gulf validation crops with flight-held-out encoders, never on Gulf labels.
+- **Limits fixed in advance:** *Fregata magnificens* and *Eudocimus albus* have no non-Gulf crops, so the 0% model cannot name
+  them and no post-hoc prior can fix that. *Larus argentatus* is 41% of Gulf boxes, so read the macro panel too. One flight
+  ordering and one seed.
+- Scripts: `geo_priors_transfer_{data,train,prior,eval}.py`, `geo_priors_gbif_offshore.py`.
+
+### E7: frigatebird location probe (2026-12-04, PENDING)
+
+Six held-out frigatebird crops (5 from 0139af8c's validation split, 1 in neither split), moved over the Gulf and South Atlantic with their image
+scores fixed. The first download had 11 frigatebird points in the open Gulf; GBIF has 134. The encoder is also trained with uniformly
+random points as absences, so "black" in the range maps can mean "never surveyed". Compared: current encoder, 1 degree blur, plus 2,954 open-Gulf
+records (40 classes, mostly NOAA SEFSC ship surveys) as an equally weighted source, and an effort gate that fades the prior out where
+few surveys exist. Script: `geo_priors_probe.py`.

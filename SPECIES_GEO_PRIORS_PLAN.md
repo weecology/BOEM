@@ -18,7 +18,7 @@ occurrence data (eBird, GBIF, OBIS, MDAT).
 
 ## Status (2026-12-04): read this first
 
-- **Running:** E6 (Gulf transfer, jobs 54240165/68/235/236) and E7 (frigatebird probe, 54240170). See the main checkout's
+- **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + rerun 54245745, scoring 54245748) and E7 (frigatebird probe, 54240170). See the main checkout's
   `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv` and `geo_priors/probe/probe_summary.csv`,
   fill in E6/E7 below, then build the report page.
 - **User decisions:** no prior goes into the production pipeline yet ("still brainstorming", 2026-11-26). Test

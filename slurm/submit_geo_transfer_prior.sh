@@ -3,7 +3,7 @@
 #SBATCH --account=ewhite
 #SBATCH --partition=hpg-default
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=24GB
+#SBATCH --mem=48GB
 #SBATCH --time=8:00:00
 #SBATCH --output=/home/b.weinstein/logs/geo_transfer_prior_%A_%a.out
 #SBATCH --error=/home/b.weinstein/logs/geo_transfer_prior_%A_%a.err

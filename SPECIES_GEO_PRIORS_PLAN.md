@@ -21,6 +21,8 @@ occurrence data (eBird, GBIF, OBIS, MDAT).
 - **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + rerun 54245745, scoring 54245748). E7 (frigatebird probe) is done. See the main checkout's
   `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv`,
   fill in E6 below, then build the report page.
+- **Report page:** https://claude.ai/artifact/3zkhDn7pPM6dBjMcbgSR5x (source in `/blue/ewhite/b.weinstein/BOEM/geo_priors/report/`).
+  It covers E0-E5 in brief and E7 in full. Add `transfer_curve.png` to its "Running now" section when E6 finishes.
 - **User decisions:** no prior goes into the production pipeline yet ("still brainstorming", 2026-11-26). Test
   generalization by holding out the Gulf (2026-12-04). Get more offshore data and weight it up. Ben wants a report that
   organizes E1-E7.
@@ -333,6 +335,6 @@ few surveys exist. Script: `geo_priors_probe.py`.
 - **Adding ship surveys made it worse.** Likely reason, not tested: they hold more dolphin, laughing gull and turtle records than
   frigatebird records, so the encoder learns relative abundance, not "can it occur". The effort gate recovers a little; the gate on the
   coast-heavy encoder was not run.
-- n = 4 usable birds from a few July flights. Illustration, not an accuracy estimate.
+- The six birds come from 3 flights (12-13 July 2026); 4 are usable. Illustration, not an accuracy estimate.
 - **Next idea:** a prior that only says "possible or not": cap the penalty, or normalise each species by its own peak presence.
 - Files: `geo_priors/probe/{probe_figure.png,probe_summary.csv,probe_true_locations.csv,birds.png}`; plot: `geo_priors_probe_plot.py`.

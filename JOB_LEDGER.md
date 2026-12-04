@@ -3764,6 +3764,8 @@ Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/transfer/{manifest.csv,runs/,p
 Update 2026-12-04 15:30: smoke 54240165 passed (4m55s). Priors 54240235: tasks 0,2,6,8 COMPLETED; 1,3,4,5,7,9 OUT_OF_MEMORY at 24GB
 (cause not found; the probe runs the same training function in ~1GB). Those six resubmitted at 48GB as 54245745. Scoring 54240236 was
 cancelled (its dependency could never be met) and resubmitted as 54245748, afterok on 54240168 and 54245745.
+Update 2026-12-04 16:35: 54245745 tasks 1,3,4,5,7 COMPLETED (18-31GB); task 9 (four encoders, tunes the prior's weight) OUT_OF_MEMORY at 48GB.
+Resubmitted at 128GB as 54254055. Scoring 54245748 cancelled and resubmitted as 54254056, afterok on 54240168 and 54254055.
 Result: PENDING
 Next: read transfer_summary.csv, fill in E6 in SPECIES_GEO_PRIORS_PLAN.md, add the figure to the report page.
 

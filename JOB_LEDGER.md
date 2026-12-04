@@ -3753,3 +3753,21 @@ Next: paired frame bootstrap at IoU 0.3 (primary) and 0.4: R50 coco/imagenet vs 
 detr_birdr50_e14 vs detr_e12 (bird pretraining under DETR head) and vs e0cb9f95. Validation and zero-shot separately, size-binned
 (>128 px marine animals).
 Result: PENDING
+
+## 54240165 (smoke) → 54240168 (train, afterok) + 54240235 (priors) → 54240236 (scoring, afterok) — 2026-12-04 — slurm/submit_geo_transfer{,_prior,_eval}.sh, branch species-geo-priors (worktree)
+Session: Spatial/metadata experiments and agent persistence
+Why: [geo priors E6] Ben: hold out the Gulf, train classifiers on non-Gulf data plus 0/10/25/50/100% of the available Gulf
+flights, and compare the image classifier alone with the same classifier plus a GBIF+BOEM location prior. 9 classifiers
+(hpg-b200, 1 GPU, 8h, max 3 at once, ~3.5h each), matching location encoders (CPU array 0-9), then one figure.
+2 day-folds, 2,515 valid Gulf boxes, 30 flights. The prior's weight is tuned on non-Gulf crops only.
+Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/transfer/{manifest.csv,runs/,priors/,transfer_summary.csv,transfer_curve.png}
+Result: PENDING
+Next: read transfer_summary.csv, fill in E6 in SPECIES_GEO_PRIORS_PLAN.md, add the figure to the report page.
+
+## 54240170 — 2026-12-04 — slurm/submit_geo_probe.sh (hpg-default, 16 CPU, 4h), branch species-geo-priors (worktree)
+Session: Spatial/metadata experiments and agent persistence
+Why: [geo priors E7] Ben: would the location prior stop a frigatebird being named in the unsurveyed middle of the Gulf? Keeps the
+image scores of held-out frigatebird crops fixed, moves them over a lat/lon grid, and maps where the name flips.
+Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/probe/{probe_summary.csv,probe_July.png,probe_January.png,birds.png}
+Result: PENDING
+Next: fill in E7 in SPECIES_GEO_PRIORS_PLAN.md and the report page.

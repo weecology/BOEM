@@ -307,6 +307,10 @@ Question: how much does a GBIF+BOEM location prior help in a survey area the cla
   `config["cropmodel"]`, so BOEM's `batch_size: 96, lr: 1e-5, workers: 8` are ignored. Checkpoint 0139af8c shows 535,500 steps in 45
   epochs (batch 4, 47,600 crops) and a final lr of 1.25e-5 (1e-4 halved three times). E6 runs the same effective settings, so it is comparable
   with production. Whether to fix `train()` is Ben's call: it would change the production recipe.
+- **Metric warning (2026-12-04, from the 0% and 100% runs):** flight 20241220_104800 holds 769 dim, sitting herring gulls, 31% of all Gulf boxes. The
+  1-epoch smoke model scored 0.66 on fold A by calling most of them herring gull; the 45-epoch 100% model scores 0.33 there, and the species averages
+  are equal (0.257 vs 0.265). Read the panel without that flight and the species average, not "all boxes" alone.
+- Both prior variants (coast-heavy GBIF; plus ship surveys) are plotted, fixed before the 10-50% runs finished.
 - Smoke test 54240165 (1 epoch, fold B at 50%): passed, 4m55s, Gulf test accuracy 0.658. Not a result.
 - Scripts: `geo_priors_transfer_{data,train,prior,eval}.py`, `geo_priors_gbif_offshore.py`.
 

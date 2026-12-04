@@ -3088,3 +3088,18 @@ Next: check smoke prints "Loaded ... _IncompatibleKeys([]...)" and runs 3 epochs
 paired frame bootstrap vs DINOv3 sat493m e14 (value of bird pretraining under DINOv3), vs e0cb9f95 (bird-pretrained R50) and vs DETR
 bird-R50 (detr_birdr50_e14). IoU 0.3 primary, 0.4 alongside; validation and zero-shot separately, size-binned.
 Caveat: lr 0.02 may be hot for a fine-tune from a trained checkpoint; if epoch 1 loss spikes above the bird run's, a lower-lr arm is the follow-up.
+
+## 54157251 (smoke) → 54157252 (train, afterok) — 2026-12-04 — submit_arch_phase1.sh --array=4 (2 B200 DDP, 36h), branch detector-architecture-comparison — SUBMITTED
+Session: Small object recall optimization
+Why: [architecture comparison, bird-pretrained DINOv3, leak-free] repeat of arm 3 (53882619) from a clean starting point. Arm 3's init, general bird
+detector 53697172, had trained on 7,004 of 11,019 BOEM validation bird tiles and 532 of 625 zero-shot bird frames, so arm 3 cannot be compared with
+the other arms. Ben: retrain the general detector without them (deepforest-models job 54023561, split in_domain_boem_clean, 0 overlap checked twice) and
+start BOEM from its epoch 05 (best validation; DeepWater Horizon AP@0.4 0.651 vs 0.455 for its final epoch). Recipe = arm 3 and arm 0 exactly (SGD lr 0.02,
+cosine, 15 epochs, bf16, clip 1.0, 16x2, 1000 px, c6ecec12's train/val CSVs); only the init differs.
+Holdouts: /blue/ewhite/b.weinstein/BOEM/training/holdouts/general_detector_holdouts.csv.
+Caveats: 7,392 of the 18,728 tiles used to pick that epoch 05 are BOEM validation frames (never trained on). Zero-shot flights and Everglades 2026 had no
+role. lr 0.02 may be hot for a fine-tune from a trained detector: arm 3's val_cls bottomed at epoch 06 and rose after.
+Next: check the smoke logs "Loaded ... <All keys matched successfully>" and runs 3 epochs. After training (~21 h), score the min-val_cls epoch with
+submit_score_detector.sh: validation and zero-shot separately, IoU 0.3 primary and 0.4, by size and density, paired bootstrap vs production c6ecec12,
+DINOv3 sat493m e14 and DETR cls2; add Everglades 2026 as a second zero-shot set. If <32 px recall still lags, run A5 (16 px anchors) from the same init.
+Result: PENDING

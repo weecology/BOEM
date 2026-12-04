@@ -19,6 +19,9 @@
 #   3 = task 0's recipe, but initialised from the general bird detector's DINOv3 ViT-L (lvd1689m "web" weights, fine-tuned on
 #       all bird sources, in_domain run 53697172 epoch 04) instead of raw sat493m. Added 2026-12-02; submit alone with --array=3.
 #       Bird-pretrained counterpart of arm 0, as e0cb9f95 (deepforest-bird) is of the R50 coco/imagenet controls.
+#       LEAKED: that detector trained on BOEM validation and zero-shot frames; do not compare its scores with other arms.
+#   4 = arm 3 from the BOEM-clean general bird detector (B1_boem_clean, job 54023561, epoch 05), which never trained on BOEM's
+#       validation frames, zero-shot flights or Everglades 2026. Added 2026-12-04; submit alone with --array=4.
 # Same data as production c6ecec12 (its own train_max_empty_0_10.csv / test_max_empty_0_25.csv, read as-is), same
 # augmentations, native 1000 px input. Batch 16 per GPU x 2 (DDP). Fixed 15-epoch cosine budget, no early stopping;
 # every epoch is checkpointed and the best is picked by the monitored validation loss within each run.
@@ -39,6 +42,9 @@ case $SLURM_ARRAY_TASK_ID in
   3) ARM=(--architecture retinanet_dinov3 --weights facebook/dinov3-vitl16-pretrain-lvd1689m
           --init-checkpoint /blue/ewhite/b.weinstein/bird_detector_retrain/arch_comparison/runs/in_domain_retinanet_dinov3_web/53697172/bird-04-0.593.ckpt
           --lr 0.02 --precision bf16-mixed --gradient-clip 1.0 --exp-name arch_p1_dinov3_bird_init) ;;
+  4) ARM=(--architecture retinanet_dinov3 --weights facebook/dinov3-vitl16-pretrain-lvd1689m
+          --init-checkpoint /blue/ewhite/b.weinstein/bird_detector_retrain/scale_experiments/runs/B1_boem_clean/54023561/bird-05-0.645.ckpt
+          --lr 0.02 --precision bf16-mixed --gradient-clip 1.0 --exp-name arch_p1_dinov3_bird_init_clean) ;;
 esac
 nvidia-smi -L
 # SMOKE=N (sbatch --export=ALL,SMOKE=512): same arms and DDP layout on N tiles per split, 3 epochs, scratch dir.

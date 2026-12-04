@@ -18,9 +18,9 @@ occurrence data (eBird, GBIF, OBIS, MDAT).
 
 ## Status (2026-12-04): read this first
 
-- **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + rerun 54245745, scoring 54245748) and E7 (frigatebird probe, 54240170). See the main checkout's
-  `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv` and `geo_priors/probe/probe_summary.csv`,
-  fill in E6/E7 below, then build the report page.
+- **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + rerun 54245745, scoring 54245748). E7 (frigatebird probe) is done. See the main checkout's
+  `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv`,
+  fill in E6 below, then build the report page.
 - **User decisions:** no prior goes into the production pipeline yet ("still brainstorming", 2026-11-26). Test
   generalization by holding out the Gulf (2026-12-04). Get more offshore data and weight it up. Ben wants a report that
   organizes E1-E7.
@@ -308,10 +308,31 @@ Question: how much does a GBIF+BOEM location prior help in a survey area the cla
 - Smoke test 54240165 (1 epoch, fold B at 50%): passed, 4m55s, Gulf test accuracy 0.658. Not a result.
 - Scripts: `geo_priors_transfer_{data,train,prior,eval}.py`, `geo_priors_gbif_offshore.py`.
 
-### E7: frigatebird location probe (2026-12-04, PENDING)
+### E7: frigatebird location probe (2026-12-04, job 54240170, DONE)
 
 Six held-out frigatebird crops (5 from 0139af8c's validation split, 1 in neither split), moved over the Gulf and South Atlantic with their image
 scores fixed. The first download had 11 frigatebird points in the open Gulf; GBIF has 134. The encoder is also trained with uniformly
 random points as absences, so "black" in the range maps can mean "never surveyed". Compared: current encoder, 1 degree blur, plus 2,954 open-Gulf
 records (40 classes, mostly NOAA SEFSC ship surveys) as an equally weighted source, and an effort gate that fades the prior out where
 few surveys exist. Script: `geo_priors_probe.py`.
+
+**Result.** Encoders trained without the four flights that photographed frigatebirds. Image alone names 4 of 6 correctly (the other two:
+*Tursiops truncatus*). Share of those 4 images x open-Gulf cells (25-27.3 N, 96-84.5 W) still named frigatebird, July:
+
+| Prior | strength 1 | 4.47 | 10 | 20 |
+|---|---|---|---|---|
+| GBIF + BOEM | 100% | 100% | 84% | 45% |
+| same, 1 degree blur | 96% | 88% | 55% | 22% |
+| + open-Gulf ship surveys | 81% | 34% | 14% | 6% |
+| + ship surveys, effort gate | 86% | 48% | 21% | 12% |
+
+- **Black on the map does not block the name.** Presence is ~0.5% in the open Gulf, but it is near zero for every species there, so the
+  prior has no preference. What flips the name is another species scoring much higher at that place.
+- **The flips are in surveyed water**, including where the birds were really photographed (W Florida). At strength 1, 3 of 4 correct
+  birds survive at their own location (bird 1, image margin 1.9, becomes a dolphin); at 4.47, 2 of 4. Same for all four variants.
+- **Adding ship surveys made it worse.** Likely reason, not tested: they hold more dolphin, laughing gull and turtle records than
+  frigatebird records, so the encoder learns relative abundance, not "can it occur". The effort gate recovers a little; the gate on the
+  coast-heavy encoder was not run.
+- n = 4 usable birds from a few July flights. Illustration, not an accuracy estimate.
+- **Next idea:** a prior that only says "possible or not": cap the penalty, or normalise each species by its own peak presence.
+- Files: `geo_priors/probe/{probe_figure.png,probe_summary.csv,probe_true_locations.csv,birds.png}`; plot: `geo_priors_probe_plot.py`.

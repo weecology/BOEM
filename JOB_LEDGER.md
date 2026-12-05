@@ -3766,8 +3766,11 @@ Update 2026-12-04 15:30: smoke 54240165 passed (4m55s). Priors 54240235: tasks 0
 cancelled (its dependency could never be met) and resubmitted as 54245748, afterok on 54240168 and 54245745.
 Update 2026-12-04 16:35: 54245745 tasks 1,3,4,5,7 COMPLETED (18-31GB); task 9 (four encoders, tunes the prior's weight) OUT_OF_MEMORY at 48GB.
 Resubmitted at 128GB as 54254055. Scoring 54245748 cancelled and resubmitted as 54254056, afterok on 54240168 and 54254055.
-Result: PENDING
-Next: read transfer_summary.csv, fill in E6 in SPECIES_GEO_PRIORS_PLAN.md, add the figure to the report page.
+Result (checked 2026-12-05 03:30): all COMPLETED. 9 classifiers 2h16-2h42 each; scoring 54254056 1m33 (22:51). On held-out Gulf days, boxes without
+the 769-gull flight: image 33.5/42.1/46.3/49.2/47.9% at 0/10/25/50/100% Gulf flights; + GBIF+BOEM prior gains +5.3/+4.5/+4.8/+4.6/+8.0
+(bootstrap over flights, all intervals above 0). Species average: 18.9 -> 22.7 at 0%, 30.0 -> 36.7 at 100%. The gain is about constant, not
+larger with less local data; 10% of local flights alone beats the prior alone. Details: E6 in SPECIES_GEO_PRIORS_PLAN.md.
+Next: Ben's call (possible-or-not prior, or another seed).
 
 ## 54240170 — 2026-12-04 — slurm/submit_geo_probe.sh (hpg-default, 16 CPU, 4h), branch species-geo-priors (worktree)
 Session: Spatial/metadata experiments and agent persistence

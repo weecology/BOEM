@@ -18,9 +18,8 @@ occurrence data (eBird, GBIF, OBIS, MDAT).
 
 ## Status (2026-12-04): read this first
 
-- **Running:** E6 (Gulf transfer: classifiers 54240168, location priors 54240235 + reruns 54245745 and 54254055 (task 9, 128GB), scoring 54254056). E7 (frigatebird probe) is done. See the main checkout's
-  `JOB_LEDGER.md`. **Next step:** read `geo_priors/transfer/transfer_summary.csv`,
-  fill in E6 below, then build the report page.
+- **Nothing running.** E6 and E7 are done (2026-12-05). **Next step, Ben's call:** a "possible or not" prior (capped penalty or
+  per-species normalisation), since E7 showed the abundance-like prior is what renames rare species; or a second seed/flight order for E6.
 - **Report page:** https://claude.ai/artifact/3zkhDn7pPM6dBjMcbgSR5x (source in `/blue/ewhite/b.weinstein/BOEM/geo_priors/report/`).
   It covers E0-E5 in brief and E7 in full. Add `transfer_curve.png` to its "Running now" section when E6 finishes.
 - **User decisions:** no prior goes into the production pipeline yet ("still brainstorming", 2026-11-26). Test
@@ -289,7 +288,7 @@ Blur = Gaussian jitter on every BOEM+GBIF training point (`geo_priors_sinr.py bo
 2.7% above 0.9). Largest: *Somateria mollissima* 43 (mean score 0.29, foam), grey seal 14. A hard range mask on the held-out
 labelled boxes fixed 5 and broke 0 of 28,170. Not implemented (user decision).
 
-### E6: Atlantic -> Gulf transfer (designed 2026-12-04, PENDING)
+### E6: Atlantic -> Gulf transfer (2026-12-04, jobs 54240168, 54240235/54245745/54254055, 54254056, DONE)
 
 Question: how much does a GBIF+BOEM location prior help in a survey area the classifier has little or no data from?
 
@@ -342,3 +341,25 @@ few surveys exist. Script: `geo_priors_probe.py`.
 - The six birds come from 3 flights (12-13 July 2026); 4 are usable. Illustration, not an accuracy estimate.
 - **Next idea:** a prior that only says "possible or not": cap the penalty, or normalise each species by its own peak presence.
 - Files: `geo_priors/probe/{probe_figure.png,probe_summary.csv,probe_true_locations.csv,birds.png}`; plot: `geo_priors_probe_plot.py`.
+
+**E6 result.** `geo_priors/transfer/{transfer_summary.csv,transfer_curve.png,per_box.csv}`. Accuracy (%) on held-out Gulf days, coast-heavy
+GBIF + BOEM prior, 95% intervals from a bootstrap over test flights:
+
+| Gulf flights in training | Boxes without the gull flight: image | + prior | gain | Species average: image | + prior | gain |
+|---|---|---|---|---|---|---|
+| 0% | 33.5 | 38.8 | +5.3 (2.9 to 8.6) | 18.9 | 22.7 | +3.7 (2.7 to 6.1) |
+| 10% | 42.1 | 46.6 | +4.5 (2.8 to 6.8) | 26.1 | 31.0 | +4.9 (3.2 to 7.8) |
+| 25% | 46.3 | 51.1 | +4.8 (1.4 to 7.4) | 28.1 | 32.1 | +3.9 (-1.2 to 6.4) |
+| 50% | 49.2 | 53.9 | +4.6 (2.2 to 7.0) | 32.1 | 35.7 | +3.6 (-1.0 to 5.8) |
+| 100% | 47.9 | 55.9 | +8.0 (4.2 to 11.2) | 30.0 | 36.7 | +6.8 (2.8 to 8.9) |
+
+- **The prior adds a roughly constant 4-5 points at every amount of Gulf data** (8 at 100%). It does not matter more when local data is
+  scarce, which was the hope. The intervals overlap, so "constant" means no detectable trend, not proof of none.
+- **Local labels beat the prior:** 10% of the available Gulf flights (about 2 flights) gain 8.6 box points; the prior alone at 0% gains 5.3.
+  The two add up: 10% + prior = 46.6.
+- **The curve flattens after 25-50%.** The dip from 50% to 100% for the image classifier is within single-seed noise.
+- Ship-survey variant: about the same (gain at 0%: +5.0 box, +3.9 species), worse at 10-25% on all boxes.
+- Who gains: at 0%, turtles (+27 points), pelican (+13), dolphin (+9), loon (+8); slight losses for goldeneye, eider, bufflehead (-3 to -6).
+  At 100%, pelican, laughing gull, loon and herring gull gain 11-23. GulfWest gains more than GulfEast with Gulf data (36.9 -> 47.3 at 100%).
+- All-box numbers (gull flight included): 28.6 -> 32.1 at 0%, 40.6 -> 49.7 at 100%.
+- Limits: one seed, one flight order, 2 day-folds; image accuracy here (19-49%) is far below the 76% on non-Gulf validation crops.

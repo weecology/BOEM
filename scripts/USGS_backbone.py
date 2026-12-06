@@ -289,6 +289,10 @@ if args.bird_backbone:
             if k.startswith("backbone.body.")}
     result = m.model.net.model.backbone.model.load_state_dict(body, strict=True)
     print(f"Loaded deepforest-bird ResNet-50 body into {args.architecture}: {len(body)} tensors, {result}")
+# Before the small-object changes: their extra FPN conv is not in the checkpoint and starts fresh.
+if args.init_checkpoint:
+    state = torch.load(args.init_checkpoint, map_location="cpu", weights_only=False)["state_dict"]
+    print(f"Loaded {args.init_checkpoint} into {args.architecture}: {m.load_state_dict(state, strict=True)}")
 if args.small_anchors:
     small_objects.use_small_anchors(m.model)
 if args.batch_loss_norm:
@@ -296,9 +300,6 @@ if args.batch_loss_norm:
 if args.small_anchors or args.batch_loss_norm:
     print(f"small_anchors={args.small_anchors} (sizes {m.model.anchor_generator.sizes}), "
           f"batch_loss_norm={args.batch_loss_norm}")
-if args.init_checkpoint:
-    state = torch.load(args.init_checkpoint, map_location="cpu", weights_only=False)["state_dict"]
-    print(f"Loaded {args.init_checkpoint} into {args.architecture}: {m.load_state_dict(state, strict=True)}")
 if args.input_size is not None:
     detection.set_input_size(m, args.input_size)
 print(f"Model {args.architecture} ({type(m.model).__name__}), input resize {detection.input_size(m)}")

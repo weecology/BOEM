@@ -17,7 +17,7 @@ set -euo pipefail
 cd /blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/retinanet-small-objects
 export HF_HOME=/blue/ewhite/b.weinstein/.cache/huggingface
 PY=.venv/bin/python
-NAMES=(anchors norm both)
+NAMES=(anchors norm both anchors_birdinit)
 ARM=${NAMES[$SLURM_ARRAY_TASK_ID]}
 # Glob the checkpoint, not the run folder: non-zero DDP ranks leave an empty sibling folder.
 CKPT=$(ls /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/$ARM/*/epoch14-*.ckpt)

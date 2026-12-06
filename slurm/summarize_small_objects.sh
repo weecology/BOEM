@@ -12,9 +12,16 @@
 set -euo pipefail
 cd /blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/retinanet-small-objects
 A=/blue/ewhite/b.weinstein/BOEM/architecture_comparison
-BASE=$A/scores/dinov3_e14
-ZS=(baseline=$BASE/threshold_sweep_dinov3_e14_labelled_boxes.csv)
-VAL=(baseline=$BASE/epoch14-val_cls0.0847.test_max_empty_0_25_predictions.csv)
+# BASELINE=birdclean: the general-bird-init DINOv3 (54157252 epoch 10), the reference for anchors_birdinit.
+if [ "${BASELINE-sat}" = birdclean ]; then
+  BASE=$A/scores/dinov3_birdclean_e10
+  ZS=(baseline=$BASE/threshold_sweep_dinov3_birdclean_e10_labelled_boxes.csv)
+  VAL=(baseline=$BASE/epoch10-val_cls0.0661.test_max_empty_0_25_predictions.csv)
+else
+  BASE=$A/scores/dinov3_e14
+  ZS=(baseline=$BASE/threshold_sweep_dinov3_e14_labelled_boxes.csv)
+  VAL=(baseline=$BASE/epoch14-val_cls0.0847.test_max_empty_0_25_predictions.csv)
+fi
 for ARM in ${ARMS-anchors norm both}; do
   D=$A/small_objects/scores/$ARM
   [ -f $D/threshold_sweep_${ARM}_labelled_boxes.csv ] || { echo "MISSING $ARM"; continue; }

@@ -3781,3 +3781,22 @@ Result: COMPLETED. At the tuned strength (1) the current prior never blocks a fr
 every species is near zero there. Flips happen in surveyed water: at their true W Florida locations 3 of 4 survive at strength 1. Adding
 open-Gulf ship surveys made it worse (81% kept at strength 1); the effort gate recovers a little (86%). Only 4 usable birds.
 Next: add to the report page with E6. Idea: a "possible or not" prior (capped penalty or per-species normalisation).
+
+## 54434686 (smoke) → 54434687 (train, afterok) → 54434688 (score, aftercorr) → 54434689 (summary, afterany) — 2026-12-06 — slurm/submit_small_objects.sh --array=3 anchors_birdinit (2 B200 DDP, 36h), branch retinanet-small-objects @96bea60 — SUBMITTED
+Session: boem-ea
+Why: [small birds / flocks] Ben: combine the winning small-object arm (16 px anchors, 54238983 "anchors") with the new BOEM-clean general bird detector
+init (54023561/bird-05-0.645.ckpt, lvd1689m weights; the init of 54157252 / scored as dinov3_birdclean_e10) instead of satellite sat493m. This is the
+"repeat a winner from the general bird detector" step. Same recipe/data/schedule as the other small-object arms; flags --small-anchors --weights
+facebook/dinov3-vitl16-pretrain-lvd1689m --init-checkpoint <54023561 ckpt>. Code change: --init-checkpoint is now loaded BEFORE the small-anchor FPN
+level is added (the strict load would otherwise fail on the new stride-128 conv, which starts fresh as in the sat arm). Arms 0-2 are unaffected
+(no init checkpoint).
+Smoke: SMOKE=512, 1h, --array=3. Scores epoch 14 like the other arms.
+Outputs: checkpoints /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/<comet id>/; scores
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/scores/anchors_birdinit/; table
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/summary_birdinit.{txt,csv} (baseline = dinov3_birdclean_e10, plus anchors (sat) and r50_prod).
+Caveats: one seed; baseline birdclean is epoch 10 (min val_cls), this arm is epoch 14; general-detector init saw some BOEM validation tiles via its own
+epoch pick (see 54327588), so validation may run slightly optimistic. Zero-shot is the clean comparison.
+Next: smoke must log "Loaded .../54023561/bird-05-0.645.ckpt ... All keys matched" then the small_anchors sizes line on both ranks, 3 epochs, finite
+losses. Then read summary_birdinit.txt: does anchors_birdinit beat birdclean (zero-shot 71.7 @0.854 IoU 0.3, validation 92.8 @0.95) at < 32 px and
+> 10 birds/tile without more empty-tile false boxes (birdclean 0.49% tiles at P0.95)? If so it is the promotion candidate; re-derive the score cut.
+Result: PENDING

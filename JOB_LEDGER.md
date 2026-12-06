@@ -3127,4 +3127,9 @@ Result (54238982 smoke), checked 2026-12-04: all 3 tasks COMPLETED exit 0:0 (4m3
   validate() loss is ~10x higher (2.4-2.6 vs 0.23) because 96% of those tiles are empty: an all-empty batch is divided by 1, not by its
   tile count. Training is shuffled and 10% empty, so that does not occur there. Box precision nan = no boxes >= 0.4 after ~48 steps from a fresh head.
   Train 54238983 released from its dependency, PENDING (Priority).
-Result (54238983 / 54238984 / 54238985): PENDING
+Result (54238983 / 54238984 / 54238985), checked 2026-12-06: all COMPLETED (train 20h44-21h14, score ~1h10, summary 5m).
+  summary.txt: anchors best. VALIDATION IoU 0.3 @95% prec: all 87.8 -> 92.3, >10 birds/tile 77.0 -> 87.2, <16 px in flocks 69.3 -> 83.6;
+  false boxes/1000 empty tiles 6.8 -> 8.7 (norm 9.0, both 12.5). ZERO-SHOT @0.854: 69.2 -> 72.2 (+3.0 [+0.8,+5.3]); prod c6ecec12 69.7.
+  vs production on the holdout (scripts/zero_shot_operating_points.py, 23 human-empty frames): at prod's live 0.60 precision (88.5%)
+  anchors@0.52 recall 68.8 vs 66.2, false boxes 110 vs 106, empty-frame acc 69.6 vs 60.9. Table in docs/small_object_experiments.md.
+  Next: repeat anchors from the general bird detector before promotion; re-derive the score cut on survey imagery.

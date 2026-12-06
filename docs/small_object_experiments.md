@@ -38,3 +38,11 @@ Precision here counts all 648 frames; `summary.txt`'s 0.854 gate counts only fra
 At matched precision anchors gains ~2-3 recall points with equal false boxes and no worse empty frames. The "more false boxes"
 signal is VALIDATION only and vs the DINOv3 baseline, not production (6.8 -> 8.7 per 1000 empty tiles at 95% precision).
 No bootstrap on these rows; empty-frame differences are 1-2 frames.
+
+## Arm 3: anchors from the general bird detector (submitted 2026-12-06)
+
+Ben: combine 16 px anchors with the BOEM-clean general bird detector init (54023561 epoch 05, lvd1689m), the init of
+dinov3_birdclean_e10 (54157252). Jobs smoke 54434686 -> train 54434687 -> score 54434688 -> summary 54434689
+(`BASELINE=birdclean ARMS="anchors anchors_birdinit" OUT_NAME=summary_birdinit`). Reference numbers to beat (birdclean e10):
+zero-shot 71.7 @0.854 IoU 0.3, validation 92.8 @0.95 IoU 0.3, 0.49% empty tiles with a box at P0.95.
+Next: read `/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/summary_birdinit.txt`; if it wins, re-derive the score cut on survey imagery.

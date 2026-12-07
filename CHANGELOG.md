@@ -5,6 +5,46 @@ Hydra configs and trained checkpoints, a **MAJOR** bump means a config key, outp
 default-checkpoint change that breaks existing runs; **MINOR** adds capability without breaking them;
 **PATCH** is fixes only. Job-level history lives in `JOB_LEDGER.md`.
 
+## 1.1.0 - 2026-12-07
+
+No config keys or output schemas changed. Existing runs pick up the new models from `boem_conf/`, and
+cached flight predictions are re-predicted automatically because the caches are stamped with the detector,
+score floor, classifier, temperature and H-CAST checkpoint.
+
+**Default models** (see `boem_conf/`)
+- Detector: DINOv3 ViT-L RetinaNet with 16 px anchors, initialised from the BOEM-clean general bird
+  detector (`small_objects/anchors_birdinit/e2bc547c/epoch14`, #40). Zero-shot holdout (IoU 0.3) at the
+  new gate: 67.0% box recall / 90.3% precision, vs 66.2 / 88.5 for the previous production detector
+  (c6ecec12 @0.60). In validation against the DINOv3 baseline without small anchors, the clearest
+  gain is on birds under 16 px (+2.9 points at 95% precision).
+- Detection gates (`predict.min_score` and the three dependent gates): 0.65, derived for this checkpoint
+  from the zero-shot holdout and a 5,000-frame July-survey review-load sweep.
+- Flat classifier: `0139af8c` (73 classes). Ambiguous "A/B" labels are dropped instead of becoming
+  `Genus sp` classes (#34). Temperature 4.4675.
+- Hierarchical H-CAST: job 52121226 (72/51/21 heads, Species@1 77.37 on the 0139af8c split) (#38).
+
+**Pipeline**
+- Detector checkpoints with small anchors or a recorded input size load through `detection.load()`
+  (`src/small_objects.py`). Neither is stored in the weights.
+- Full-flight prediction caches are re-predicted when the detector, score floor or H-CAST changes (#38, #40).
+- `scripts/pull_annotations.py` and the `pull-annotations` skill delete from Label Studio only the
+  task snapshot that was saved and backed up. Replaces `delete_completed_tasks.py` (#39).
+- `scripts/review_load_by_threshold.py` / `slurm/submit_review_load.sh`: reviewer workload by
+  detection threshold, the survey half of re-deriving the gates after a detector change.
+- Reusable SLURM scripts live in `slurm/` (#36). DeepForest follows upstream (#37).
+
+**Dependencies**
+- DeepForest is pinned to `weecology/DeepForest@27dbb23e` (branch `boem-dinov3-1473`: main + PR #1473,
+  DINOv3 RetinaNet). Return to `branch = "main"` once #1473 merges.
+
+**Known limits**
+- The new detector is ~2.3x slower than R50. `predict.batch_size` was benchmarked on R50 and should be
+  re-benchmarked before a full-survey run.
+- It flags ~1.5x more July frames for review than the previous detector at the gate. About a third of the
+  boxes between 0.60 and 0.70 were real animals in a 20-box spot check; the rest were glint, foam or structure.
+- 9.8 vs 6.0 false boxes per 1,000 empty validation tiles relative to the DINOv3 baseline.
+- The zero-shot holdout has unlabelled birds on some rooftop and pier frames, so zero-shot precision is understated.
+
 ## 1.0.0 - 2026-11-04
 
 First tagged release.

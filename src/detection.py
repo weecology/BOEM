@@ -13,7 +13,7 @@ from deepforest import main, visualize
 import torch
 
 # Local imports
-from src import data_processing
+from src import data_processing, small_objects
 from omegaconf import OmegaConf
 
 def evaluate(model, test_csv, image_root_dir):
@@ -61,7 +61,21 @@ def load(checkpoint, annotations = None, score_thresh = None):
         snapshot = main.deepforest(label_dict={"Bird":0})
         snapshot.use_bird_release()
     else:
-        snapshot = main.deepforest.load_from_checkpoint(checkpoint)
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        if saved.get("small_anchors"):
+            # The extra pyramid level must exist before the weights load; the anchors are not in the weights.
+            snapshot = main.deepforest(config=saved["hyper_parameters"]["config"])
+            small_objects.use_small_anchors(snapshot.model)
+            snapshot.load_state_dict(saved["state_dict"])
+            snapshot.on_load_checkpoint(saved)
+        else:
+            snapshot = main.deepforest.load_from_checkpoint(checkpoint)
+        # The resize scale is not part of the weights; checkpoints trained with
+        # USGS_backbone.py --input-size record it under "input_size". Older ones don't,
+        # and keep torchvision's 800/1333 default they were trained at.
+        input_size = saved.get("input_size")
+        if input_size:
+            set_input_size(snapshot, input_size)
 
     if not annotations is None:
         num_labels = len(annotations.label.unique())
@@ -80,6 +94,27 @@ def load(checkpoint, annotations = None, score_thresh = None):
         snapshot.config["score_thresh"] = score_thresh
 
     return snapshot
+
+def set_input_size(m, size: int) -> None:
+    """Set the size torchvision RetinaNet resizes each tile to before the backbone.
+
+    The default (min_size 800, max_size 1333) shrinks BOEM's 1000 px tiles to 0.8x.
+    size=1000 feeds them at native scale (an edge tile is scaled until its long side is 1000).
+    Covers torchvision models (RetinaNet, RetinaNet-DINOv3) and transformers DETRs, whose
+    image processor has its own shortest_edge 800 / longest_edge 1333 resize.
+    """
+    if hasattr(m.model, "transform"):
+        m.model.transform.min_size, m.model.transform.max_size = (size,), size
+    else:
+        m.model.processor.size = {"shortest_edge": size, "longest_edge": size}
+
+
+def input_size(m) -> tuple:
+    """(short, long) side the model resizes tiles to, for logging."""
+    if hasattr(m.model, "transform"):
+        return m.model.transform.min_size[0], m.model.transform.max_size
+    s = m.model.processor.size
+    return s["shortest_edge"], s["longest_edge"]
 
 def extract_backbone(snapshot, annotations):
     warnings.warn("The number of classes in the model does not match the number of classes in the annotations. The backbone will be extracted and retrained.")

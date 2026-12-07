@@ -253,7 +253,8 @@ class Pipeline:
             current_stamp = (
                 f"{self.config.classification_model.checkpoint}|"
                 f"{getattr(self.config.classification_model, 'temperature', None)}|"
-                f"{getattr(self.config.hierarchical, 'checkpoint', None)}"
+                f"{getattr(self.config.hierarchical, 'checkpoint', None)}|"
+                f"{self.config.detection_model.checkpoint}|{self.config.predict.min_score}"
             )
             cached_stamp = None
             if os.path.isfile(full_flight_stamp):
@@ -264,7 +265,8 @@ class Pipeline:
             # temperature scaling holds raw max-softmax, which is a different scale from the
             # current one, so reusing it across a temperature change mixes the two silently.
             # An unstamped cache is pre-2026-08-20 and therefore raw. The H-CAST checkpoint is
-            # stamped too, so a promoted H-CAST replaces stale hcast_* columns.
+            # stamped too, so a promoted H-CAST replaces stale hcast_* columns, and so are
+            # the detector and its score floor, so a promoted detector replaces the boxes.
             if os.path.isfile(full_flight_cache) and cached_stamp == current_stamp:
                 print(f"Loading cached full-flight predictions from {full_flight_cache}")
                 pool_predictions = pd.read_csv(full_flight_cache)
@@ -272,7 +274,7 @@ class Pipeline:
                 if os.path.isfile(full_flight_cache):
                     print(
                         f"Ignoring {full_flight_cache}: written under a different classifier, "
-                        f"temperature or H-CAST ({cached_stamp or 'unstamped/raw'} != {current_stamp}); "
+                        f"temperature, H-CAST, detector or min_score ({cached_stamp or 'unstamped/raw'} != {current_stamp}); "
                         f"re-predicting."
                     )
                 # No valid cache — load models and run predictions

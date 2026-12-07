@@ -3799,4 +3799,27 @@ epoch pick (see 54327588), so validation may run slightly optimistic. Zero-shot 
 Next: smoke must log "Loaded .../54023561/bird-05-0.645.ckpt ... All keys matched" then the small_anchors sizes line on both ranks, 3 epochs, finite
 losses. Then read summary_birdinit.txt: does anchors_birdinit beat birdclean (zero-shot 71.7 @0.854 IoU 0.3, validation 92.8 @0.95) at < 32 px and
 > 10 birds/tile without more empty-tile false boxes (birdclean 0.49% tiles at P0.95)? If so it is the promotion candidate; re-derive the score cut.
+Result (54434686-89), checked 2026-12-07 (boem-47): smoke passed, train COMPLETED, scored epoch14 (Comet e2bc547c610a4154b8dfd19cda35de5f,
+  /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/e2bc547c610a4154b8dfd19cda35de5f/epoch14-val_cls0.0677.ckpt).
+  Table /blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/summary_birdinit.txt.
+  VALIDATION IoU0.3 @P0.95 vs birdclean e10: 93.7 vs 92.8 (+0.9 [+0.3,+1.8]); <16 px +2.9 [+1.3,+4.8]; 2-10 birds/tile +1.3;
+  false boxes per 1000 empty tiles 9.8 vs 6.0.
+  ZERO-SHOT IoU0.3 @P0.854: 71.5 vs birdclean 71.7 (-0.2 [-3.1,+2.1]), r50_prod 69.7. Visual check (26f0e34): pelican gains real;
+  many "false" boxes are unlabelled birds on rooftop/pier frames, so zero-shot precision is understated.
+  Zero-shot operating points (scripts/zero_shot_operating_points.py, IoU 0.3, 648 frames / 1,229 GT): at score >= 0.60 arm 3
+  69.2% recall / 88.5% precision vs production-branch c6ecec12@0.60 66.2 / 88.5 (same precision, +3.0 recall); 0.65 67.0/90.3;
+  0.70 63.7/92.3. False boxes on the 23 human-empty frames 18 vs 11 at 0.60.
+  Ben, 2026-12-07: promote arm 3 as the production detector for BOEM 1.1; derive the gates on survey imagery first.
+Next: review-load job below, then set the gates and release 1.1.
+
+## 54520208 — 2026-12-07 — slurm/submit_review_load.sh (hpg-b200, 1 GPU, 16 CPU, 6h), branch promote-arm3-detector @560575f (worktree .claude/worktrees/promote-arm3, BOEM_DIR) — SUBMITTED
+Session: boem-47
+Why: [release 1.1] Ben: promote arm 3 (anchors_birdinit, e2bc547c/epoch14) and derive its detection gates on survey imagery before
+tagging 1.1. Same 5,000 July frames (seed 0, x106.8), floor 0.40, same CropModel 0139af8c + T 4.4675 + H-CAST run_40306075 as 52348607,
+so the c6ecec12/1968e962 rows in /blue/ewhite/b.weinstein/BOEM/review_load_by_threshold/summary_*.csv compare directly. Thresholds
+now run to 0.80. Also the first end-to-end run of the release environment: DeepForest pinned to weecology/DeepForest
+boem-dinov3-1473 @27dbb23e (main + #1473), small-anchor detection.load, input_size 1000 from the checkpoint.
+Zero-shot half already done offline (see 54434686-89 Result): 0.60 matches c6ecec12@0.60 precision (88.5%) with +3.0 recall.
+Next: compare survey review frames/boxes at 0.60-0.70 vs c6ecec12 (0.60 -> 1,815 frames / 2,136 boxes); pick the gate; spot-check
+the band; set predict.min_score / active_learning / human_review min_detection_score; tag 1.1.
 Result: PENDING

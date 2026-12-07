@@ -469,7 +469,7 @@ requires-dist = [
     { name = "contextily" },
     { name = "dask" },
     { name = "dask-jobqueue" },
-    { name = "deepforest", git = "https://github.com/weecology/DeepForest.git?branch=main" },
+    { name = "deepforest", git = "https://github.com/weecology/DeepForest.git?rev=27dbb23e6d3fc9956dce47bb3cb2059a9dca25b7" },
     { name = "dotenv" },
     { name = "folium" },
     { name = "geopandas" },
@@ -1086,7 +1086,7 @@ wheels = [
 [[package]]
 name = "deepforest"
 version = "2.1.0"
-source = { git = "https://github.com/weecology/DeepForest.git?branch=main#281ab1ba0e8f412eefde2bc20e49d42eea56d2f5" }
+source = { git = "https://github.com/weecology/DeepForest.git?rev=27dbb23e6d3fc9956dce47bb3cb2059a9dca25b7#27dbb23e6d3fc9956dce47bb3cb2059a9dca25b7" }
 dependencies = [
     { name = "aiohttp" },
     { name = "aiolimiter" },
@@ -2927,7 +2927,7 @@ name = "opencv-python-headless"
 version = "4.13.0.92"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", marker = "sys_platform != 'darwin'" },
+    { name = "numpy", marker = "sys_platform != 'darwin' and sys_platform != 'emscripten' and sys_platform != 'win32'" },
 ]
 
 [[package]]
@@ -4904,10 +4904,10 @@ name = "torchdata"
 version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "requests" },
-    { name = "torch", version = "2.11.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "sys_platform != 'darwin'" },
-    { name = "torch", version = "2.12.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform == 'darwin'" },
-    { name = "urllib3" },
+    { name = "requests", marker = "python_full_version < '3.14'" },
+    { name = "torch", version = "2.11.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "python_full_version < '3.14' and sys_platform != 'darwin'" },
+    { name = "torch", version = "2.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14' and sys_platform == 'darwin'" },
+    { name = "urllib3", marker = "python_full_version < '3.14'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/82/aa/4da6c725b03fb51c5a10405803308afd43970e66aad45e8cca872786ba1b/torchdata-0.8.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:1635cecf4226fec8539c5d06ba764a48c41363ea0bbea09407ab379828527a8b", size = 4904783, upload-time = "2024-07-31T15:24:49.164Z" },

@@ -3150,6 +3150,16 @@ Result (52121225, flat), checked 2026-11-20: COMPLETED 3h21m, exit 0:0, clean st
   21 train / 13 val rows), ~29 min/epoch -> ~48h for 100 epochs, inside 72h.
   Detection 52121224 at 20:45: epoch03 val_cls 0.1131, ~47 min/epoch -> all 30 epochs would end ~17:10 on 11-21 vs the
   24h limit at 17:23. TIMEOUT would fail afterok and leave YOLO compare 52121265 never starting.
+Result (52121226, H-CAST), checked 2026-11-23: COMPLETED 2026-11-22 15:29, 1d18h40m, all 100 epochs, exit 0:0, stderr only
+  warnings. Trained on the 0139af8c split (train 210,906 incl. 163,327 higher-taxon rows, val 3,972), heads 72/51/21.
+  Best Species@1 77.37 (ep97; Species@5 93.2, Genus@1 81.8, Family@1 87.9). Production run_40306075: 77.56 / ~94 / ~84 / ~91
+  on the 2b27e044 val with 72/50/18 heads -- DIFFERENT val set and hierarchy, not comparable. Head-to-head on the new val is
+  LEAKY in production's favour: 2,373 of 3,985 0139af8c val BOXES (image_path + coords) are in the 2b27e044 train split
+  (2,639 share a tile, 3,096 a parent frame) -- the 11-20 refresh re-split from scratch. Each split is clean on its own at
+  box level (2b27e044 0 boxes, 0139af8c 8 -- same box, conflicting labels), but ~250 tiles / ~1,000 parent-frame rows sit on
+  both sides of each split (neighbouring birds in one frame), so both val scores are somewhat optimistic.
+  Checkpoint output/usgs_hier/run_52121226/best_checkpoint.pth; no species.csv built yet. Not promoted.
+Next: build species.csv (build_hcast_label_csv.py off the 0139af8c split); score both on a common set before promoting.
 
 ## 52121265 — 2026-11-20 — submit_compare_yolo26_refresh.sh, afterok:52121224 (hpg-b200, 1 GPU) — SUBMITTED
 Why: Ben: when the 11-20 refresh detector (52121224) finishes, redo the YOLO26s comparison (51996709/51998927, branch
@@ -3424,4 +3434,392 @@ Next: expect ~30-35 min/epoch (GPU-bound at 1.56x pixels, vs 22 min at 800), so 
 first epochs don't OOM at batch 64. Then score min-val_cls epoch vs c6ecec12 (predicted at 1000 and at 800) with
 eval_detection_checkpoint.py (VALIDATION, pooled) + density_strata.py at interpolated equal precision, and on
 dense_flock/phase0/0d_train_sample.csv (fit on its own training tiles). val_cls is NOT comparable across scales; select within run only.
+Result: PENDING
+
+## 52502538 — 2026-11-23 — submit_zero_shot_input_size.sh (hpg-b200, 1 GPU, 8 CPU, 4h), branch detector-architecture-comparison @8c536b2
+Why: Ben: input size may be another recall/precision trade-off axis, so run the zero-shot check. Production c6ecec12/epoch27,
+inference only, swept by threshold_sweep.py (new --input-size override) on the pinned holdout (JPG_20260202_141900 +
+JPG_20260201_134000, IoU 0.4, 2000-frame seeded unscreened queue sample) at 800 (must reproduce 52121265: 59.0 / 85.4 /
+96.2 / 1.5 @0.70), 1000 (native) and 1200 (upsampled). Validation side (dense-flock 0c): 55.4 / 62.4 / 66.7 recall at
+equal precision 0.97; empty-val-tile FP rate @0.60 0.05 / 0.14 / 0.22%.
+Next: ZERO-SHOT box recall/precision and queue boxes per 1k frames at 0.60 and 0.70, and at matched precision, per size.
+Labelled separately from validation. Outputs: /blue/ewhite/b.weinstein/BOEM/zero_shot_input_size/.
+Result: PENDING
+
+## 52502655 — 2026-11-23 — submit_dense_flock_input_size.sh c6ecec12/epoch27 (hpg-b200, 1 GPU, 16 CPU, 12h) — SUBMITTED
+Why: Ben OK'd checking what 1000/1200 px inference costs outside validation before any production change. 0c showed
+predicting at 1000 / 1200 instead of torchvision's 800 adds +7 / +11 pts VALIDATION recall at equal precision 0.97, with
+empty-val-tile FP 0.05% -> 0.14% -> 0.22% @0.60 (val empties capped at 25%, no July foam).
+scripts/dense_flock_input_size.py (branch dense-flock-diagnostics, run from worktree .claude/worktrees/dense-flock) wraps
+detection.load to set transform min_size (max_size scaled from 1333) and reuses unchanged:
+  ZERO-SHOT  threshold_sweep.py on the pinned holdout, same args as 52121265 (800 should reproduce 59.0/85.4 @0.70)
+  July load  review_load_by_threshold.py's 5,000-frame sample (seed 0) via generate_pool_predictions + human_review
+             (800 should reproduce 52348607's c6ecec12 row: 0.60 -> 17 frames / 20 boxes in sample)
+Outputs: /blue/ewhite/b.weinstein/BOEM/dense_flock/input_size/ (earlier 52121265 / 52348607 files untouched).
+Not a duplicate of boem-d5's 52502097 (TRAINS at 1000); this is inference-only on c6ecec12.
+Next: zero-shot recall/precision and reviewer frames at 0.60 by input size -> decide whether to propose 1000/1200 inference.
+
+## 52503248 — 2026-11-23 — submit_arch_smoke.sh (hpg-b200, 1 GPU, 16 CPU, 3h), branch detector-architecture-comparison @e2e59b0
+Why: [architecture comparison, Phase 0] plumbing smoke for the DINOv3 / DETR arms before any real training. In the worktree's
+DeepForest PR #1473 venv (ac213f01), USGS_backbone.py --smoke 512 (512 random tiles per train/val/zero-shot split, 1 epoch,
+scratch dir, Comet tag "smoke"), native 1000 px input, sequentially: (1) R50 RetinaNet, production recipe (bs 64, lr 1e-3),
+the training path's version-drift check; (2) RetinaNet + DINOv3 ViT-L/16 sat493m unfrozen, E007 recipe (SGD lr 0.01 @ bs 16,
+cosine, bf16-mixed, clip 1.0); (3) Deformable DETR, COCO init (AdamW 1e-4, wd 1e-4, cosine, clip 0.1, bs 16).
+Next: each arm "exit 0" with a checkpoint; bf16 validation does not crash (old .numpy() bug); it/s and peak GPU memory
+(arch_smoke_<id>_gpumem.csv) -> batch size and epoch-time estimate for Phase 1. Numbers from 512 tiles are not results.
+Result (52503248), checked 2026-11-23: COMPLETED 6m37s, exit 0:0. All three arms built at input 1000/1000, trained 1 epoch,
+  validated, ran pre/post zero-shot validate and saved checkpoints; bf16-mixed validation did NOT crash (DINOv3 arm).
+  DINOv3 319M params all trainable (unfrozen as intended). Smoke metrics (recall 0 after 32 steps) are meaningless, as expected.
+  Throughput (single short epoch incl. warm-up, 16 loader workers, so rough) and peak GPU memory on 1 B200:
+    R50 RetinaNet   bs 64  1.71 it/s ~109 img/s   66.6 GB
+    DINOv3 ViT-L    bs 16  1.70 it/s  ~27 img/s   90.6 GB
+    Deformable DETR bs 16  1.44 it/s  ~23 img/s   88.3 GB
+  => on the 240,635-tile train file: DINOv3 ~2.5 h/epoch, DETR ~2.9 h/epoch per GPU (R50 ~37 min at 1000 px).
+  30 epochs on 1 GPU would be ~75-87 h, so Phase 1 needs multi-GPU and/or fewer epochs (Ben to choose budget).
+Next: decide GPUs x epochs for Phase 1; bs 32 likely fits for DINOv3/DETR (~90 GB at 16 of ~180 GB).
+
+## (no job) — 2026-11-23 — H-CAST promotion: 52121226 wired into production
+Why: Ben: promote 52121226 -- it covers 5 more flat classes at no real accuracy tradeoff (77.37 vs 77.56 Species@1 on
+  different val sets; no fair head-to-head was run).
+Changes: built output/usgs_hier/run_52121226/species.csv with build_hcast_label_csv.py off the 0139af8c split (72 rows,
+  51 genus / 21 family). hierarchical.yaml checkpoint + label_csv now point INTO run_52121226/ (md5 9d4a9821...) rather
+  than overwriting output/usgs_hier/best_checkpoint.pth, so the previous 40306075 files stay intact for running jobs and
+  rollback is two config lines.
+Verified: Hydra compose + load_hcast_model on CPU, heads 72/51/21, forward (B,72)/(B,51)/(B,21), species_71 =
+  Chelonioidea sp. Flat 0139af8c val classes H-CAST cannot name: only Columba livia (absent from taxonomy.json).
+  Not run: end-to-end pipeline on a flight. Main run path re-runs classification + H-CAST every run (.prediction_cache
+  only narrows the image pool), so it picks the new checkpoint up with no cache work.
+  Separate, unrelated to this promotion: upload_full_flight never re-predicts on a stale cache stamp and doesn't stamp
+  H-CAST, so full-flight uploads after a classifier change carry human annotations only. Moved to its own branch
+  full-flight-cache-repredict (276510e) + issue weecology/BOEM#35, not on this branch. Edge case (rarely used path).
+Next: score both checkpoints on the 1,612 new-val boxes neither trained on, for the record.
+
+## 52505453 — 2026-11-23 — submit_arch_overfit.sh (hpg-b200, 1 GPU, 16 CPU, 3h), branch detector-architecture-comparison @83b1414
+Why: [architecture comparison, Phase 0] learning check before Phase 1 (Ben chose 2xB200 x 15 epochs per arm). In smoke
+52503248 DETR's val_loss_ce went 0.90 -> 702 after one 32-step epoch (cardinality error 0.05 -> 232), which is either the
+mostly-empty smoke val set or a broken setup. Each arm trains AND validates on the same 256 bird tiles (685 boxes,
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/overfit/overfit_256.csv, seed 0 from train_max_empty_0_10.csv)
+for 30 epochs at 1000 px, Phase 1 recipes: R50 (positive control, bs 16, lr 1e-3), DINOv3 (SGD 0.01 cosine bf16 clip 1),
+Deformable DETR (AdamW 1e-4 wd 1e-4 cosine clip 0.1, monitor val_loss). Checkpoints top-1 only, in overfit/checkpoints/.
+Next: map / box_recall on the fitted tiles rising for every arm (R50 should be near-perfect). An arm that stays near 0 gets
+fixed before Phase 1. These are fit numbers on training tiles, not validation.
+Result (52505453), checked 2026-11-23: COMPLETED 25m54s, exit 0:0 overall, but the DINOv3 arm exited 1. FIT on its own 256
+  tiles (DeepForest validate(), score_thresh 0.4; training-tile fit, not validation), before -> after 30 epochs:
+    R50 RetinaNet    box_recall 0.317 -> 0.882, box_prec 0.949 -> 0.942, map_50 0.233 -> 0.633
+    Deformable DETR  box_recall 0.015 -> 0.806, box_prec 0.000 -> 0.919, map_50 0.004 -> 0.630   => DETR learns; setup OK
+    DINOv3           CRASHED at the epoch-5 ImagesCallback: no predictions >= 0.4 yet after 80 steps -> empty DataFrame
+                     with no image_path (DeepForest callbacks.py _log_last_predictions bug). Not evidence it can't learn.
+  Fixed in USGS_backbone.py (SafeImagesCallback skips such epochs). Phase 1 task 0 (52507234_0) had already started on the
+  old code, but on full data it should predict >= 0.4 long before its epoch-5 callback; DINOv3-only overfit rerun below.
+
+## 52507234 — 2026-11-23 — submit_arch_phase1.sh array 0-1 (hpg-b200, 2 GPU DDP each, 12 CPU/task, 240GB, 36h), branch detector-architecture-comparison @f9c3e71
+Why: [architecture comparison, Phase 1] Ben: 2 B200 per arm, 15 epochs; submitted before the overfit check 52505453
+finished, at Ben's request. Task 0 = RetinaNet + DINOv3 ViT-L/16 sat493m unfrozen (SGD lr 0.02 @ batch 32, cosine 15 ep,
+bf16-mixed, clip 1.0); task 1 = Deformable DETR COCO init (AdamW 1e-4, wd 1e-4, cosine, clip 0.1, monitor val_loss).
+Both: c6ecec12's train_max_empty_0_10.csv / test_max_empty_0_25.csv read as-is, same augmentations, native 1000 px input,
+batch 16/GPU, no early stopping, every epoch checkpointed under training/checkpoints/<comet id>/. Smoke 52503248 put
+DINOv3 at ~27 img/s and DETR at ~23 img/s per GPU -> ~20 h each.
+Next: if 52505453 shows an arm not learning on its own training tiles, cancel that task. Otherwise pick the best epoch by
+the monitored val loss, then VALIDATION (eval_detection_checkpoint.py, pooled), ZERO-SHOT (threshold_sweep.py) and
+density_strata.py on val + dense_flock/phase0/0d_train_sample.csv, against c6ecec12 (at 1000 px, the dense-flock chat's
+0c numbers) at interpolated equal precision. Labelled separately.
+Result (52507234), checked 2026-11-23: CANCELLED by me after ~35 min, both tasks deadlocked. On each, rank 1 raised
+  "DataLoader within local rank has zero length" in USGS_backbone.py _log_prediction_images (pre-training zero-shot Comet images):
+  main.predict_image on ONE image through the 2-GPU DDP trainer leaves rank 1 empty; rank 0 then hung. Never hit before because
+  production trains on 1 GPU. Fixed (image logging skipped when devices > 1); relaunched behind a 2-GPU smoke, below.
+
+## 52509099 — 2026-11-23 — ARMS=retinanet_dinov3 submit_arch_overfit.sh (hpg-b200, 1 GPU, 3h), branch detector-architecture-comparison @876d217
+Why: rerun of 52505453's DINOv3 arm with the ImagesCallback crash fixed: does DINOv3 fit its own 256 training tiles?
+Next: if box_recall/map_50 stay near 0 after 30 epochs, cancel 52507234_0 (Phase 1 DINOv3) and debug lr/init first.
+Result (52509099), checked 2026-11-23: python exit 0 (sacct FAILED 1:0 is only the script's last false [[ ]] test). DINOv3 fit
+  on its own 256 tiles after 30 epochs (480 steps): box_recall 0.000 -> 0.172, box_prec 0.556, map_50 0.023, val_cls 1.150 -> 0.448.
+  Learning but slow vs R50 0.882 / DETR 0.806 recall: only DINOv3's encoder is pretrained (FPN + head random), while R50 starts
+  from the full deepforest-bird detector and DETR from a full COCO detector. Not grounds to drop the arm; Phase 1 has ~112k steps.
+
+## 52511271 -> 52511275 — 2026-11-23 — submit_arch_phase1.sh: 2-GPU smoke (SMOKE=512, 3 ep) then Phase 1 relaunch (afterok), branch detector-architecture-comparison @3dae124
+Why: relaunch of cancelled 52507234 (same arms, recipe and data: DINOv3 sat493m / Deformable DETR, 2xB200, 15 ep, 1000 px)
+after the DDP image-logging fix. 52511271 runs both arms in the identical 2-GPU DDP layout on 512 tiles per split for 3 epochs, so
+pre/post zero-shot validate, the every-3rd-epoch box metrics and checkpointing are all exercised on 2 ranks. 52511275 starts only
+if both smoke tasks exit 0.
+Next: if 52511271 fails, 52511275 never starts (DependencyNeverSatisfied) -- read arch_p1_52511271_{0,1}.err. Otherwise as 52507234's Next.
+Result (52511271 smoke), checked 2026-11-23: both tasks COMPLETED exit 0:0 (3m07s DINOv3, 2m29s DETR). On 2 DDP ranks:
+  pre-training zero-shot validate, 3 training epochs (16 steps each), post-training validation + zero-shot, checkpoints; Comet
+  prediction images skipped as intended. 52511275 released (PENDING, Priority).
+Update (52511275), 2026-11-23 22:40: both RUNNING, GPUs 63-100% util. Lightning's progress bar writes nothing to the .out
+  during an epoch -- watch checkpoint mtimes instead. Comet/ckpt dirs: DINOv3 = training/checkpoints/6fc49164bfa548d984f3af18f8352f2a
+  (2.55 GB/ckpt incl. optimizer state), DETR = training/checkpoints/5b01a721da604e5da5177ae248f61d20 (0.48 GB).
+    DINOv3 epoch00 20:29 val_cls 0.1205, epoch01 21:50 val_cls 0.0973 -> ~81 min/epoch -> 15 ep end ~15:30 11-24
+    DETR   epoch00 20:52 val_loss 0.651, epoch01 22:29 val_loss 0.587  -> ~97 min/epoch -> 15 ep end ~19:30 11-24 (36 h limit OK)
+  (1000 px R50 52502097 is at val_cls 0.1136 at epoch01; val_cls is not comparable across architectures/scales -- context only.)
+  Empty dirs training/checkpoints/52511275 and /52512566 are the non-zero-rank _run_id fallback (only rank 0 writes); harmless.
+Result (52511275_0, DINOv3), checked 2026-11-24 16:35: COMPLETED 20h26m, exit 0:0, clean .err. 15 epochs, ~81 min each.
+  val_cls by epoch: 0.1205 0.0973 0.0902 0.0860 0.0916 0.0876 0.0829 0.0891 0.0861 0.0914 0.0846 0.0853 0.0849 0.0845 0.0847.
+  Min = epoch06 (0.0829), mid-cosine; epochs 10-14 flat ~0.0846. Checkpoint records input_size 1000. The log's post-training
+  zero-shot validate() "box recall 0.853 / precision 0.793" is DeepForest's per-tile mean -- NOT pooled box recall, not quoted.
+  Scoring epoch06 and epoch14 below. 52511275_1 (DETR) still running.
+Result (52511275_1, Deformable DETR), checked 2026-11-24 20:40: COMPLETED 1d00h34m, exit 0:0, clean .err. 15 epochs ~97 min.
+  val_loss 0.651 0.587 0.572 0.606 0.549 0.515 0.498 0.473 0.442 0.460 0.428 0.434 0.405 0.413 0.406; min epoch12 (0.4053), flat to e14.
+  Checkpoints training/checkpoints/5b01a721da604e5da5177ae248f61d20/. Scoring epoch12: job 52679158.
+
+##  52645770(dinov3_e06) 52645776(dinov3_e14) — 2026-11-24 — submit_score_detector.sh, DINOv3 Phase 1 epoch06 (min val_cls) and epoch14 (final), branch detector-architecture-comparison @30ba9be
+Why: [architecture comparison] score the DINOv3 RetinaNet (6fc49164) against c6ecec12. Per checkpoint, at its recorded
+1000 px input: VALIDATION pooled recall/precision (eval_detection_checkpoint.py, test_max_empty_0_25.csv); density strata at
+equal precision 0.97; training-tile fit on dense_flock/phase0/0d_train_sample.csv; ZERO-SHOT threshold_sweep.py
+(pinned holdout + 2000-frame queue). Outputs: /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scores/<label>/.
+Next: compare with c6ecec12 at 800 (52344877 / 52121265) and at 1000 inference-only (dense-flock 0c, 52502538), and with the
+1000 px R50 retrain 52502097 once the dense-flock chat scores it -- that is the same-scale, same-data reference.
+Validation and zero-shot reported separately, size-binned.
+Result (52645770, dinov3_e06), checked 2026-11-24: FAILED 23m, exit 1 at step 2 -- density_strata.py report() KeyError 'tp'
+  (matched_precision rows had no tp column; same bug upstream on dense-flock-diagnostics). Step 1 OK at input (1000,)/1000.
+  VALIDATION pooled box recall / precision (IoU 0.4): 0.40 87.2/92.3  0.50 79.6/95.1  0.60 67.2/96.9  0.70 49.0/98.2  0.80 30.8/99.3.
+  [c6ecec12@800, 52344877: 0.40 84.0/92.0  0.60 61.6/96.4  0.70 45.7/97.9]. Scorer fixed @4b3ae1e; steps 2-4 rerun as 52679157 (SKIP_VAL=1).
+  52645776 (e14) still pending; picks up the fixed scorer at runtime.
+Result (52645776 e14, 52679157 e06 steps 2-4), checked 2026-11-25: both COMPLETED exit 0:0; every predict step logged input
+  (1000,)/1000. Outputs architecture_comparison/scores/dinov3_e{06,14}/. Interpolated, one seed:
+  ZERO-SHOT recall at matched precision 80 / 85.4 / 90%:  c6ecec12@800 62.7 / 59.0 / 52.9 (ceiling 70.0)
+    c6ecec12@1000 61.3 / 56.4 / 47.0   R50 retrain@1000 e0cb9f95 60.4 / 55.6 / 48.0   DINOv3 e06 62.8 / 57.5 / 50.7 (71.0)
+    DINOv3 e14 63.3 / 57.5 / 50.4 (71.4). => beats same-scale R50 by ~+2 but does NOT clear the production gate (59.0 @85.4%).
+    Unpaired; no bootstrap yet.
+  VALIDATION @ precision 0.97, all / 11-20 / 21-50: R50@1000 62.3 / 43.2 / 37.7; c6ecec12@1000 62.4 / 44.2 / 41.3;
+    DINOv3 e06 66.5 / 53.4 / 43.8; e14 66.0 / 51.3 / 41.9.
+  TRAINING-tile fit (0d sample) @ precision 0.97, all / 11-20 / 21-50: R50@1000 17.2 / 22.1 / 16.0; c6ecec12@1000 19.2 / 22.8 / 18.0;
+    DINOv3 e06 21.5 / 25.3 / 21.3; e14 22.5 / 27.3 / 22.8 -> DINOv3 fits its own flock tiles better at equal precision
+    (at a fixed 0.70 it is LOWER, 30.9 vs 34.8 at 11-20: its scores sit lower, so fixed thresholds are not comparable).
+Result (52679158 DETR e12): FAILED in 50 s -- eval_detection_checkpoint.py printed m.model.score_thresh, which the DETR wrapper
+  lacks. Logging fixed; rescoring as 52695755.
+
+## 52696169 — 2026-11-25 — submit_dinov3_size_sweep.sh array 0-1 (800, 1200; hpg-b200, 1 GPU, 16 CPU, 10h), branch detector-architecture-comparison @ebf1310
+Why: [architecture comparison] paired zero-shot bootstrap (dense-flock chat): DINOv3 e14@1000 beats same-scale R50@1000 at every
+precision (+2.0 [+0.6,+3.5] at 85.4%), ties production c6ecec12@800 at 80% / 85.4% (-1.2 [-2.9,+0.3]) and loses at 90%
+(-2.8 [-4.8,-1.3]). Every model loses zero-shot going 800 -> 1000, increasingly at high precision, so predict DINOv3 (trained at
+1000) at 800 (production 800/1333) and 1200. Uses the dense-flock input_size_sweep.py (37732b5) from this worktree: validation
+strata, zero-shot sweep, July review load (production gates 0.60), cost. Outputs dense_flock/size_sweep/dinov3_e14/in{800,1200}/.
+Next: `input_size_sweep.py aggregate dinov3_e14` + paired bootstrap vs c6ecec12@800; gate = beat 59.0 at 85.4% (paired CI > 0).
+Result (52696169_0/_1), checked 2026-11-25: both FAILED exit 1 at the July step: CropModel.forward() got an unexpected
+  keyword argument 'metadata' -- the pipeline's classifier call needs friendly-beaver CropModel (PR #1334), absent from this
+  worktree's PR #1473 venv (the load-only CPU check passed; prediction does not). Validation predictions and the zero-shot sweep
+  finished at the right sizes (logged 800/1333 and 1200/1200). No July review load for DINOv3 until #1473 + #1334 share a ref.
+  ZERO-SHOT paired frame bootstrap vs c6ecec12@800 (input_size_sweep.py paired, 904a975), recall diff at precision 80/85.4/90%:
+    DINOv3 e14@800   -0.5 [-1.7,+0.6] / -1.7 [-3.5,-0.1] / -3.4 [-5.4,-1.6]
+    DINOv3 e14@1000  +0.7 [-1.0,+2.4] / -1.2 [-2.9,+0.3] / -2.8 [-4.8,-1.3]
+    DINOv3 e14@1200  +1.2 [-0.4,+2.9] / -3.5 [-5.4,-1.6] / -9.3 [-11.9,-7.2]
+  => DINOv3 does not clear the production zero-shot gate at any input size; best at its training size (1000).
+
+
+## 52755339 — 2026-11-25 — threshold_sweep.py DETR epoch12 zero-shot only (sbatch --wrap, hpg-b200, 1 GPU, 4h), branch detector-architecture-comparison
+Why: 52695755 (DETR e12 scoring) finished validation, strata and 0d train fit, then FAILED in the zero-shot step on my own
+logging line (threshold_sweep.py printed m.model.transform; the DETR wrapper has none). Fixed (detection.input_size); this
+reruns only step 4. Outputs architecture_comparison/scores/detr_e12/threshold_sweep_detr_e12.json.
+Next: paired bootstrap vs c6ecec12@800 and vs e0cb9f95@1000; DETR's validation / train-fit tables are already in detr_e12/.
+Result: PENDING
+
+## 53559406 — 2026-11-30 — slurm/submit_scale_probe.sh array 0-16 (hpg-b200, 1 GPU each, 6h), branch detector-architecture-comparison @9603a87
+Why: [scale robustness S0, docs/scale_robustness_plan.md] DETR's zero-shot gap is low scores on >128 px birds (21% of Gulf
+zero-shot GT, 1.4% of training). Ben 2026-11-30: IoU 0.3 is now the primary detection metric (0.4 alongside); probe with
+inference only before any augmentation training. Tasks: 0-3 zoom probe (3,000 validation tiles, seed 0, shown 1/1.5/2/3x
+larger) for R50 prod c6ecec12, R50@1000 e0cb9f95, DINOv3 e14, DETR e12; 4-12 zero-shot with 1250/1500/2000 px patches resized to
+1000 (0.8/0.67/0.5x) for c6ecec12, DINOv3 e14, DETR e12; 13-16 DETR zero-shot at epochs 03/06/09/14. Zero-shot at --iou 0.3,
+queue sample 500. Outputs /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scale_probe/{zoom,downscale,detr_epochs}/.
+Next: `zoom_probe.py --score scale_probe/zoom/*`; rescore downscale/epochs at matched precision 85.4/90% by GT size, IoU 0.3 and
+0.4, paired frame bootstrap vs c6ecec12@800. Decide whether a downscale beats production and whether S1 augmentation runs are needed.
+Result (53559406), checked 2026-12-01: all 17 tasks COMPLETED exit 0:0 (8-32 min). Scored on CPU in-session:
+  zoom_probe.py --score -> scale_probe/zoom/zoom_probe_summary.csv; detr-recipe-ablation scripts/size_taxon_recall.py (500-frame
+  paired bootstrap vs c6ecec12@800 p1000) -> scale_probe/{downscale,detr_epochs}_summary_p{0.854,0.90}.{csv,txt}. ZERO-SHOT at 85.4%:
+  S0a ZOOM (VALIDATION tiles, IoU 0.3, precision 0.95; recall at 1/1.5/2/3x, retention at 2x): R50 prod .660/.754/.641/.277 (0.97),
+    R50@1000 .738/.760/.598/.266 (0.81), DINOv3 e14 .834/.776/.629/.258 (0.75), DETR e12 .856/.683/.431/.117 (0.50). DETR is the
+    most scale-fragile: shown 2x larger, its native 32-64 px birds fall .86->.34 and 64-128 .83->.28 (R50 prod .82->.62, .88->.76).
+    So DETR's size problem is not only dolphins; enlarged birds also collapse. Caveat: upsampled = blurrier, not truly larger.
+  S0b DOWNSCALE (ZERO-SHOT, 85.4%, IoU 0.3 / 0.4, vs R50 prod p1000 69.7 / 58.9): no arm beats production beyond the CI. R50 p1250
+    71.0 (+1.2 [-0.6,+3.0]) / 61.4 (+2.5 [-0.2,+6.1]); p2000 costs rays -18 at IoU 0.3. DINOv3 p2000 71.0 (+1.3 [-1.5,+4.5]).
+    DETR p1250 vs its own p1000: 65.8 vs 63.4 (IoU 0.3), 57.9 vs 47.0 (IoU 0.4, mostly better box fit on 32-128 px birds),
+    but dolphins stay 0.6-8% and rays 0-3% at every downscale; >128 px only 30 -> 37 at p2000. Same picture at 90% precision.
+  S0c DETR PER EPOCH (ZERO-SHOT, 85.4%, IoU 0.3): all 59.7/62.4/65.9/63.4/63.8 at e03/06/09/12/14; >128 px 24.9/34.6/35.8/30.0/29.6;
+    dolphins 2.4/7.7/8.3/1.2/0.6. The marine hole exists from epoch 3; it is not overfitting caused by val_loss selection. e09 is best
+    overall (-3.8 [-7.4,+0.5] vs R50 prod) and has a slight large-box peak, so val_loss picking e12 costs ~2.5 pts.
+Conclusions: (1) keep production at patch 1000 / input 800; no downscale clears the CI. (2) Shrinking the input does not fix DETR's
+  dolphins/rays, so the marine gap is not just apparent size. It points at the recipe/supervision (ablation 53583438 running) and
+  taxon rarity. (3) S1 augmentation is justified for DETR (half its recall lost at 2x zoom) but low priority for R50 prod (0.97 retention).
+Next: wait for the DETR recipe ablation; if no recipe arm fixes the marine animals, run S1-3 (oversample >64 px tiles) on DETR before S1-1/S1-2.
+Result (53559406, checked 2026-12-01): all 17 tasks COMPLETED exit 0, no Traceback. Zoom probe (tasks 0-3) ran 1/1.5/2/3x
+  on 3,000 val tiles (2x: 4,594 boxes; 3x: 4,580); predictions written, NOT YET SCORED (zoom_probe.py --score still to run).
+  Zero-shot (648 frames, 1,229 GT, 2 Gulf flights, IoU 0.3), best recall at precision >=85.4% / >=90% on the 0.05 threshold grid:
+    downscale  r50_prod c6ecec12: p1250 71.2/66.6  p1500 70.8/67.5  p2000 69.4/64.8
+               dinov3_e14:        p1250 69.4/66.0  p1500 70.2/64.4  p2000 70.8/68.2
+               detr_e12:          p1250 66.2/61.6  p1500 63.4/61.2  p2000 64.9/62.6
+    DETR epochs (native): e03 60.5/56.1  e06 60.9/56.5  e09 66.8/62.2  e14 63.2/60.4 (e09 best; later epochs lose recall)
+  80% recall is unreachable for every model except DETR e09/e14 (80.1-80.8% at thr 0.10, 11.6-14.2 FP/img).
+  CAVEAT: there is no native-1000 px sweep at IoU 0.3 for any model (the existing scores/* sweeps are IoU 0.4: dinov3_e14 56.1,
+  detr_e12 44.2 @P85.4), so these numbers do NOT yet say whether downscaling helps. The ranking R50 >= DINOv3 > DETR holds at every
+  downscale.
+Next: run a native (p1000) IoU 0.3 sweep for c6ecec12/dinov3_e14/detr_e12 as the baseline; score the zoom probe; break recall down by
+  GT size (>128 px) before deciding on S1 augmentation runs.
+
+## 53568334 — 2026-11-30 — slurm/submit_r50_general_init.sh SMOKE=256 array 0-1 (hpg-b200, 1 GPU, 1h), branch detector-architecture-comparison @c846247
+Why: [architecture comparison, backbone-init control] Ben: production R50 and the R50@1000 retrain e0cb9f95 both start from
+weecology/deepforest-bird (a general bird detector), while DINOv3 starts from sat493m and DETR from COCO, so "nothing beats
+production" may be bird pretraining, not architecture. New arm: e0cb9f95's recipe exactly (batch 64, lr 0.001, ReduceLROnPlateau,
+early stop 5, 30 ep, native 1000 px, c6ecec12's split files as-is, same augs) with only the init changed:
+task 0 = COCO_V1 ResNet-50+FPN, fresh heads (DeepForest default); task 1 = ImageNet ResNet-50 only, random FPN+heads.
+CPU check: same RetinaNetHub, anchors and 11 frozen stem/layer1 params as the bird init; weights differ as intended.
+Worktree venv (DeepForest main + #1473), not the friendly-beaver venv e0cb9f95 used -- a minor second variable.
+This is the 256-tile, 3-epoch smoke run; it confirms the plumbing and that detection.load reloads a model.name=None checkpoint.
+Next: if both tasks pass and the checkpoint reloads, submit the full array.
+Result (53568334), checked 2026-11-30: both COMPLETED exit 0:0 (2m08s coco, 1m50s imagenet); logged input (1000,1000); train,
+  val and zero-shot steps ran (zero-shot recall 0.0 is expected: fresh heads after 3 epochs on 256 tiles score nothing above 0.4).
+  Smoke checkpoints sit in node /tmp, so reload was checked locally instead: a model.name=None Lightning checkpoint reloads through
+  detection.load with the trained weights (marker bias kept), label Object, input (1000,1000). Full array submitted: 53568896.
+
+## 53568896 — 2026-11-30 — slurm/submit_r50_general_init.sh array 0-1 (hpg-b200, 1 GPU, 16 CPU, 120GB, 48h), branch detector-architecture-comparison @c846247
+Why: [architecture comparison, backbone-init control] full runs of the 53568334 arm: R50 RetinaNet with e0cb9f95's recipe at 1000 px,
+init = 0 COCO_V1 ResNet-50+FPN / 1 ImageNet ResNet-50 (no deepforest-bird pretraining). Comet names r50_init_{coco,imagenet}_1000.
+Next: ~30-35 min/epoch, so <=17 h for 30 epochs (early stop 5). Then score the min val_cls epoch per run with submit_score_detector.sh
+(validation pooled + density strata, 0d train fit, zero-shot) at IoU 0.3 (primary) and 0.4, paired frame bootstrap vs e0cb9f95@1000 (the
+cost of dropping bird pretraining) and vs DINOv3 e14 / DETR e12 (architecture with no bird pretraining on either side).
+Update, 2026-12-01 13:45: both RUNNING, ~46 min/epoch (slower than the 30-35 min guess), no errors. Checkpoints (by start time / epoch timing):
+  coco = training/checkpoints/aadbe037be6b4f9082ef84192caae40b, epoch25 done, min val_cls 0.0809 @e24; imagenet = 551908c6189648068a16cdd8a0a2b483,
+  epoch24 done, min 0.0818 @e22/e23. Neither early-stopped; 30 epochs end ~17:15 (coco) / ~17:05 (imagenet) today.
+  (bird-init e0cb9f95 reference ran the same recipe; val_cls is comparable WITHIN the R50 1000 px family only.)
+Result (53568896), checked 2026-12-01 23:40: both COMPLETED exit 0:0, 30 epochs each, no early stop. Min val_cls: coco 0.0806 @e26,
+  imagenet 0.0806 @e29 (e26 0.0807). Scoring submitted: 53773395 (r50_coco_e26), 53773396 (r50_imagenet_e29).
+
+## 53579966 (smoke) → 53579967 (full, afterok) — 2026-11-30 — submit_arch_phase1.sh --array=2 (hpg-b200, 2 GPU DDP, 36h), branch detector-architecture-comparison @2950ef5
+Why: [architecture comparison, backbone-init 2x2] Ben: put the general bird detector's ResNet-50 into Deformable DETR. HF
+SenseTime/deformable-detr uses a timm ResNet-50; all 265 deepforest-bird backbone.body tensors load 1:1 (strict, CPU-verified),
+encoder/decoder keep COCO weights, same frozen stem/layer1 as the COCO arm. Recipe identical to 52511275_1 (DETR COCO, 5b01a721):
+AdamW 1e-4, wd 1e-4, cosine 15 ep, clip 0.1, batch 16x2, native 1000 px, c6ecec12's split files, monitor val_loss. Fills the
+missing cell of {RetinaNet, DETR} x {bird R50, general R50}: e0cb9f95 / 53568896 / 5b01a721 / this.
+Smoke = 256 tiles, 3 epochs; full run starts only if it exits 0. Expect ~97 min/epoch -> ~25 h.
+Next: score min-val_loss epoch with submit_score_detector.sh; paired frame bootstrap vs DETR-COCO e12 (value of bird pretraining under
+the DETR head) and vs e0cb9f95 (head/neck with backbone weights fixed). IoU 0.3 primary, 0.4 alongside; validation and zero-shot
+separately, by box size (watch >128 px marine animals, DETR-COCO's zero-shot hole).
+Result (53579966 smoke), checked 2026-11-30: COMPLETED 3m23s exit 0:0. Both DDP ranks logged "Loaded deepforest-bird ResNet-50
+  body into DeformableDetr: 265 tensors, All keys matched"; input (1000,1000); train/val/zero-shot ran (near-zero recall expected at
+  256 tiles x 3 epochs). Full run 53579967 released from the dependency, PENDING (Priority).
+Update (53579967), 2026-12-01 13:45: RUNNING 18.5 h, ~98 min/epoch, clean .err. Checkpoints training/checkpoints/77765a6340b9433fa3b94279beceb0c2
+  (empty training/checkpoints/53579967 is the non-rank-0 fallback dir). val_loss e00-e10: 0.714 0.586 0.558 0.546 0.522 0.527 0.463 0.487
+  0.454 0.431 0.444 -- tracking DETR-COCO 5b01a721 (0.651 0.587 0.572 0.606 0.549 0.515 0.498 0.473 0.442 0.460 0.428) within noise.
+  15 epochs end ~20:00 today.
+Result (53579967), checked 2026-12-01 23:40: COMPLETED exit 0:0, 15 epochs. val_loss e11-e14 0.418 0.409 0.425 0.406; min @e14 (final).
+  Scoring submitted: 53773397 (detr_birdr50_e14).
+
+## 53580170 — 2026-11-30 — slurm/submit_sinr_jitter.sh array 0-3 (hpg-default, 16 CPU, 6h), branch species-geo-priors (worktree)
+Why: [geo priors] the BOEM+GBIF SINR encoder (E4a, CPU run in-session, b7b7b73) gives +1-4 box / +2-4 macro as a post-hoc prior,
+but its ranges are coast-tight. User wants a coarse "can it occur here at all" prior. Jitter every presence point by
+N(0, sigma) degrees, sigma in {0, 1, 2.5, 5}; also sweep a probability floor eps in {0, 1e-3, 1e-2, 0.05, 0.2}, with lam and eps
+tuned on the other flight half. sigma=0 reruns geo_priors/sinr/boem_gbif (overwrites the in-session result with the eps sweep added).
+Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/sinr/boem_gbif{,_j1,_j2.5,_j5}/report.txt
+Next: range maps per sigma (royal tern, grey seal, gannet, eider) + an HTML artifact for the user.
+
+## 53583437 (smoke) → 53583438 (train, afterok) → 53583439 (score, aftercorr) → 53583440 (summary, afterany) — 2026-11-30 — DETR recipe ablation, branch detr-recipe-ablation @824d0a1 (worktree .claude/worktrees/detr-recipe-ablation)
+Why: [DETR box-size audit] Ben: measure what each Deformable DETR paper-recipe setting buys, without changing defaults. DETR
+5b01a721 ties R50/DINOv3 on birds and leads below 32 px, but zero-shot it gets ~0-1% of dolphins and 0% of rays (R50/DINOv3 ~48% / ~30%):
+it localises them but scores them 0.1-0.3. The audit found 3 HF defaults that depart from the paper: auxiliary_loss off (only the last
+of 6 decoder layers is supervised), class weight 1 (paper 2), no box refinement (sampling offsets do not scale with box size).
+RetinaNet also gives a >128 px box ~28 positive anchors vs DETR's 1 Hungarian match (1.1% of training GT is >128 px).
+Arms (array 0-4, 2 B200 DDP each, 40 h): 0 base (new seed = noise floor vs 5b01a721), 1 aux (--detr-aux-loss), 2 cls2
+(--detr-class-weight 2: class_cost 2, box coefs /2 since HF hard-codes loss_ce=1), 3 refine (SenseTime/deformable-detr-with-box-refine),
+4 paper (all three). Everything else = 5b01a721 (AdamW 1e-4 wd 1e-4, cosine 15 ep, clip 0.1, 1000 px, 16x2, val_loss, same CSVs/augs).
+transformers 5.9 crashes loading the box-refine weights with 1 class; detection.meta_safe_tie_check works around it (CPU-verified:
+loss terms, save, reload with identical weights, predict). Plan: docs/detr_recipe_ablation.md on the branch.
+Smoke 53583437 = all 5 arms, 256 tiles, 3 ep; training starts only if all 5 exit 0. Scoring (per arm, best-val_loss epoch AND epoch 14,
+since val_loss is not comparable across arms): validation, density strata, 0d train fit, zero-shot sweep ->
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/detr_recipe/scores/detr_recipe_<arm>_<best|last>/. Summary ->
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/detr_recipe/summary_{best,last}.txt (scripts/size_taxon_recall.py: matched
+precision zero-shot 85.4% / val 95+97%, IoU 0.3 primary + 0.4, by size bin and taxon, paired frame bootstrap vs base) + min/epoch.
+Compute: ~250-300 B200-hours training + 5 x <=12 h 1-GPU scoring.
+Next: check smoke (each arm's "DETR recipe:" line shows the intended with_box_refine/auxiliary_loss/class_cost; aux arms log loss_ce_0..4).
+On completion: per setting, buys = arm - base on zero-shot dolphins / rays / >128 px / overall (IoU 0.3); costs = arm - base on
+validation <16 and 16-32 px + min/epoch. Count an effect only if it clears the bootstrap CI AND the base vs 5b01a721 seed gap.
+paper vs the sum of single effects = interaction. If one setting closes the marine gap, re-score it with the scale probe (S0) and
+consider it for the DETR arm of the architecture comparison.
+Result (53583437 smoke), checked 2026-12-01: all 5 tasks COMPLETED exit 0:0 (2m11-2m14 plain, 3m35-3m37 box-refine), no Traceback.
+  "DETR recipe:" lines as intended: base refine F/aux F/class_cost 1; aux aux T; cls2 class_cost 2.0, bbox 2.5, giou 1.0; refine
+  with_box_refine T (box-refine weights loaded, no meta-tensor crash); paper refine T + aux T + cls 2.0/2.5/1.0. Aux arms (1, 4) log
+  loss_ce_0..4. Train 53583438 released: tasks 0-1 RUNNING, 2-4 PENDING (QOSGrpMemLimit, the group's memory quota; they start as
+  memory frees). Score 53583439 / summary 53583440 waiting on dependencies.
+Result (53583438 train / 53583439 score / 53583440 summary): PENDING
+Result (53580170, checked 2026-11-30): all 4 tasks COMPLETED (42-64 min). Held-out mean box / macro: sigma0 83.4/61.1,
+  sigma1 84.2/60.3, sigma2.5 83.5/59.0, sigma5 83.3/58.4 (baseline 80.9/58.2). eps floor never selected. Coarser = less macro gain;
+  1 deg best on box. A binary 5 deg range mask (CPU, geo_priors_range_mask.py) is safe but gains ~0. Write-up: SPECIES_GEO_PRIORS_PLAN.md E4b
+  (species-geo-priors @ worktree), artifact https://claude.ai/artifact/Nh26k5kHy37wA95iYHWSmu.
+Next: held-out-region test (GulfEast) to measure generalization to new locations.
+
+## 53773395 (r50_coco_e26) 53773396 (r50_imagenet_e29) 53773397 (detr_birdr50_e14) — 2026-12-01 — submit_score_detector.sh, branch detector-architecture-comparison @2950ef5
+Why: [architecture comparison, backbone-init 2x2] score the min-validation epoch of the three finished init-control runs
+(53568896_0 coco aadbe037 e26, 53568896_1 imagenet 551908c6 e29, 53579967 bird-R50 DETR 77765a63 e14). Same 4 steps as
+52645770: VALIDATION pooled (test_max_empty_0_25), density strata at precision 0.97, 0d train fit, ZERO-SHOT threshold sweep.
+Outputs: /blue/ewhite/b.weinstein/BOEM/architecture_comparison/scores/{r50_coco_e26,r50_imagenet_e29,detr_birdr50_e14}/.
+Next: paired frame bootstrap at IoU 0.3 (primary) and 0.4: R50 coco/imagenet vs e0cb9f95@1000 (cost of dropping bird pretraining);
+detr_birdr50_e14 vs detr_e12 (bird pretraining under DETR head) and vs e0cb9f95. Validation and zero-shot separately, size-binned
+(>128 px marine animals).
+Result: PENDING
+
+## 54240165 (smoke) → 54240168 (train, afterok) + 54240235 (priors) → 54240236 (scoring, afterok) — 2026-12-04 — slurm/submit_geo_transfer{,_prior,_eval}.sh, branch species-geo-priors (worktree)
+Session: Spatial/metadata experiments and agent persistence
+Why: [geo priors E6] Ben: hold out the Gulf, train classifiers on non-Gulf data plus 0/10/25/50/100% of the available Gulf
+flights, and compare the image classifier alone with the same classifier plus a GBIF+BOEM location prior. 9 classifiers
+(hpg-b200, 1 GPU, 8h, max 3 at once, ~3.5h each), matching location encoders (CPU array 0-9), then one figure.
+2 day-folds, 2,515 valid Gulf boxes, 30 flights. The prior's weight is tuned on non-Gulf crops only.
+Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/transfer/{manifest.csv,runs/,priors/,transfer_summary.csv,transfer_curve.png}
+Update 2026-12-04 15:30: smoke 54240165 passed (4m55s). Priors 54240235: tasks 0,2,6,8 COMPLETED; 1,3,4,5,7,9 OUT_OF_MEMORY at 24GB
+(cause not found; the probe runs the same training function in ~1GB). Those six resubmitted at 48GB as 54245745. Scoring 54240236 was
+cancelled (its dependency could never be met) and resubmitted as 54245748, afterok on 54240168 and 54245745.
+Update 2026-12-04 16:35: 54245745 tasks 1,3,4,5,7 COMPLETED (18-31GB); task 9 (four encoders, tunes the prior's weight) OUT_OF_MEMORY at 48GB.
+Resubmitted at 128GB as 54254055. Scoring 54245748 cancelled and resubmitted as 54254056, afterok on 54240168 and 54254055.
+Result (checked 2026-12-05 03:30): all COMPLETED. 9 classifiers 2h16-2h42 each; scoring 54254056 1m33 (22:51). On held-out Gulf days, boxes without
+the 769-gull flight: image 33.5/42.1/46.3/49.2/47.9% at 0/10/25/50/100% Gulf flights; + GBIF+BOEM prior gains +5.3/+4.5/+4.8/+4.6/+8.0
+(bootstrap over flights, all intervals above 0). Species average: 18.9 -> 22.7 at 0%, 30.0 -> 36.7 at 100%. The gain is about constant, not
+larger with less local data; 10% of local flights alone beats the prior alone. Details: E6 in SPECIES_GEO_PRIORS_PLAN.md.
+Next: Ben's call (possible-or-not prior, or another seed).
+
+## 54240170 — 2026-12-04 — slurm/submit_geo_probe.sh (hpg-default, 16 CPU, 4h), branch species-geo-priors (worktree)
+Session: Spatial/metadata experiments and agent persistence
+Why: [geo priors E7] Ben: would the location prior stop a frigatebird being named in the unsurveyed middle of the Gulf? Keeps the
+image scores of held-out frigatebird crops fixed, moves them over a lat/lon grid, and maps where the name flips.
+Outputs: /blue/ewhite/b.weinstein/BOEM/geo_priors/probe/{probe_summary.csv,probe_July.png,probe_January.png,birds.png}
+Result: COMPLETED. At the tuned strength (1) the current prior never blocks a frigatebird in the open Gulf (100% kept; 84% at strength 10), because
+every species is near zero there. Flips happen in surveyed water: at their true W Florida locations 3 of 4 survive at strength 1. Adding
+open-Gulf ship surveys made it worse (81% kept at strength 1); the effort gate recovers a little (86%). Only 4 usable birds.
+Next: add to the report page with E6. Idea: a "possible or not" prior (capped penalty or per-species normalisation).
+
+## 54434686 (smoke) → 54434687 (train, afterok) → 54434688 (score, aftercorr) → 54434689 (summary, afterany) — 2026-12-06 — slurm/submit_small_objects.sh --array=3 anchors_birdinit (2 B200 DDP, 36h), branch retinanet-small-objects @96bea60 — SUBMITTED
+Session: boem-ea
+Why: [small birds / flocks] Ben: combine the winning small-object arm (16 px anchors, 54238983 "anchors") with the new BOEM-clean general bird detector
+init (54023561/bird-05-0.645.ckpt, lvd1689m weights; the init of 54157252 / scored as dinov3_birdclean_e10) instead of satellite sat493m. This is the
+"repeat a winner from the general bird detector" step. Same recipe/data/schedule as the other small-object arms; flags --small-anchors --weights
+facebook/dinov3-vitl16-pretrain-lvd1689m --init-checkpoint <54023561 ckpt>. Code change: --init-checkpoint is now loaded BEFORE the small-anchor FPN
+level is added (the strict load would otherwise fail on the new stride-128 conv, which starts fresh as in the sat arm). Arms 0-2 are unaffected
+(no init checkpoint).
+Smoke: SMOKE=512, 1h, --array=3. Scores epoch 14 like the other arms.
+Outputs: checkpoints /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/<comet id>/; scores
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/scores/anchors_birdinit/; table
+/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/summary_birdinit.{txt,csv} (baseline = dinov3_birdclean_e10, plus anchors (sat) and r50_prod).
+Caveats: one seed; baseline birdclean is epoch 10 (min val_cls), this arm is epoch 14; general-detector init saw some BOEM validation tiles via its own
+epoch pick (see 54327588), so validation may run slightly optimistic. Zero-shot is the clean comparison.
+Next: smoke must log "Loaded .../54023561/bird-05-0.645.ckpt ... All keys matched" then the small_anchors sizes line on both ranks, 3 epochs, finite
+losses. Then read summary_birdinit.txt: does anchors_birdinit beat birdclean (zero-shot 71.7 @0.854 IoU 0.3, validation 92.8 @0.95) at < 32 px and
+> 10 birds/tile without more empty-tile false boxes (birdclean 0.49% tiles at P0.95)? If so it is the promotion candidate; re-derive the score cut.
+Result (54434686-89), checked 2026-12-07 (boem-47): smoke passed, train COMPLETED, scored epoch14 (Comet e2bc547c610a4154b8dfd19cda35de5f,
+  /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/e2bc547c610a4154b8dfd19cda35de5f/epoch14-val_cls0.0677.ckpt).
+  Table /blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/summary_birdinit.txt.
+  VALIDATION IoU0.3 @P0.95 vs birdclean e10: 93.7 vs 92.8 (+0.9 [+0.3,+1.8]); <16 px +2.9 [+1.3,+4.8]; 2-10 birds/tile +1.3;
+  false boxes per 1000 empty tiles 9.8 vs 6.0.
+  ZERO-SHOT IoU0.3 @P0.854: 71.5 vs birdclean 71.7 (-0.2 [-3.1,+2.1]), r50_prod 69.7. Visual check (26f0e34): pelican gains real;
+  many "false" boxes are unlabelled birds on rooftop/pier frames, so zero-shot precision is understated.
+  Zero-shot operating points (scripts/zero_shot_operating_points.py, IoU 0.3, 648 frames / 1,229 GT): at score >= 0.60 arm 3
+  69.2% recall / 88.5% precision vs production-branch c6ecec12@0.60 66.2 / 88.5 (same precision, +3.0 recall); 0.65 67.0/90.3;
+  0.70 63.7/92.3. False boxes on the 23 human-empty frames 18 vs 11 at 0.60.
+  Ben, 2026-12-07: promote arm 3 as the production detector for BOEM 1.1; derive the gates on survey imagery first.
+Next: review-load job below, then set the gates and release 1.1.
+
+## 54520208 — 2026-12-07 — slurm/submit_review_load.sh (hpg-b200, 1 GPU, 16 CPU, 6h), branch promote-arm3-detector @560575f (worktree .claude/worktrees/promote-arm3, BOEM_DIR) — SUBMITTED
+Session: boem-47
+Why: [release 1.1] Ben: promote arm 3 (anchors_birdinit, e2bc547c/epoch14) and derive its detection gates on survey imagery before
+tagging 1.1. Same 5,000 July frames (seed 0, x106.8), floor 0.40, same CropModel 0139af8c + T 4.4675 + H-CAST run_40306075 as 52348607,
+so the c6ecec12/1968e962 rows in /blue/ewhite/b.weinstein/BOEM/review_load_by_threshold/summary_*.csv compare directly. Thresholds
+now run to 0.80. Also the first end-to-end run of the release environment: DeepForest pinned to weecology/DeepForest
+boem-dinov3-1473 @27dbb23e (main + #1473), small-anchor detection.load, input_size 1000 from the checkpoint.
+Zero-shot half already done offline (see 54434686-89 Result): 0.60 matches c6ecec12@0.60 precision (88.5%) with +3.0 recall.
+Next: compare survey review frames/boxes at 0.60-0.70 vs c6ecec12 (0.60 -> 1,815 frames / 2,136 boxes); pick the gate; spot-check
+the band; set predict.min_score / active_learning / human_review min_detection_score; tag 1.1.
 Result: PENDING

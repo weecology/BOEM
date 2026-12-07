@@ -3835,4 +3835,6 @@ Result (54520208), checked 2026-12-07: COMPLETED 49m21s, exit 0:0. Release envir
   Throughput ~2.3x slower than R50 (49 min for one detector vs 42 min for two R50 in 52348607).
   Ben, 2026-12-07: gate 0.65 (zero-shot 67.0/90.3 beats c6ecec12@0.60 66.2/88.5 on both, for ~1.5x review load).
   PR #40 (branch promote-arm3-detector) sets the detector and all four gates.
-Next: merge #40, release 1.1.0. Re-benchmark predict.batch_size for ViT-L before the next full-survey run.
+Done 2026-12-07: #38, #39, #40, #41 merged; v1.1.0 released (https://github.com/weecology/BOEM/releases/tag/v1.1.0).
+Next: re-benchmark predict.batch_size for ViT-L before the next full-survey run; the shared checkout still runs
+  flat-drop-genus-sp config (c6ecec12 @0.60) until it is moved to main.

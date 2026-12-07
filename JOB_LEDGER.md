@@ -3822,4 +3822,17 @@ boem-dinov3-1473 @27dbb23e (main + #1473), small-anchor detection.load, input_si
 Zero-shot half already done offline (see 54434686-89 Result): 0.60 matches c6ecec12@0.60 precision (88.5%) with +3.0 recall.
 Next: compare survey review frames/boxes at 0.60-0.70 vs c6ecec12 (0.60 -> 1,815 frames / 2,136 boxes); pick the gate; spot-check
 the band; set predict.min_score / active_learning / human_review min_detection_score; tag 1.1.
-Result: PENDING
+Result (54520208), checked 2026-12-07: COMPLETED 49m21s, exit 0:0. Release environment works end to end (pinned DeepForest,
+  small-anchor load, input 1000). Survey review frames / boxes (5,000 frames x106.8), arm 3 vs c6ecec12 (52348607):
+    thr    arm 3 e2bc547c        c6ecec12
+    0.60   3,310 / 3,630         1,815 / 2,136
+    0.65   2,669 / 2,883         1,281 / 1,495
+    0.70   1,922 / 1,922           854 / 1,068
+    0.80     854 /   854         (not run)
+  Arm 3 flags ~1.5-2x more July frames at each threshold; 17-31 sample frames, so +/-40%. 0.60-0.70 band (20 boxes, montage
+  /blue/ewhite/b.weinstein/BOEM/review_load_by_threshold/arm3_band_060_070.png): ~7 real animals (tern in flight, shark/dolphin
+  shape, birds on water), ~8 clearly false (glint, foam, buoy, deck specks), rest ambiguous; one bird got two boxes twice.
+  Throughput ~2.3x slower than R50 (49 min for one detector vs 42 min for two R50 in 52348607).
+  Ben, 2026-12-07: gate 0.65 (zero-shot 67.0/90.3 beats c6ecec12@0.60 66.2/88.5 on both, for ~1.5x review load).
+  PR #40 (branch promote-arm3-detector) sets the detector and all four gates.
+Next: merge #40, release 1.1.0. Re-benchmark predict.batch_size for ViT-L before the next full-survey run.

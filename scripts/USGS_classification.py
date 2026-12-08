@@ -272,10 +272,8 @@ def main(cfg: DictConfig):
     print(f"[dolphins] dropping {int(is_dolphin_family.sum())} family-rank dolphin crops from the flat classifier")
     crop_annotations = crop_annotations[~is_dolphin_family]
 
-    # "A/B" labels are annotator ambiguity. The hierarchical model resolves them to the genus head
-    # (USGS_hierarchical.py), but as flat "Genus sp" classes (Larus sp, Sterna sp, Aythya sp,
-    # Calonectris sp) they are parents of their own species classes, the same defect as the
-    # family-rank dolphins above. Turtles are the only indeterminate class the flat model keeps.
+    # "A/B" labels would become "Genus sp" classes that are parents of their own species classes.
+    # The hierarchical model uses them; the flat model drops them. Turtles are the only exception.
     is_ambiguous = crop_annotations["label"].astype(str).str.contains("/", na=False)
     print(f"[ambiguous] dropping {int(is_ambiguous.sum())} 'A/B' crops from the flat classifier")
     crop_annotations = crop_annotations[~is_ambiguous]

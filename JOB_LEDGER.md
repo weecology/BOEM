@@ -3838,3 +3838,10 @@ Result (54520208), checked 2026-12-07: COMPLETED 49m21s, exit 0:0. Release envir
 Done 2026-12-07: #38, #39, #40, #41 merged; v1.1.0 released (https://github.com/weecology/BOEM/releases/tag/v1.1.0).
 Next: re-benchmark predict.batch_size for ViT-L before the next full-survey run; the shared checkout still runs
   flat-drop-genus-sp config (c6ecec12 @0.60) until it is moved to main.
+
+## (no job) — 2026-12-08 — Comet "production" tag for the webapp
+Why: the BOEM-webapp landing page now shows metrics only from bw4sz/boem experiments tagged "production" (it showed the last-logged run).
+Result: tagged detector e2bc547c610a4154b8dfd19cda35de5f (small_objects_anchors_birdinit, epoch14, v1.1.0) and flat classifier
+  0139af8cad264f569519cd06074acd66 (faithful_warbler_7513). No experiment carried the tag before. H-CAST run_52121226 never logged
+  to Comet, so it has no experiment to tag.
+Next: every promotion runs `uv run python scripts/tag_production.py <detection|classification> <comet key>`, which moves the tag.

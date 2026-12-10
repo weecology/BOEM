@@ -469,7 +469,7 @@ requires-dist = [
     { name = "contextily" },
     { name = "dask" },
     { name = "dask-jobqueue" },
-    { name = "deepforest", git = "https://github.com/weecology/DeepForest.git?rev=27dbb23e6d3fc9956dce47bb3cb2059a9dca25b7" },
+    { name = "deepforest", git = "https://github.com/weecology/DeepForest.git?branch=main" },
     { name = "dotenv" },
     { name = "folium" },
     { name = "geopandas" },
@@ -1086,7 +1086,7 @@ wheels = [
 [[package]]
 name = "deepforest"
 version = "2.1.0"
-source = { git = "https://github.com/weecology/DeepForest.git?rev=27dbb23e6d3fc9956dce47bb3cb2059a9dca25b7#27dbb23e6d3fc9956dce47bb3cb2059a9dca25b7" }
+source = { git = "https://github.com/weecology/DeepForest.git?branch=main#612dc7629d53c0c33857bb6f89c5d05dbff958f4" }
 dependencies = [
     { name = "aiohttp" },
     { name = "aiolimiter" },

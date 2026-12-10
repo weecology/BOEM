@@ -1,5 +1,10 @@
 ---
 library_name: deepforest
+license: other
+license_name: dinov3-license
+license_link: https://ai.meta.com/resources/models-and-libraries/dinov3-license/
+base_model: facebook/dinov3-vitl16-pretrain-lvd1689m
+pipeline_tag: object-detection
 tags:
 - object-detection
 - aerial-imagery
@@ -8,66 +13,112 @@ tags:
 - marine-mammals
 - deepforest
 - retinanet
+- dinov3
 ---
 
 # DeepForest marine biodiversity detector
 
-A single-class ("Object") RetinaNet detector for animals in high-resolution aerial survey imagery of coastal and offshore waters: seabirds, waterfowl, marine mammals, sea turtles, and large fish. It finds animals; it does not identify species. It is the detection stage of the [BOEM aerial survey pipeline](https://github.com/weecology/BOEM), where a separate classifier labels each box.
+A single-class ("Object") detector for animals in high-resolution aerial survey imagery of coastal and offshore waters: seabirds, waterfowl, marine mammals, sea turtles, and large fish. It finds animals; it does not identify species. It is the detection stage of the [BOEM aerial survey pipeline](https://github.com/weecology/BOEM), where a separate classifier labels each box.
+
+It is a RetinaNet with a DINOv3 ViT-L/16 backbone and anchors down to 16 px.
 
 ## Usage
 
-```python
-from deepforest import main
+The DINOv3 backbone is on DeepForest `main` and not yet in a PyPI release:
 
-model = main.deepforest()
-model.load_model("weecology/deepforest-marine-biodiversity")
-model.config.score_thresh = 0.70  # see "Choosing a score threshold"
-boxes = model.predict_tile("frame.jpg", patch_size=1000, patch_overlap=0)
+```bash
+pip install git+https://github.com/weecology/DeepForest.git
 ```
 
-## Choosing a score threshold
+This model adds a fifth feature level so that it can use 16 px anchors. DeepForest does not build that itself, so `load_model` cannot load this repository. Use this instead:
 
-**Use 0.70.** That is what the BOEM pipeline runs at. The `score_thresh` of 0.4 in `config.json` is a training-time default, not a recommendation; on open water it flags far more empty frames.
+```python
+import json
 
-**Do not reuse a threshold tuned on an earlier version of this model.** Score distributions differ between checkpoints: this version's scores reach 0.993, the June 2026 version's top out at 0.974. Re-derive the threshold against your own labelled frames whenever the weights change.
+import torch
+from deepforest import main
+from deepforest.models.dinov3 import Dinov3Model
+from deepforest.models.retinanet_dinov3 import RetinaNetDinov3Hub
+from huggingface_hub import hf_hub_download
+from safetensors.torch import load_file
+from torch import nn
+from torchvision.models.detection.anchor_utils import AnchorGenerator
+
+REPO = "weecology/deepforest-marine-biodiversity"
+
+
+class Dinov3FiveLevel(Dinov3Model):
+    def forward(self, x):
+        features = super().forward(x)
+        features["feat_4"] = self.fpn_8x(torch.relu(features["feat_3"]))
+        return features
+
+
+def load_marine_model(revision="main"):
+    with open(hf_hub_download(REPO, "config.json", revision=revision)) as f:
+        net = RetinaNetDinov3Hub(**json.load(f))
+    channels = net.backbone.out_channels
+    net.backbone.fpn_8x = nn.Conv2d(channels, channels, kernel_size=3, stride=2, padding=1)
+    net.backbone.__class__ = Dinov3FiveLevel
+    sizes = tuple((s, int(s * 2 ** (1 / 3)), int(s * 2 ** (2 / 3))) for s in (16, 32, 64, 128, 256))
+    net.anchor_generator = AnchorGenerator(sizes, ((0.5, 1.0, 2.0),) * len(sizes))
+    net.load_state_dict(load_file(hf_hub_download(REPO, "model.safetensors", revision=revision)))
+
+    model = main.deepforest()
+    model.model = net.eval()
+    model.set_labels({"Object": 0})
+    return model
+
+
+model = load_marine_model()
+boxes = model.predict_tile(path="frame.jpg", patch_size=1000, patch_overlap=0)
+```
+
+## Score threshold
+
+The threshold is 0.65, set in `config.json`. That is what the BOEM pipeline runs at. Do not reuse a threshold tuned on an earlier version of this model.
 
 ## Training
 
 | | |
 |---|---|
-| Checkpoint | `1968e962113f4c57bc6bf5f07fae1b25` epoch 29 |
-| Trained | 2026-09-03 |
-| Initialised from | `weecology/deepforest-tree` |
-| Data | 196,272 patches of 400 px (404,517 boxes, 19,629 empty patches) from 76 flights. USGS and BOEM aerial surveys, including the July 2026 survey review pass |
-| Training | 30 epochs, SGD, lr 0.001, batch 64, half of each batch positive patches; rotation, flip and scale augmentation |
+| Checkpoint | `e2bc547c610a4154b8dfd19cda35de5f` epoch 14 |
+| Initialised from | A general bird detector (DINOv3 ViT-L/16) trained without the BOEM evaluation flights |
+| Data | USGS and BOEM aerial surveys |
+| Training | 15 epochs, SGD with a cosine schedule, 1000 px inputs; rotation, flip and scale augmentation |
 
 ## Evaluation
 
-Measured on two survey flights withheld from training (JPG_20260201_134000 and JPG_20260202_141900): 648 fully reviewed frames, 1,229 annotated animals. A predicted box counts as a match at IoU ≥ 0.4. These are zero-shot results on unseen flights, not validation-split scores.
+A predicted box counts as a match at IoU ≥ 0.3.
 
-| Score threshold 0.70 | This version (Sept 2026) | Previous version (June 2026) |
-|---|---|---|
-| Animals detected (box recall) | **57.9%** | 52.0% |
-| Frames with animals in which at least one was detected | **94.2%** | 87.2% |
-| Box precision | 86.6% | **89.0%** |
-| Highest box recall at any threshold | **71.4%** | 70.2% |
-| Empty-water frames flagged, per 1,000 | 1.0 | 1.0 |
+**Zero-shot** (two survey flights withheld from training, 648 fully reviewed frames, 1,229 annotated animals):
 
-At equal precision (about 85%, threshold 0.60 for both), this version detects 61.0% of animals against 56.9% for the previous one.
+| Detector | Score threshold | Box recall | Box precision |
+|---|---|---|---|
+| This model | 0.65 | **67.0%** | **90.3%** |
+| Previous BOEM production detector (ResNet-50) | 0.60 | 66.2% | 88.5% |
 
-The previous version probably trained on these two flights; they were only held out from July 2026. That makes the comparison favour the older model, so the gain shown here is likely an underestimate.
+**Validation** (images from the same surveys as the training data): 93.7% box recall at 95% precision. This is likely a little optimistic, because the initial weights were selected partly on some of these images.
+
+The ResNet-50 detector above is the one the BOEM pipeline used before this model; it was not published here.
 
 ## Limitations
 
-- About 29% of animals are never detected at any threshold. Small birds in dense flocks are missed the most: at 0.70 the model finds fewer than six in ten animals overall.
-- Breaking waves and foam cause false positives, and so does beach sand. The BOEM pipeline removes land frames with a separate filter.
+- About a third of animals on unseen flights are missed at 0.65.
+- Glint, foam, buoys and small objects on boat decks cause false positives. The BOEM pipeline removes land frames with a separate filter.
+- It is about 2.3 times slower than the earlier ResNet-50 model.
 - Trained on downward-looking RGB frames at survey altitude. Results on other sensors, altitudes, or regions are untested.
 
 ## Versions
 
 | Date | Checkpoint | Notes |
 |---|---|---|
-| 2026-06-18 | `19022856f861432485a1d3911d85e967` | First release. Trained 2026-05-28. |
-| 2026-11 | `1968e962113f4c57bc6bf5f07fae1b25` epoch 29 | Retrained on the corpus updated with the July 2026 survey review. |
+| 2026-06-18 | `19022856f861432485a1d3911d85e967` | ResNet-50. First release. |
+| 2026-11 | `1968e962113f4c57bc6bf5f07fae1b25` epoch 29 | ResNet-50, retrained with the July 2026 survey review. |
+| 2026-12 | `e2bc547c610a4154b8dfd19cda35de5f` epoch 14 | DINOv3, 16 px anchors. BOEM 1.1. |
 
-To keep using the previous version, pin `revision="eb360dc06c2978e390df7e51046039cf36007ce6"` in `load_model`.
+To keep using the previous ResNet-50 version, use `load_model` with `revision="029369d871d2ddd5cf64f5e3ed29fd733d674550"`.
+
+## License
+
+The weights are derived from Meta's DINOv3 and are subject to the [DINOv3 License](https://ai.meta.com/resources/models-and-libraries/dinov3-license/), a copy of which is in [DINOV3_LICENSE.md](DINOV3_LICENSE.md).

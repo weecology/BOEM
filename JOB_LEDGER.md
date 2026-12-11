@@ -3845,3 +3845,20 @@ Result: tagged detector e2bc547c610a4154b8dfd19cda35de5f (small_objects_anchors_
   0139af8cad264f569519cd06074acd66 (faithful_warbler_7513). No experiment carried the tag before. H-CAST run_52121226 never logged
   to Comet, so it has no experiment to tag.
 Next: every promotion runs `uv run python scripts/tag_production.py <detection|classification> <comet key>`, which moves the tag.
+
+## (no job) — 2026-12-11 — webapp landing metrics at the production gate
+Why: Ben questioned the landing page's detection Recall 93.9% (expected low 80s or less). It was DeepForest validate() box_recall
+  on test_max_empty_0_25.csv at score_thresh 0.4, IoU 0.4: a mean of per-tile recall (weecology/DeepForest#1479, already filed
+  2026-11-22), not pooled and not at the 0.65 gate. Observations card filtered score > 0.7 (hard-coded) while the gate is 0.65.
+Result: logged 14 metrics to Comet e2bc547c610a4154b8dfd19cda35de5f with scripts/log_production_metrics.py (branch
+  production-gate-metrics @0741003, worktree .claude/worktrees/production-gate-metrics). Gate 0.65, IoU 0.3, pooled:
+    validation (14,692 tiles, 22,278 boxes): recall 70.9%, precision 98.7%, empty-frame accuracy 99.7% (3,673 empty tiles)
+    zero-shot (648 frames, 1,229 boxes): recall 67.0%, precision 90.3% (reproduces the release numbers); empty-frame 60.9% on
+    only 23 frames, unlabelled birds known, not shown on the page.
+  For reference IoU 0.4 at 0.65: validation 70.5 / 98.0, zero-shot 61.9 / 83.5.
+  BOEM-webapp branch production-gate-metrics @5c35648: detection panel reads the validation_gate_* metrics plus zero-shot recall,
+  caption states gate and IoU, Observations filters score >= production_score_gate. Checked with streamlit AppTest on real Comet
+  metrics + stand-in predictions (/tmp/claude-4736/-blue-ewhite-b-weinstein-src-BOEM/a9999715-7d9b-57a5-9b74-237816f99391/scratchpad/apptest.py).
+Next: Ben merges both branches (BOEM PR from production-gate-metrics, BOEM-webapp PR from production-gate-metrics), then on the
+  server run prepare.py so app/data/detection_model_metrics.csv picks up the new metrics; the page stops with an error until then.
+  Every detector promotion: eval_detection_checkpoint.py + threshold_sweep.py, then log_production_metrics.py, then tag_production.py.

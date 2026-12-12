@@ -4092,3 +4092,14 @@ Result: 18 pending arctic_zs jobs lowered 120 -> 40 GB in place (scontrol, same 
 Next: when the fl102/207/210 caches exist, run scripts/arctic_test_sample.py, then --upload. Ben: merge webapp branch + approve the
   second instance on the host.
 
+
+## 55470296 — 2026-12-12 — slurm/arctic_finetune_detector.sh (arctic_ft, arm-D-llm round 0) — SUBMITTED
+Session: boem-3e
+Why: [arctic] Arm D (Ben, 2026-12-12): LLM-assisted annotation with no human in the loop. Claude reviewed every cached box >=0.30
+  in 300 random frames with a box >=0.65 (non-test Nikon flights 202/203/204): 3,886 boxes -> 47 Animal (39 beluga, 7 seal,
+  1 bird), 1,734 FalsePositive (ice), 2,105 Uncertain (median 17 px, dropped with their tiles). Labels:
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/labels.csv. Tiles: 27 animal windows (44 boxes), 1,215 ice hard-negative, 661 water; train/val 80/20 by frame.
+  Fine-tune e2bc547c, 8 epochs, SGD lr 0.002 cosine, positives x10, + 2,000 Gulf train tiles/epoch against forgetting.
+Result: (pending) Comet boem-arctic tag arm-D-llm; history JSON + ckpt under /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/
+Next: compare before/after: ice FP per val negative tile, Gulf val pooled recall/precision @0.65 IoU 0.3. Arctic val has 3 animal
+  boxes, so its recall is not a result. Real test = LS 226 human test set once labeled.

@@ -56,6 +56,12 @@ Consequences:
 3. Zero-shot classification at species level is meaningless here (Gulf names on ice). Score only Aves / Mammalia / Pinnipedia / Cetacea vs. "not an animal".
 4. Annotators need an explicit **"ice / not an animal"** verdict in the LS label config (the existing FalsePositive label may serve).
 
+## Early zero-shot look (2026-12-12, 4 Nikon flights + KAMERA benchmark, eyeballed, not annotated)
+- 19,347 boxes >= 0.30; 2,537 >= 0.65 (Nikon 2,378 of 18,983; KAMERA benchmark 66 of 364 shown on dashboard). Median box 22 px.
+- **Top 48 boxes (0.94-0.99) are all ice floes.** Highest: 0.988, Nikon 202/100, labelled Mola mola.
+- **Real belugas are detected at 0.66-0.81**: a pod of 3 in 20250802_NIKON_203_101NCZ_8_KBB_6136.JPG and one in 20250802_NIKON_203_100NCZ_8_KBB_1749.JPG, labelled Bonaparte's gull / eider / pelican. Birds on a mudflat at 0.83 (202/100 KBB_4124). So the detector finds Arctic animals but ranks ice above them: score cannot separate them zero-shot.
+- Dashboard: https://claude.ai/artifact/LPJLgGQtZG8yj4C7UBVaEp (snapshot from scripts/arctic_zeroshot_snapshot.py; re-run and re-upload to refresh).
+
 ## Goals
 1. Run the production detector + classifier over all of this imagery (zero-shot).
 2. Show the results in a **separate** webapp with its own login. Keep them out of Gulf totals and out of the BOEM webapp.

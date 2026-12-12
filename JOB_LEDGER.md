@@ -3891,187 +3891,204 @@ cannot run zero-shot. The first fine-tune round needs ice hard negatives. Wait f
 
 
 ## 55424018 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_C) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250731_KAMERA_fl101_C (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424019 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_L) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250731_KAMERA_fl101_L (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424020 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_R) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250731_KAMERA_fl101_R (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424021 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_KAMERA_fl102_C) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_KAMERA_fl102_C (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424022 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_KAMERA_fl102_L) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_KAMERA_fl102_L (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424023 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_KAMERA_fl102_R) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_KAMERA_fl102_R (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
-## 55424024 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_NIKON_202_100NCZ_8) — SUBMITTED
-Session: boem-e8
+## 55424024 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_NIKON_202_100NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_NIKON_202_100NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: 5000 frames, 3.24 h (0.43 img/s), rc=0. Boxes >=0.30: 17,085 (>=0.65: 2,171); frames with a box >=0.30: 2,094 (42%), >=0.65: 937. Unreviewed zero-shot; the benchmark showed most >=0.65 boxes are sea ice. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
-## 55424025 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_NIKON_202_101NCZ_8) — SUBMITTED
-Session: boem-e8
+## 55424025 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_NIKON_202_101NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_NIKON_202_101NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: 686 frames, 0.26 h (0.74 img/s), rc=0. Boxes >=0.30: 271 (>=0.65: 18); frames with a box >=0.30: 156 (23%), >=0.65: 17. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
-## 55424026 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250802_NIKON_203_100NCZ_8) — SUBMITTED
-Session: boem-e8
+## 55424026 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250802_NIKON_203_100NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250802_NIKON_203_100NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: 5000 frames, 1.33 h (1.04 img/s), rc=0. Boxes >=0.30: 1,165 (>=0.65: 124); frames with a box >=0.30: 632 (13%), >=0.65: 95. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
-## 55424027 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250802_NIKON_203_101NCZ_8) — SUBMITTED
-Session: boem-e8
+## 55424027 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250802_NIKON_203_101NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250802_NIKON_203_101NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: 2041 frames, 0.55 h (1.02 img/s), rc=0. Boxes >=0.30: 462 (>=0.65: 65); frames with a box >=0.30: 131 (6%), >=0.65: 29. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424028 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_C) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_C (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424031 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_L) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_L (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424032 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_R) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_R (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424034 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_NIKON_204_101NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_NIKON_204_101NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424035 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_NIKON_204_102NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_NIKON_204_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424041 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_C) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_KAMERA_fl104_C (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424042 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_L) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_KAMERA_fl104_L (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424043 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_R) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_KAMERA_fl104_R (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424044 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_NIKON_205_102NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_NIKON_205_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424045 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250809_NIKON_206_102NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250809_NIKON_206_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424046 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250809_NIKON_206_103NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250809_NIKON_206_103NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424047 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250812_NIKON_207_103NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250812_NIKON_207_103NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424049 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250812_NIKON_207_104NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250812_NIKON_207_104NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424050 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_104NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_104NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424051 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_105NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_105NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424053 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_106NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424054 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250814_NIKON_209_106NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250814_NIKON_209_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424056 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_106NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424057 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_107NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_107NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424058 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_108NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_108NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424059 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250822_NIKON_211_108NCZ_8) — SUBMITTED
-Session: boem-e8
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250822_NIKON_211_108NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
 Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## (no job) — 2026-12-12 — [arctic] queue memory, test flights, LS Test project, webapp env config
+Session: boem-3e
+Why: Ben (after the Claude server restart): lower memory so jobs run faster; pick test flights now; full species from the start
+  (no coarse classes); reuse the Gulf LS server image folder; drop the Nikon position gap; work on the webapp.
+Result: 18 pending arctic_zs jobs lowered 120 -> 40 GB in place (scontrol, same job IDs; peak RSS was 19-24 GB). The group's
+  10-GPU cap, not memory, now limits concurrency. Non-test pending jobs set nice=1000 so test flights 207/210 run first.
+  Test flights (whole flights held out): KAMERA fl102 C/L/R, Nikon 207 (103,104) and 210 (106,107,108).
+  arctic_taxonomy.json = Gulf tree + 27 Arctic taxa (scripts/arctic_taxonomy.py); LS taxonomy URL now configurable.
+  LS project 226 "NOAA Bowhead 2025 - Test" created (empty), Arctic taxonomy, shared BOEM image folder.
+  BOEM branch arctic-bowhead @ worktree .claude/worktrees/arctic-bowhead.
+  BOEM-webapp branch site-config-env (clone /blue/ewhite/b.weinstein/src/BOEM-webapp): Comet project, allowlist, titles and a
+  fallback SCORE_GATE from env; checked with prepare.py + AppTest against boem-arctic (all pages render; landing shows no
+  performance numbers for Arctic). Not merged, not deployed.
+Next: when the fl102/207/210 caches exist, run scripts/arctic_test_sample.py, then --upload. Ben: merge webapp branch + approve the
+  second instance on the host.
+

@@ -388,6 +388,7 @@ class Pipeline:
             folder_name=ls_cfg.folder_name,
             preannotations=preannotations,
             metadata_dir=self.config.report.metadata_dir,
+            taxonomy_url=ls_cfg.taxonomy_url,
         )
 
         self.comet_logger.experiment.log_parameter("full_flight_project", project_name)

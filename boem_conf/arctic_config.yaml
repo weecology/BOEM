@@ -35,7 +35,10 @@ report:
 
 annotation:
   label_studio:
-    folder_name: "/media/T/lab-white-ernest/label_studio_data/BOEM_arctic"
+    # Same server image folder as the Gulf (Ben, 2026-12-12): projects and on-disk CSVs are separate, and
+    # Arctic basenames (bowheads_2025_*, <flight>_KBB_*) cannot collide with Gulf ones.
+    # Full species from the start: the Gulf tree plus Arctic taxa (scripts/arctic_taxonomy.py).
+    taxonomy_url: "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/arctic-bowhead/arctic_taxonomy.json"
     instances:
       train:
         csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/train

@@ -35,4 +35,4 @@ def test_arctic_paths_isolated():
     assert cfg.comet.project == "boem-arctic"
     instances = cfg.annotation.label_studio.instances
     assert all(i.project_name.startswith("NOAA Bowhead 2025") for i in instances.values())
-    assert cfg.annotation.label_studio.folder_name.endswith("BOEM_arctic")
+    assert cfg.annotation.label_studio.taxonomy_url.endswith("/arctic_taxonomy.json")

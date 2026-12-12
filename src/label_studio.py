@@ -37,6 +37,9 @@ def get_taxonomy_leaf_paths(taxonomy_path):
 
     return result
 
+GULF_TAXONOMY_URL = "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
+
+
 def upload_to_label_studio(
     images,
     sftp_client,
@@ -48,6 +51,7 @@ def upload_to_label_studio(
     species_to_genus=None,
     import_chunk_size=100,
     metadata_dir=None,
+    taxonomy_url=GULF_TAXONOMY_URL,
 ):
     """
     Upload images to Label Studio and import image tasks.
@@ -63,6 +67,8 @@ def upload_to_label_studio(
         metadata_dir (str, optional): Directory of flight `*_captures.csv` files (see
             cfg.report.metadata_dir). When set, each task's data is annotated with the
             image's lat/lon (from the captures CSV) and a clickable Google Maps link.
+        taxonomy_url (str): URL of the taxonomy JSON for the per-region Taxonomy dropdown. Read only
+            when the project is first created.
 
     Returns:
         None
@@ -77,7 +83,7 @@ def upload_to_label_studio(
         '  <HyperText name="location" value="$location_link"/>\n'
         '  <Text name="text" value="Select Taxonomy for Classification"/>\n'
         '  <Taxonomy name="taxonomy" perRegion="true" minWidth="600px" toName="image" '
-        'apiUrl="https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json" />\n'
+        f'apiUrl="{taxonomy_url}" />\n'
         '</View>'
     )
     label_studio_project = connect_to_label_studio(url=url, project_name=project_name, label_config=default_label_config)

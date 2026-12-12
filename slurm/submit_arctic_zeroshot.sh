@@ -22,7 +22,7 @@ for dir in "$ARCTIC"/imagery/${1:-*}/; do
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=120GB
+#SBATCH --mem=40GB   # peak RSS 19-24 GB (jobs 55422428, 55424024-27)
 #SBATCH --time=${hours}:00:00
 #SBATCH --partition=hpg-b200
 #SBATCH --gpus=1

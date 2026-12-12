@@ -1,0 +1,62 @@
+# NOAA 2025 bowhead (Alaskan Arctic). Kept separate from the Gulf BOEM survey; see ARCTIC_BOWHEAD_PLAN.md.
+# Use with:  main.py --config-name arctic_config image_dir=/blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>
+# Inherits the production models and gates from boem_config; overrides every path that is written to,
+# so nothing lands in Gulf annotations, crops, checkpoints, Comet or Label Studio projects.
+# tests/test_arctic_config.py checks that every resolved path stays under ARCTIC_ROOT.
+defaults:
+  - boem_config
+  - _self_
+
+hydra:
+  run:
+    dir: /blue/ewhite/b.weinstein/BOEM/arctic/hydra_runs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: /blue/ewhite/b.weinstein/BOEM/arctic/hydra_multirun
+
+comet:
+  project: boem-arctic
+
+# Symlink dirs of RGB frames only, made by scripts/arctic_manifest.py. Never point at the NOAA originals:
+# KAMERA folders hold an IR .tif per frame, and the pipeline also globs *.tif.
+image_dir: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/20250731_KAMERA_fl101_C
+
+detection_model:
+  checkpoint_dir: /blue/ewhite/b.weinstein/BOEM/arctic/detection/checkpoints
+  crop_image_dir: /blue/ewhite/b.weinstein/BOEM/arctic/detection/crops/
+
+classification_model:
+  checkpoint_train_dir: /blue/ewhite/b.weinstein/BOEM/arctic/classification/crops/train
+  checkpoint_dir: /blue/ewhite/b.weinstein/BOEM/arctic/classification/checkpoints
+  train_crop_image_dir: /blue/ewhite/b.weinstein/BOEM/arctic/classification/crops/train
+  val_crop_image_dir: /blue/ewhite/b.weinstein/BOEM/arctic/classification/crops/val
+
+report:
+  metadata_dir: /blue/ewhite/b.weinstein/BOEM/arctic/metadata
+
+annotation:
+  label_studio:
+    folder_name: "/media/T/lab-white-ernest/label_studio_data/BOEM_arctic"
+    instances:
+      train:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/train
+        project_name: "NOAA Bowhead 2025 - Training"
+      validation:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/validation
+        project_name: "NOAA Bowhead 2025 - Validation"
+      review:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/review
+        project_name: "NOAA Bowhead 2025 - Review"
+      test:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/test
+        project_name: "NOAA Bowhead 2025 - Test"
+      dolphin_review:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/unused_dolphin_review
+        project_name: "NOAA Bowhead 2025 - unused"
+  sagemaker:
+    instances:
+      train:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/sagemaker/train
+      validation:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/sagemaker/validation
+      review:
+        csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/sagemaker/review

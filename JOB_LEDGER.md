@@ -3863,3 +3863,17 @@ Done 2026-12-11: Ben approved; both fast-forwarded to main (BOEM 0741003, BOEM-w
   host's cron (prepare_data.sh: git pull + prepare.py) picks it up; the page shows an error naming the missing metric if it pulls
   before prepare.py finishes.
   Every detector promotion: eval_detection_checkpoint.py + threshold_sweep.py, then log_production_metrics.py, then tag_production.py.
+
+## 55422428 — 2026-12-12 — slurm/submit_arctic_benchmark.sh (arctic_bench, KAMERA fl103 C, 100 frames) — SUBMITTED
+Session: boem-e8
+Why: [arctic] NOAA 2025 bowhead zero-shot benchmark before the full 134k-frame array. Throughput, peak GPU memory, and
+score distribution on 122 MP KAMERA frames with production v1.1.0 (e2bc547c + 0139af8c) at a 0.30 cache floor. Isolated
+via arctic_config (Comet boem-arctic, no LS upload: all n=0). Branch arctic-bowhead, plan ARCTIC_BOWHEAD_PLAN.md.
+Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/benchmark/throughput.csv
+Next: size the full SLURM array; look at the crops above 0.30 for whale pixel size and false positives (ice, glare).
+
+## 55422429 — 2026-12-12 — slurm/submit_arctic_benchmark.sh (arctic_bench, Nikon 208/104NCZ_8, 100 frames) — SUBMITTED
+Session: boem-e8
+Why: [arctic] Same as 55422428 for the Nikon Z8 camera (45 MP).
+Result: (pending)
+Next: as 55422428.

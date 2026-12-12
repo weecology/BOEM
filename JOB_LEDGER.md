@@ -3859,6 +3859,7 @@ Result: logged 14 metrics to Comet e2bc547c610a4154b8dfd19cda35de5f with scripts
   BOEM-webapp branch production-gate-metrics @5c35648: detection panel reads the validation_gate_* metrics plus zero-shot recall,
   caption states gate and IoU, Observations filters score >= production_score_gate. Checked with streamlit AppTest on real Comet
   metrics + stand-in predictions (/tmp/claude-4736/-blue-ewhite-b-weinstein-src-BOEM/a9999715-7d9b-57a5-9b74-237816f99391/scratchpad/apptest.py).
-Next: Ben merges both branches (BOEM PR from production-gate-metrics, BOEM-webapp PR from production-gate-metrics), then on the
-  server run prepare.py so app/data/detection_model_metrics.csv picks up the new metrics; the page stops with an error until then.
+Done 2026-12-11: Ben approved; both fast-forwarded to main (BOEM 0741003, BOEM-webapp 5c35648), branches deleted. The production
+  host's cron (prepare_data.sh: git pull + prepare.py) picks it up; the page shows an error naming the missing metric if it pulls
+  before prepare.py finishes.
   Every detector promotion: eval_detection_checkpoint.py + threshold_sweep.py, then log_production_metrics.py, then tag_production.py.

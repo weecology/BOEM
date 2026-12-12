@@ -1,6 +1,6 @@
 # NOAA 2025 Bowhead (Alaskan Arctic): Plan
 
-Status: **Phase 0 in progress, 2026-12-12.** Ben answered the open questions (see Decisions). No GPU jobs and no deletions yet.
+Status: **Phase 1 running, 2026-12-12.** Phase 0 done; benchmarks done; 31 zero-shot jobs 55424018–55424059 submitted (JOB_LEDGER.md). No LS uploads, no deletions.
 Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
 
 ## Decisions (Ben, 2026-12-12)
@@ -24,7 +24,30 @@ Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/wor
 - KAMERA flights cross midnight UTC (fl101: 0731→0801; fl104: 0808→0809). Each flight is named by its first date so it stays one unit.
 - 38 macOS `._*` AppleDouble files in TEAM_B (4 KB, not images) are skipped.
 - **18,785 frames lack a position**: 15,389 Nikon frames on cards with no NOAA `_exif_latlong.csv` (203 ×2 cards, 205, 206/102, most of 211, part of 206/103), plus fl104 right view (~3,336; probably missing `meta.json`). Not blocking for detection. TEAM_B also holds `*_ypr-position-log.csv` files that can likely fill the Nikon gap by timestamp.
-- Benchmark script `slurm/submit_arctic_benchmark.sh` (not yet submitted at time of writing).
+- Benchmark script `slurm/submit_arctic_benchmark.sh`; full pass `slurm/submit_arctic_zeroshot.sh`.
+
+## Phase 1 benchmark results (jobs 55422428 KAMERA fl103 C / 55422429 Nikon 208/104, 100 random frames each)
+| | KAMERA | Nikon |
+|---|---|---|
+| End-to-end rate (incl. model load) | 0.20 img/s | 0.25 img/s |
+| Peak GPU memory | 42.0 GB (B200 only) | 18.7 GB |
+| Frames with a box ≥0.30 | 58/100 | 69/100 |
+| Boxes 0.30–0.50 / 0.50–0.65 / ≥0.65 | 220 / 78 / 66 | 409 / 145 / 95 |
+| Median box size | 42 px | 31 px |
+
+Full pass upper bound: ~175 GPU-h (~118 KAMERA + ~57 Nikon).
+
+**Finding: sea ice is the dominant zero-shot false positive.** Contact sheets of every box ≥0.65:
+`/blue/ewhite/b.weinstein/BOEM/arctic/benchmark/review/{nikon,kamera}_ge065.jpg`. These are eyeballed, not annotated.
+- About 70 of 95 (Nikon) and most of 66 (KAMERA) are ice floes, scoring up to 0.96 and labelled Megaptera / Mola / Morus / Ardea.
+- Plausibly real: small white or pink blobs on water (birds); dark elongated shapes hauled out on ice or in leads (seals/walrus); faint sub-surface shapes (beluga/whale, or sediment); 2 brown objects on tundra.
+- No unambiguous whale in either sample.
+
+Consequences:
+1. The Gulf score gate does not separate ice from animals, so the **zero-shot model cannot screen empty frames for deletion**: it would keep nearly every icy frame. Deletion waits for a fine-tuned model (already the plan).
+2. **The first fine-tune round must include ice hard negatives.** Random-all (arm B) and random-detected (arm C) both supply them. AL round 0 should too: its detection-uncertainty selection will mostly surface ice.
+3. Zero-shot classification at species level is meaningless here (Gulf names on ice). Score only Aves / Mammalia / Pinnipedia / Cetacea vs. "not an animal".
+4. Annotators need an explicit **"ice / not an animal"** verdict in the LS label config (the existing FalsePositive label may serve).
 
 ## Goals
 1. Run the production detector + classifier over all of this imagery (zero-shot).
@@ -136,7 +159,7 @@ Any model update before deletion means re-screening with the newer model. A fine
 6. Webapp: same host as the Gulf one? Who needs the login?
 
 ## Next step
-1. Finish the Phase 0 manifest (`scripts/arctic_manifest.py`, writing to `/blue/ewhite/b.weinstein/BOEM/arctic/`).
-2. Write `boem_conf/arctic_config.yaml` plus the path-isolation test.
-3. Benchmark job: 200 frames per camera with v1.1.0 at a 0.30 floor. Gives throughput and memory, and a first look at whale pixel size.
-4. Full zero-shot SLURM array.
+1. When jobs 55424018–55424059 finish: fill in the ledger results, and summarise boxes and frames-with-boxes per flight and per camera from each `<flight>/.prediction_cache/pool_predictions.csv`.
+2. Choose the held-out test flights (one KAMERA flight with all 3 views + two Nikon surveys). Draw the stratified test sample (uniform random + detected ≥0.30), create the "NOAA Bowhead 2025 - Test" LS project with an ice/not-animal label, and upload under `arctic_config` (`folder_name` dir `BOEM_arctic` must exist on the LS server first).
+3. Webapp PR: Comet project, flight allowlist and title from env vars; deploy a second instance on the same host.
+4. Fill the Nikon position gap from `TEAM_B/*_ypr-position-log.csv`.

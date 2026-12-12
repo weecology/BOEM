@@ -136,6 +136,12 @@ Three arms, all starting from the same production checkpoints with the same reci
 - **B. Random, all images** (mostly empty frames: cheap to label, teaches empty-frame rejection).
 - **C. Random within detected images** (detection ≥ floor).
 
+- **D. LLM-assisted annotation, no human** (added by Ben, 2026-12-12). Claude reviews every model box in the selected frames and labels it animal (species where it can tell) or FalsePositive; no human touches these labels. The fine-tuned detector is tracked as its own experiment (Comet `boem-arctic`, tag `arm-D-llm`), scored on the same human test set as A-C, so it measures how far automation gets without annotators.
+  - Round 0 selection (`scripts/arctic_llm_arm_select.py`): 300 frames drawn at random from frames on finished non-test flights with a zero-shot box >= 0.65; every cached box >= 0.30 in them is reviewed (3,886 boxes). Not the literal top 300: those all score >= 0.88, sit on two surveys, are almost all ice, and exclude every beluga seen so far (0.66-0.81).
+  - Limits, by design: labels cover model proposals only (an animal the model never boxed stays unlabelled and becomes background); species calls from 150 px crops are coarse; FalsePositive boxes become hard-negative tiles.
+  - Training: production detector e2bc547c (small anchors) fine-tuned on the arm-D tiles, recipe in `scripts/arctic_finetune_detector.py`. Gulf validation tracked for forgetting.
+  - Its labels are never mixed into the human arms or the test set; they live under `arctic/experiments/llm_arm/`.
+
 Outputs: learning curves of detection AP / pooled recall at the gate, and classification accuracy per rank, plotted against (i) number of images, (ii) number of boxes, (iii) **annotator seconds** (LS `lead_time`). That last axis is the fair one, because an empty frame costs far less to label than a flock.
 
 **Updated after the 10k-image budget: run all three arms live, then reuse their labels for replay.** Proposed budget:

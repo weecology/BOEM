@@ -3875,5 +3875,11 @@ Next: size the full SLURM array; look at the crops above 0.30 for whale pixel si
 ## 55422429 — 2026-12-12 — slurm/submit_arctic_benchmark.sh (arctic_bench, Nikon 208/104NCZ_8, 100 frames) — SUBMITTED
 Session: boem-e8
 Why: [arctic] Same as 55422428 for the Nikon Z8 camera (45 MP).
-Result: (pending)
-Next: as 55422428.
+Result: COMPLETED, rc 0, no LS upload. 100 frames in 407 s end-to-end (0.25 img/s, INCLUDING model load + classifier;
+pure predict rate not separated), peak GPU 18.7 GB. 69/100 frames have a box >=0.30 (649 boxes: 409 in 0.30-0.50, 145 in
+0.50-0.65, 95 >=0.65 on 49 frames). Box size median 31 px, up to ~880 px. Contact sheet of the 95 >=0.65 crops:
+/blue/ewhite/b.weinstein/BOEM/arctic/benchmark/review/nikon_ge065.jpg. Eyeballed (not annotated): ~70 are SEA-ICE floes
+scoring up to 0.95 (labelled Megaptera/Mola/Morus/Ardea), ~15 small white blobs on dark water (plausibly birds), ~5-7 dark
+shapes at ice edges/leads (plausibly seals/walrus), 2 brown objects on tundra; no obvious whale in the sample.
+Next: ice is the dominant zero-shot false positive and the score gate does not separate it, so empty-frame screening
+cannot run zero-shot. The first fine-tune round needs ice hard negatives. Wait for 55422428 (KAMERA) before sizing the array.

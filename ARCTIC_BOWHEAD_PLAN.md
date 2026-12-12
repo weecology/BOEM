@@ -1,6 +1,6 @@
 # NOAA 2025 Bowhead (Alaskan Arctic): Plan
 
-Status: **Phase 1 running, 2026-12-12.** Phase 0 done; benchmarks done; 31 zero-shot jobs 55424018–55424059 submitted (JOB_LEDGER.md). No LS uploads, no deletions.
+Status: **Phase 1 running + Phase 2/3 set up, 2026-12-12 (session boem-3e).** 4 of 31 zero-shot jobs done, 27 running or queued (queued ones lowered to 40 GB); test flights chosen; LS project 226 "NOAA Bowhead 2025 - Test" created empty; webapp env-config branch pushed (not merged/deployed). No deletions.
 Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
 
 ## Decisions (Ben, 2026-12-12)
@@ -12,6 +12,12 @@ Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/wor
 - **Do not use NOAA's labels or the VIAME predictions yet.** This tests our own generalization and how fast we reach a usable model. They are also excluded from test-set sampling, so they cannot bias it.
 - **Webapp: same host** as the Gulf webapp.
 - IR (`*_ir.tif`): not yet decided. Assumed out of scope for modelling for now.
+
+## Decisions (Ben, 2026-12-12, after the server restart)
+- **Full species from the start, no coarse classes**, so performance can be tracked per species over rounds. LS uses `arctic_taxonomy.json` (Gulf tree + 27 Arctic taxa, built by `scripts/arctic_taxonomy.py`; served from the `arctic-bowhead` branch on GitHub, so repoint `taxonomy_url` to `main` once merged). Ice and other non-animals = the existing `FalsePositive` box label.
+- **Same LS server image folder as the Gulf** (`.../label_studio_data/BOEM`). Projects and on-disk CSVs stay separate. Arctic basenames (`bowheads_2025_*`, `<flight>_KBB_*`) cannot collide with Gulf ones. (Task image URLs are hard-coded to `BOEM/input/` anyway.)
+- **Nikon position gap: not pursued.** This workstream is about AL and model performance, not geography. Frames without positions are simply not georeferenced (they are NOT deleted).
+- Zero-shot jobs lowered to 40 GB (peak RSS 19-24 GB); the group's 10-GPU cap is now the limit.
 
 ## Phase 0 findings
 - The pipeline's `_collect_images` globs `*.tif` as well as `*.jpg`. Pointed at a KAMERA view folder, it would also run the detector on the IR frames. Fix without code changes: `scripts/arctic_manifest.py` makes per-flight **symlink dirs** of the RGB frames only, under `/blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/`. This also removes the repeated-folder-name collision.
@@ -108,6 +114,7 @@ Build `/blue/ewhite/b.weinstein/BOEM/arctic/manifest.csv` with one row per RGB f
 - In the same pass, measure whale size in pixels from our own detections (not VIAME's).
 
 ### Phase 2: Fixed held-out test set (BEFORE any fine-tuning)
+**Chosen 2026-12-12:** KAMERA **fl102** (C/L/R, 2025-08-01, ~15k frames) + Nikon **207** (103/104, 08-12) and **210** (106/107/108, 08-21): spread over the season. Written to `/blue/ewhite/b.weinstein/BOEM/arctic/test_flights.txt` when the sample is drawn. `scripts/arctic_test_sample.py`: per camera group (KAMERA center / KAMERA oblique / Nikon) 250 uniform + 250 detected (max score >= 0.30) = 1,500 frames, seed 20261212, written once to `arctic/annotations/test_sample.csv` and then fixed. Uploaded **without pre-annotations** (zero-shot boxes are mostly ice with Gulf names; pre-filling would anchor annotators on the model being scored). LS project 226. These flights must be excluded from every AL/random pool.
 - Hold out **whole flights**, not frames (adjacent frames overlap), e.g. 1 KAMERA flight + 2 Team B flights, chosen for spread in date and area.
 - Sample stratified: N uniform-random frames (measures false positives and empty-frame accuracy) + N frames with a detection ≥ 0.30. (VIAME/NOAA labels excluded per Ben.) Label each frame **exhaustively** (every animal, not only the detected ones), so recall is real.
 - LS project "NOAA Bowhead 2025 - Test". Never used for training or selection.
@@ -159,7 +166,7 @@ Any model update before deletion means re-screening with the newer model. A fine
 6. Webapp: same host as the Gulf one? Who needs the login?
 
 ## Next step
-1. When jobs 55424018–55424059 finish: fill in the ledger results, and summarise boxes and frames-with-boxes per flight and per camera from each `<flight>/.prediction_cache/pool_predictions.csv`.
-2. Choose the held-out test flights (one KAMERA flight with all 3 views + two Nikon surveys). Draw the stratified test sample (uniform random + detected ≥0.30), create the "NOAA Bowhead 2025 - Test" LS project with an ice/not-animal label, and upload under `arctic_config` (`folder_name` dir `BOEM_arctic` must exist on the LS server first).
-3. Webapp PR: Comet project, flight allowlist and title from env vars; deploy a second instance on the same host.
-4. Fill the Nikon position gap from `TEAM_B/*_ypr-position-log.csv`.
+1. When fl102 (55424021-23) and Nikon 207/210 (55424047/49/56/57/58, prioritised) finish: `uv run python scripts/arctic_test_sample.py`, check the per-stratum counts, then `--upload` to LS 226. Then tell Ben the test set is ready to label (exhaustive, full species).
+2. When all 31 jobs finish: fill in ledger results, summarise boxes / frames-with-boxes per flight and camera.
+3. Webapp: BOEM-webapp branch `site-config-env` (clone `/blue/ewhite/b.weinstein/src/BOEM-webapp`) needs Ben's merge. Deploy = a second checkout on the webapp host (e.g. `/pgsql/boem-webapp/arctic`), own conda env, own `.streamlit/secrets.toml` login, own port, own cron running prepare_data.sh with BASE_DIR changed. Its `.env`: `COMET_PROJECT=boem-arctic`, `FLIGHT_ALLOWLIST=` (empty), `SCORE_GATE=0.65`, `SITE_TITLE/SITE_PAGE_TITLE=NOAA 2025 Arctic Bowhead Survey`, `SITE_SHORT_NAME=Arctic Bowhead Survey`, plus a tagline/about saying detections are zero-shot and mostly unreviewed. Tested locally on 2026-12-12: prepare.py OK, all pages render, landing 2,539 obs >= 0.65 on 6 flights.
+4. Phase 4 setup: round-0 AL strategy on detection uncertainty; arms A/B/C exclude the test flights.

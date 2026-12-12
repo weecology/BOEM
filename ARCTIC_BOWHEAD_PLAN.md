@@ -1,0 +1,107 @@
+# NOAA 2025 Bowhead (Alaskan Arctic): Plan
+
+Status: **DRAFT for discussion, 2026-12-12.** Nothing has been run, created or deleted yet.
+Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
+
+## Goals
+1. Run the production detector + classifier over all of this imagery (zero-shot).
+2. Show the results in a **separate** webapp with its own login. Keep them out of Gulf totals and out of the BOEM webapp.
+3. Use **separate** Label Studio projects (train / validation / review / test) and separate on-disk annotation storage.
+4. Measure how the Gulf models generalize to a new region: detection and classification, zero-shot.
+5. Measure fine-tuning efficiency: model quality as a function of the number of annotations (and annotator time) and of iterations.
+6. Compare active learning (AL) against (a) random over all images and (b) random within detected images.
+7. Later: delete frames from **this subset only** that have no predicted objects.
+
+## What is on disk (surveyed 2026-12-12)
+`/blue/ewhite/b.weinstein/BOEM/NOAA/2025_bowhead`, 3.0 TB.
+
+| | TEAM_A_KAMERA (1.9 TB) | TEAM_B (1.2 TB) |
+|---|---|---|
+| Camera | NOAA KAMERA on Twin Otter N56RF: left / center / right views at a 21° angle | Nikon Z 8 |
+| RGB frames | 83,500 `*_rgb.jpg` (fl101 14.0k, fl102 15.0k, fl103 28.9k, fl104 25.6k; fl104 right view is partial) | 50,742 `*.JPG`, 10 flights 08012025_202 … 08222025_211 |
+| Frame size | **12768 × 9564 (122 MP)**, ~4× a Gulf frame. At patch 1000 that is ~130 patches per frame vs 35 in the Gulf | 8256 × 5504 (45 MP) |
+| Other files | a co-registered `*_ir.tif` and `*_meta.json` (INS: lat/lon/alt/heading) for each frame | — |
+| Position | per-frame `meta.json`; flying at ~390–410 m on transect | EXIF GPS IFD is **empty**; positions must come from `exif_data/Survey_Tracks` / ForeFlight KML matched on timestamp |
+| Existing labels | `fl107/annotated_test` (1 image) | `08012025_202/model_test/viame_predictions.csv`: NOAA's VIAME detections, `bowhead` class, boxes ~200–280 px |
+
+- fl105–fl113 hold only logs, INS and processed_results (~200–300 MB each) and no imagery. Either they were not delivered or were not flown.
+- Leaf directory names repeat across flights (`center_view`, `100NCZ_8`), so `flight_name` must always be set explicitly (see the `flight_name` note in `boem_config.yaml`).
+- Throwaway files: `fl101 - Copy (6)` (empty), `Thumbs.db`, `~$…xlsx`.
+
+## Main risks to measure, not assume
+- **Object scale.** The production detector (v1.1.0, e2bc547c) uses *small-object anchors*. Bowheads are large, and the November architecture work found 0% zero-shot recall on large rare classes (dolphins/rays). Whales may be missed, or split across 1000-px patches. Measure whale pixel size per camera first. Then decide among patch size, downsampling, or overlap so that whole whales fit in a patch.
+- **Oblique geometry (KAMERA L/R).** GSD varies across each frame, and nothing like this is in the Gulf training data.
+- **Closed-set classifier.** Arctic taxa (bowhead, beluga, bearded/ringed seal, walrus, polar bear, eiders …) are mostly not in the Gulf label set. Zero-shot classification can only be scored at higher ranks (Mammalia / Cetacea / Aves / Phocidae) through the taxonomic rollup. Species accuracy needs fine-tuning with new classes.
+- **Score calibration does not transfer** (lesson of 2026-08-20). The 0.65 gate was set on Gulf imagery, so cache predictions at a lower floor and re-derive the gate on Arctic ground truth.
+- **Rarity.** Whales appear in a tiny fraction of frames. A purely random test set will hold almost no positives.
+
+## Separation design (all config-level; no changes to Gulf defaults)
+| Layer | Gulf (unchanged) | Arctic |
+|---|---|---|
+| Hydra config | `boem_config.yaml` | new primary config `boem_conf/arctic_config.yaml` (`--config-name arctic_config`) that overrides **every** path below |
+| Data root | `/blue/ewhite/b.weinstein/BOEM/...` | `/blue/ewhite/b.weinstein/BOEM/arctic/{annotations/{train,validation,review,test},prediction_cache,crops,reports,checkpoints,experiments}` |
+| Annotation backup | `annotations_backup/` | `annotations_backup_arctic/` (same script with a `--src/--dst` arg) |
+| Label Studio | "Bureau of Ocean Energy Management - …" | "NOAA Bowhead 2025 - Training / Validation / Review / Test" (+ one project per experiment arm, below), with its own `folder_name` storage dir |
+| Comet | project `boem` | project `boem-arctic` (the webapp lists `{workspace}/boem` only, so nothing leaks) |
+| Webapp | `/pgsql/boem-webapp/BOEM-webapp` | second checkout + conda env + cron, e.g. `/pgsql/boem-webapp/arctic`, with its own `.env`, port and login |
+| Ledger | `JOB_LEDGER.md` | same file, `[arctic]` tag in each entry title |
+
+Before the first run: grep `src/` for hard-coded `/blue/ewhite/b.weinstein/BOEM/` paths that bypass config, especially `gather_data` / training CSV discovery. If an Arctic annotation reaches Gulf training, or the reverse, the experiment is contaminated. Add one test that loads `arctic_config` and asserts every resolved path is under `BOEM/arctic/`.
+
+Webapp changes (small PR to BOEM-webapp): read the Comet project name, the flight allowlist path and the site title from env vars (defaults = today's behaviour). Today `comet_utils.py` hard-codes `{workspace}/boem` and `gulf_flights.txt`.
+
+## Phases
+
+### Phase 0: Inventory (no GPU)
+Build `/blue/ewhite/b.weinstein/BOEM/arctic/manifest.csv` with one row per RGB frame: path, team, flight, view, timestamp, lat, lon, altitude, width, height, IR path, bytes. KAMERA positions come from `meta.json`. Team B positions come from timestamp-matching against the track KML. Report frames per flight and frames without a position.
+
+### Phase 1: Zero-shot inference over everything
+- Production v1.1.0: detector e2bc547c/epoch14 loaded via `detection.load()` (small anchors are not in the weights) + flat classifier 0139af8c, on `origin/main`, **not** the shared checkout (which is still on c6ecec12@0.60).
+- Write the cache at a **0.30 floor**, so later gate re-derivation and deletion screening need no rerun. The report uses the gate.
+- First, benchmark 200 frames per camera for throughput and memory. Rough estimate: R50 does ~3.9 img/s on 31 MP; ViT-L is ~2.3× slower; scaling by pixel count gives **~65 GPU-hours total** (KAMERA ~50, Nikon ~13). As a SLURM array over flights × views, that is about one day of wall time.
+- In the same pass, eyeball the frames where NOAA's VIAME found bowheads and measure whale size in pixels.
+
+### Phase 2: Fixed held-out test set (BEFORE any fine-tuning)
+- Hold out **whole flights**, not frames (adjacent frames overlap), e.g. 1 KAMERA flight + 2 Team B flights, chosen for spread in date and area.
+- Sample stratified: N uniform-random frames (measures false positives and empty-frame accuracy) + N frames with a detection ≥ 0.30 + any frame with a VIAME bowhead. Label each frame **exhaustively** (every animal, not only the detected ones), so recall is real.
+- LS project "NOAA Bowhead 2025 - Test". Never used for training or selection.
+- Report two numbers, labeled separately: Arctic **zero-shot** recall/precision (pooled TP/GT at the gate, IoU 0.3), and the existing Gulf validation numbers. Do not use DeepForest `validate()` box_recall (it is a per-tile mean). Split by camera (KAMERA-center / KAMERA-oblique / Nikon) and by taxon group. Classification: accuracy at species / genus / family / class rank via the rollup.
+
+### Phase 3: Separate webapp
+Deploy as above once the Phase 1 reports are logged to `boem-arctic`.
+
+### Phase 4: Fine-tuning efficiency + AL vs random
+Three arms, all starting from the same production checkpoints with the same recipe and the same per-round budget, all scored on the Phase 2 test set every round:
+- **A. Active learning**: the pipeline's selection. Note: the `taxonomy` strategy keys on classifier predictions, which are meaningless for Arctic taxa at round 0. Round 0 therefore needs a detection-uncertainty strategy (score band / disagreement), switching to taxonomy once the classifier knows the new classes.
+- **B. Random, all images** (mostly empty frames: cheap to label, teaches empty-frame rejection).
+- **C. Random within detected images** (detection ≥ floor).
+
+Outputs: learning curves of detection AP / pooled recall at the gate, and classification accuracy per rank, plotted against (i) number of images, (ii) number of boxes, (iii) **annotator seconds** (LS `lead_time`). That last axis is the fair one, because an empty frame costs far less to label than a flock.
+
+**Key decision: live arms vs. replay.** Running three live arms with humans triples the labeling.
+- *Live*: each arm gets its own LS projects and annotation dirs (`arctic/experiments/{al,random_all,random_detected}/round_k`). This is realistic, but there is one run per arm with no seeds and 3× the cost.
+- *Replay (recommended)*: label one large shared **pool** once, e.g. ~2–3k frames from the non-test flights as a union of uniform-random + detected-random + an AL selection, all exhaustively labeled. Then simulate every arm offline by "revealing" labels from the pool, with 3–5 seeds per arm. This is cheaper, has error bars, and needs no further annotation per round. Caveat: AL can only choose among pooled frames, so the pool must be large compared with the round budget and include a real random component.
+- *Hybrid*: replay for the comparison, plus one live AL arm to confirm the replay result holds with real annotators.
+
+Training should also fix whether Gulf data is mixed in as replay (to avoid forgetting) or the model is fine-tuned on Arctic alone. Recommendation: Arctic + a fixed Gulf subsample, with Gulf validation also tracked each round so any forgetting shows.
+
+### Phase 5: Deletion of empty frames (THIS subset only; irreversible, /blue has no snapshots)
+Preconditions:
+1. Phase 2 zero-shot recall *at the screening threshold* is measured and accepted. Screen at a floor well below the gate (0.30, or lower if recall demands).
+2. All test-set, pool and experiment frames are exempt, including **empties**: arm B and the empty-frame metrics need them.
+3. Confirm whether NOAA retains originals.
+4. Decide what happens to the IR `.tif` and `meta.json` next to each deleted RGB frame.
+5. Write a deletion manifest (path, max score, bytes) to `annotations_backup_arctic/` and commit it before deleting.
+
+Any model update before deletion means re-screening with the newer model. A fine-tuned Arctic detector after a round or two of labels is a much better screener than the zero-shot one, so **delete after Phase 4's first rounds, not after Phase 1.**
+
+## Open questions for Ben
+1. Annotation budget and who labels (hours/week)? This decides live vs. replay in Phase 4.
+2. Target taxa: bowheads only, or all wildlife (seals, walrus, belugas, birds, bears)? This sets the classifier label set and the LS label config.
+3. Include the oblique KAMERA left/right views, or start with center only (~29.4k frames)?
+4. Are fl105–fl113 images coming? Does NOAA have its own annotations beyond the VIAME `model_test`?
+5. Is the IR imagery in scope (thermal is useful for whales/seals), or deleted along with RGB?
+6. Webapp: same host as the Gulf one? Who needs the login?
+
+## Next step
+Ben answers the open questions. Then: Phase 0 manifest plus the hard-coded-path audit, both without GPU.

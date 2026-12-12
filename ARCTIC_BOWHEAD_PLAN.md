@@ -17,6 +17,7 @@ Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/wor
 - **Full species from the start, no coarse classes**, so performance can be tracked per species over rounds. LS uses `arctic_taxonomy.json` (Gulf tree + 27 Arctic taxa, built by `scripts/arctic_taxonomy.py`; served from the `arctic-bowhead` branch on GitHub, so repoint `taxonomy_url` to `main` once merged). Ice and other non-animals = the existing `FalsePositive` box label.
 - **Same LS server image folder as the Gulf** (`.../label_studio_data/BOEM`). Projects and on-disk CSVs stay separate. Arctic basenames (`bowheads_2025_*`, `<flight>_KBB_*`) cannot collide with Gulf ones. (Task image URLs are hard-coded to `BOEM/input/` anyway.)
 - **Nikon position gap: not pursued.** This workstream is about AL and model performance, not geography. Frames without positions are simply not georeferenced (they are NOT deleted).
+- **Pre-annotation: Test = none; Training / Validation / Review = model boxes pre-filled** (Ben, 2026-12-12). The pipeline's `_upload_for_annotation` already pre-fills; any Phase 4 arm uploaded by a script (random-all, random-detected) must pass the cached predictions as `preannotations` too, so all training arms get the same help and annotator time stays comparable.
 - Zero-shot jobs lowered to 40 GB (peak RSS 19-24 GB); the group's 10-GPU cap is now the limit.
 
 ## Phase 0 findings

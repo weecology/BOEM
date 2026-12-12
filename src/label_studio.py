@@ -40,6 +40,23 @@ def get_taxonomy_leaf_paths(taxonomy_path):
 GULF_TAXONOMY_URL = "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
 
 
+def label_config(taxonomy_url: str = GULF_TAXONOMY_URL) -> str:
+    """Label Studio config: Object / FalsePositive boxes with a per-region species Taxonomy from taxonomy_url."""
+    return (
+        '<View>\n'
+        '  <Image name="image" value="$image"/>\n'
+        '  <RectangleLabels name="label" toName="image">\n'
+        '    <Label value="Object" background="#D4380D"/>\n'
+        '    <Label value="FalsePositive" background="#FFA39E"/>\n'
+        '  </RectangleLabels>\n'
+        '  <HyperText name="location" value="$location_link"/>\n'
+        '  <Text name="text" value="Select Taxonomy for Classification"/>\n'
+        '  <Taxonomy name="taxonomy" perRegion="true" minWidth="600px" toName="image" '
+        f'apiUrl="{taxonomy_url}" />\n'
+        '</View>'
+    )
+
+
 def upload_to_label_studio(
     images,
     sftp_client,
@@ -73,20 +90,7 @@ def upload_to_label_studio(
     Returns:
         None
     """
-    default_label_config = (
-        '<View>\n'
-        '  <Image name="image" value="$image"/>\n'
-        '  <RectangleLabels name="label" toName="image">\n'
-        '    <Label value="Object" background="#D4380D"/>\n'
-        '    <Label value="FalsePositive" background="#FFA39E"/>\n'
-        '  </RectangleLabels>\n'
-        '  <HyperText name="location" value="$location_link"/>\n'
-        '  <Text name="text" value="Select Taxonomy for Classification"/>\n'
-        '  <Taxonomy name="taxonomy" perRegion="true" minWidth="600px" toName="image" '
-        f'apiUrl="{taxonomy_url}" />\n'
-        '</View>'
-    )
-    label_studio_project = connect_to_label_studio(url=url, project_name=project_name, label_config=default_label_config)
+    label_studio_project = connect_to_label_studio(url=url, project_name=project_name, label_config=label_config(taxonomy_url))
     upload_images(sftp_client=sftp_client, images=images, folder_name=folder_name)
     import_image_tasks(
         label_studio_project=label_studio_project,

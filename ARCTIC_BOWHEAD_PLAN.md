@@ -20,6 +20,11 @@ Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/wor
 - Positions: KAMERA comes from per-frame `meta.json` INS. Nikon comes from NOAA's `TEAM_B/exif_data/*_exif_latlong.csv` (19 of the card folders), and the remaining cards have timestamps only (`*_exif.csv`).
 - Hard-coded paths in `src/`: only `land_filter.py` (not called by the pipeline), `usgs_annotations.py` (USGS prep only), `cluster.py` (dask tmp) and `sagemaker_gt.py` (env-overridable). Every annotation, crop, checkpoint and metadata path comes from config, so `arctic_config.yaml` can isolate everything.
 - The classifier has `use_metadata: false`, so the Arctic latitude does not feed the classifier.
+- **Manifest built 2026-12-12**: `/blue/ewhite/b.weinstein/BOEM/arctic/manifest.csv`, **134,209 RGB frames** (KAMERA 83,500 / 1.97 TB; Nikon 50,709 / 1.23 TB) in 33 flight dirs. Frame sizes are confirmed constant per camera (12768×9564 and 8256×5504).
+- KAMERA flights cross midnight UTC (fl101: 0731→0801; fl104: 0808→0809). Each flight is named by its first date so it stays one unit.
+- 38 macOS `._*` AppleDouble files in TEAM_B (4 KB, not images) are skipped.
+- **18,785 frames lack a position**: 15,389 Nikon frames on cards with no NOAA `_exif_latlong.csv` (203 ×2 cards, 205, 206/102, most of 211, part of 206/103), plus fl104 right view (~3,336; probably missing `meta.json`). Not blocking for detection. TEAM_B also holds `*_ypr-position-log.csv` files that can likely fill the Nikon gap by timestamp.
+- Benchmark script `slurm/submit_arctic_benchmark.sh` (not yet submitted at time of writing).
 
 ## Goals
 1. Run the production detector + classifier over all of this imagery (zero-shot).

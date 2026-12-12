@@ -46,7 +46,12 @@ def _kamera_row(jpg: Path) -> dict:
 def kamera() -> pd.DataFrame:
     jpgs = sorted(p for p in SRC.glob("TEAM_A_KAMERA/fl*/images_*/*_view/*_rgb.jpg") if not p.name.startswith("._"))
     with ThreadPoolExecutor(32) as pool:
-        return pd.DataFrame(pool.map(_kamera_row, jpgs))
+        df = pd.DataFrame(pool.map(_kamera_row, jpgs))
+    # Flights cross midnight UTC; name each by its first date so a flight stays one unit (held-out splits, reports).
+    fl, view = df.flight.str.extract(r"_KAMERA_(fl\d+)_([CLR])$").T.values
+    first = df.groupby(fl).datetime.transform("min").dt.strftime("%Y%m%d")
+    df["flight"] = first + "_KAMERA_" + fl + "_" + view
+    return df
 
 
 def nikon() -> pd.DataFrame:

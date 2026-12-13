@@ -3953,7 +3953,7 @@ Next: report_only=True at the Arctic gate once it is derived on the test set; pe
 ## 55424028 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_C) — SUBMITTED
 Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_C (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: Cache complete (written 21:34): 42107 boxes >=0.30 on 5454 frames; 8915 boxes >=0.65 on 2722 frames. I then cancelled it (10.0 h) in the CPU-only post-cache stage, at 0% GPU, to free a GPU for reruns 55482122-27. Nothing lost; no throughput row.
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424031 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_L) — SUBMITTED
@@ -4007,7 +4007,7 @@ Next: report_only=True at the Arctic gate once it is derived on the test set; pe
 ## 55424045 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250809_NIKON_206_102NCZ_8) — SUBMITTED
 Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250809_NIKON_206_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: Cache complete (written 21:16): 15599 boxes >=0.30 on 2110 frames; 1938 boxes >=0.65 on 909 frames. I then cancelled it (2.5 h) in the CPU-only post-cache stage, at 0% GPU, to free a GPU. Nothing lost; no throughput row.
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424046 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250809_NIKON_206_103NCZ_8) — SUBMITTED
@@ -4055,7 +4055,7 @@ Next: report_only=True at the Arctic gate once it is derived on the test set; pe
 ## 55424056 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_106NCZ_8) — SUBMITTED
 Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: Cache complete (written 21:05), surviving the old slow H-CAST stage: 36120 boxes >=0.30 on 4246 frames; 6879 boxes >=0.65 on 2436 frames. I then cancelled it (3.9 h) in the CPU-only post-cache stage, at 0% GPU. Last test flight: the 1,500-frame test set was uploaded to LS 226 (see the ARCTIC_BOWHEAD_PLAN.md Phase 2 status).
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424057 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_107NCZ_8) — SUBMITTED

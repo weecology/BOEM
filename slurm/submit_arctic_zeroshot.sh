@@ -15,6 +15,7 @@ for dir in "$ARCTIC"/imagery/${1:-*}/; do
   flight=$(basename "$dir")
   n=$(find "$dir" -maxdepth 1 -type l | wc -l)
   hours=$(( n / 600 + 3 ))   # ~0.2 img/s = 720 img/h, plus margin
+  mem=40GB; [[ $flight == *KAMERA* ]] && mem=80GB
   sbatch <<EOF
 #!/bin/bash
 #SBATCH --job-name=arctic_zs
@@ -22,7 +23,7 @@ for dir in "$ARCTIC"/imagery/${1:-*}/; do
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=40GB   # peak RSS 19-24 GB (jobs 55422428, 55424024-27)
+#SBATCH --mem=${mem}   # Nikon peak 19-24 GB (55422428, 55424024-27); KAMERA 42 GB (55422429), OOM at 40 (55424041-43)
 #SBATCH --time=${hours}:00:00
 #SBATCH --partition=hpg-b200
 #SBATCH --gpus=1

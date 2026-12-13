@@ -14,4 +14,4 @@
 #SBATCH --error=/home/b.weinstein/logs/arctic_ft_%j.err
 set -euo pipefail
 cd /blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead
-uv run python scripts/arctic_finetune_detector.py --data "$1" --tag "$2" "${@:3}"
+PYTHONPATH=. uv run python scripts/arctic_finetune_detector.py --data "$1" --tag "$2" "${@:3}"

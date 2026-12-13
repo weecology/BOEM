@@ -3959,13 +3959,13 @@ Next: report_only=True at the Arctic gate once it is derived on the test set; pe
 ## 55424031 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_L) — SUBMITTED
 Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_L (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: Cache complete (written 22:28): 43216 boxes >=0.30 on 5474 frames; 8796 boxes >=0.65 on 2695 frames. Then CANCELLED by the idle-GPU watchdog (10.7 h) in the CPU-only post-cache stage. Nothing lost; no throughput row.
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424032 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_R) — SUBMITTED
 Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_R (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: CANCELLED by the idle-GPU watchdog after 9.7 h with NO cache (old code; stalled in the per-crop decode stages). Rerun with the fixed code as 55506996.
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424034 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_NIKON_204_101NCZ_8) — SUBMITTED
@@ -4031,7 +4031,7 @@ Next: report_only=True at the Arctic gate once it is derived on the test set; pe
 ## 55424050 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_104NCZ_8) — SUBMITTED
 Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
 Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_104NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: Cache complete (written 22:58): 34110 boxes >=0.30 on 3630 frames; 5681 boxes >=0.65 on 2330 frames. Then CANCELLED by the idle-GPU watchdog (4.4 h) in the CPU-only post-cache stage. Nothing lost; no throughput row.
 Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55424051 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_105NCZ_8) — SUBMITTED
@@ -4138,7 +4138,10 @@ Next: as for the other arctic_zs jobs.
 Session: boem-3e
 Why: [arctic] Same as 55470296, which failed in 17 s: ImportError for src.detection when run as a file (repo root not on
   sys.path). Fixed with PYTHONPATH=. in slurm/arctic_finetune_detector.sh; --help checked.
-Result: (pending) Comet boem-arctic tag arm-D-llm; /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/
+Result: COMPLETED in 51 min (8 epochs). Checkpoint /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/arm-D-llm_afecd4ee.ckpt (history arm-D-llm_afecd4ee.json; Comet boem-arctic afecd4ee968d4241b72c14ecdffa599d). Pooled @0.65, IoU 0.3, before -> after epoch 8:
+  ice FP per Arctic val-negative tile 0.167 (50 FP / 299 tiles) -> 0.013 (4 FP), flat from epoch 2 (epoch 1: 0.007);
+  Gulf val (2,000 tiles, 3,105 GT) recall 0.708 -> 0.739 and precision 0.987 -> 0.980, so no forgetting (recall rose);
+  Arctic val animals 0/3 before and after (n=3, not a result).
 Next: see 55470296.
 
 ## 55482118 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_C) — SUBMITTED (rerun, idle-GPU fix)
@@ -4187,19 +4190,26 @@ Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-
 Session: boem-3e
 Why: [arctic] Rerun of 55424053. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
   once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: COMPLETED rc=0 in 1457 s (1202 frames, 0.82 img/s, cache_only). Cache: 2977 boxes >=0.30 on 406 frames; 512 boxes >=0.65 on 223 frames.
 Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55482126 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250814_NIKON_209_106NCZ_8) — SUBMITTED (rerun, idle-GPU fix)
 Session: boem-3e
 Why: [arctic] Rerun of 55424054. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
   once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: COMPLETED rc=0 in 5867 s (3764 frames, 0.64 img/s, cache_only). Cache: 18705 boxes >=0.30 on 1615 frames; 2214 boxes >=0.65 on 908 frames.
 Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
 
 ## 55482127 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250822_NIKON_211_108NCZ_8) — SUBMITTED (rerun, idle-GPU fix)
 Session: boem-3e
 Why: [arctic] Rerun of 55424059. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
   once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: COMPLETED rc=0 in 5544 s (3114 frames, 0.56 img/s, cache_only). Cache: 23721 boxes >=0.30 on 2810 frames; 3218 boxes >=0.65 on 1673 frames.
 Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55506996 — 2026-12-13 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_R) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424032, which the idle-GPU watchdog killed with no cache. Fixed code (H-CAST decodes each frame once; cache_only=True).
+  Still exposed: DeepForest's flat crop-model stage reads every crop with a rasterio window (one JPEG decode per crop), at ~0-2% GPU.
+Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Next: report_only=True (CPU job) at the Arctic gate.

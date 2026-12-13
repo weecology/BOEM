@@ -1,6 +1,6 @@
 # NOAA 2025 Bowhead (Alaskan Arctic): Plan
 
-Status: **Phase 1 running + Phase 2/3 set up, 2026-12-12 (session boem-3e).** zero-shot caches for 13 flights, the rest running, queued or rerunning; test flights chosen; LS project 226 "NOAA Bowhead 2025 - Test" created empty; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 queued. Zero-shot: 13 flights cached; KAMERA fl101 C/L (root-cancelled) and fl104 C/L/R (OOM at 40 GB, my error) rerun at 80 GB as 55476020-24. No deletions.
+Status: **Phase 1 running + Phase 2/3 set up, 2026-12-12 (session boem-3e).** zero-shot caches for 13 flights, the rest running, queued or rerunning; test flights chosen; LS project 226 "NOAA Bowhead 2025 - Test" created empty; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 queued. Zero-shot: 14 flights cached (207_104 added). The root cancels were HiPerGator's idle-GPU watchdog (0% GPU for 1 h): see 'Idle-GPU kills' below. Fixed on this branch; 9 flights rerun as 55482118-27 (fl101 C/L/R, fl104 C/L/R, 208_106, 209_106, 211_108). No deletions.
 Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
 
 ## Decisions (Ben, 2026-12-12)
@@ -182,8 +182,22 @@ Any model update before deletion means re-screening with the newer model. A fine
 5. Is the IR imagery in scope (thermal is useful for whales/seals), or deleted along with RGB?
 6. Webapp: same host as the Gulf one? Who needs the login?
 
+## Idle-GPU kills (2026-12-12)
+HiPerGator cancels any GPU job at 0% utilization for 1 h (docs.rc.ufl.edu/scheduler/idle_gpu_policy; email from
+gpu_watchdog@rc.ufl.edu; sacct shows "CANCELLED by 0"). Two zero-shot stages broke that rule:
+- **H-CAST, before the cache write.** `InferenceCropDataset` re-decoded the full 45 MP frame for every crop. With the 0.30
+  floor that is ~10 boxes/frame, so hours of JPEG decoding at 0% GPU (seen live in 55424056 with py-spy; 1 GB GPU
+  memory, 0%). This killed fl101 C/L/R with no cache. Fix: `classify_dataframe` sorts rows by image and the dataset
+  keeps the last decoded frame, so each frame is decoded once; output order is restored (checked against per-row crops).
+- **Crop export + report, after the cache write.** These are CPU-only. They killed fl102 C/L/R and 207_104, but only after their
+  caches were complete. Fix: new `cache_only` flag (boem_config, default false) returns right after
+  `pool_predictions.csv`; `slurm/submit_arctic_zeroshot.sh` sets it. The report runs later as a CPU `report_only=True` job.
+- The policy forbids fake GPU load and recommends a GPU job chained to a CPU job, which is the setup now used.
+- Still exposed: 55424028/31/32 (fl103 C/L/R) and 55424045/50/56 started on the old code. I left them running, because cancelling
+  would lose 2-9 h of detection. If they are killed after the cache write, the cache survives. If they are killed in H-CAST, rerun them.
+
 ## Next step
-1. Test set: fl102 C/L/R caches are complete (jobs 55424021-23 were cancelled by root ~8 h in, but after the cache was written), and 207_103, 210_107 and 210_108 are done. Still waiting on 207_104 (55424049) and 210_106 (55424056), both running. When both have a cache: `uv run python scripts/arctic_test_sample.py`, check per-stratum counts, then `--upload` to LS 226 (no pre-annotations). Note: the fl102 jobs left no throughput row, so the sampler must read caches, not zeroshot_throughput.csv.
+1. Test set: fl102 C/L/R caches are complete (jobs 55424021-23 were cancelled by root ~8 h in, but after the cache was written), and 207_103, 210_107 and 210_108 are done. 207_104's cache is complete (55424049 was killed 39 min after writing it). Still waiting on 210_106 (55424056, running on old code and in the slow H-CAST stage at 0% GPU; if it is killed with no cache, rerun it with `slurm/submit_arctic_zeroshot.sh 20250821_NIKON_210_106NCZ_8`). When both have a cache: `uv run python scripts/arctic_test_sample.py`, check per-stratum counts, then `--upload` to LS 226 (no pre-annotations). Note: the fl102 jobs left no throughput row, so the sampler must read caches, not zeroshot_throughput.csv.
 2. When all 31 jobs finish: fill in ledger results, summarise boxes / frames-with-boxes per flight and camera.
 3. Webapp: BOEM-webapp branch `site-config-env` (clone `/blue/ewhite/b.weinstein/src/BOEM-webapp`) needs Ben's merge. Deploy = a second checkout on the webapp host (e.g. `/pgsql/boem-webapp/arctic`), own conda env, own `.streamlit/secrets.toml` login, own port, own cron running prepare_data.sh with BASE_DIR changed. Its `.env`: `COMET_PROJECT=boem-arctic`, `FLIGHT_ALLOWLIST=` (empty), `SCORE_GATE=0.65`, `SITE_TITLE/SITE_PAGE_TITLE=NOAA 2025 Arctic Bowhead Survey`, `SITE_SHORT_NAME=Arctic Bowhead Survey`, plus a tagline/about saying detections are zero-shot and mostly unreviewed. Tested locally on 2026-12-12: prepare.py OK, all pages render, landing 2,539 obs >= 0.65 on 6 flights.
 4. Phase 4 setup: round-0 AL strategy on detection uncertainty; arms A/B/C exclude the test flights.

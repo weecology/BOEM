@@ -1,6 +1,6 @@
 # NOAA 2025 Bowhead (Alaskan Arctic): Plan
 
-Status: **Phase 1 running + Phase 2/3 set up, 2026-12-12 (session boem-3e).** 4 of 31 zero-shot jobs done, 27 running or queued (queued ones lowered to 40 GB); test flights chosen; LS project 226 "NOAA Bowhead 2025 - Test" created empty; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 queued. Zero-shot: 13 flights cached; KAMERA fl101 C/L (root-cancelled) and fl104 C/L/R (OOM at 40 GB, my error) rerun at 80 GB as 55476020-24. No deletions.
+Status: **Phase 1 running + Phase 2/3 set up, 2026-12-12 (session boem-3e).** zero-shot caches for 13 flights, the rest running, queued or rerunning; test flights chosen; LS project 226 "NOAA Bowhead 2025 - Test" created empty; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 queued. Zero-shot: 13 flights cached; KAMERA fl101 C/L (root-cancelled) and fl104 C/L/R (OOM at 40 GB, my error) rerun at 80 GB as 55476020-24. No deletions.
 Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
 
 ## Decisions (Ben, 2026-12-12)

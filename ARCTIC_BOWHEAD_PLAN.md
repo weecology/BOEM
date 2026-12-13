@@ -1,6 +1,6 @@
 # NOAA 2025 Bowhead (Alaskan Arctic): Plan
 
-Status: **Phase 1 done; Phase 2 test set uploaded to LS 226 (1,500 frames, 2026-12-13); session boem-3e.** Phase 1 zero-shot DONE: all 31 flights cached, summary in step 3; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 done: ice FP/tile 0.167 -> 0.013, Gulf recall 0.708 -> 0.739. The root cancels were HiPerGator's idle-GPU watchdog (0% GPU for 1 h): see 'Idle-GPU kills' below. Fixed on this branch; 9 flights rerun as 55482118-27 (fl101 C/L/R, fl104 C/L/R, 208_106, 209_106, 211_108). No deletions.
+Status: **Phase 1 done; Phase 2 test set uploaded to LS 226 (1,500 frames, 2026-12-13); session boem-3e. AMENDED 2026-12-13 (Ben, session boem-00): Phase 4 runs as a fast loop NOW, in parallel with LS 226 labelling, not after it; round 0 detection 55546043-46 running (see 'Phase 4 fast loop').** Phase 1 zero-shot DONE: all 31 flights cached, summary in step 3; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 done: ice FP/tile 0.167 -> 0.013, Gulf recall 0.708 -> 0.739. The root cancels were HiPerGator's idle-GPU watchdog (0% GPU for 1 h): see 'Idle-GPU kills' below. Fixed on this branch; 9 flights rerun as 55482118-27 (fl101 C/L/R, fl104 C/L/R, 208_106, 209_106, 211_108). No deletions.
 Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
 
 ## Decisions (Ben, 2026-12-12)
@@ -130,6 +130,37 @@ Build `/blue/ewhite/b.weinstein/BOEM/arctic/manifest.csv` with one row per RGB f
 ### Phase 3: Separate webapp
 Deploy as above once the Phase 1 reports are logged to `boem-arctic`.
 
+### Phase 4 fast loop (AMENDED 2026-12-13, Ben: supersedes the "after the test set" ordering below)
+Waiting for all 1,500 LS 226 frames before any training round takes too long; the point of this subset is how fast we get to a usable model.
+So Training/Review rounds start now and run **at the same time** as the test-set labelling. LS 226 stays the held-out score; it just fills in
+while the rounds run, and each round is scored on whatever part of it is labelled (report n frames labelled per camera group; no number
+from a group with < 100 labelled frames).
+
+Why not the pipeline's selection as-is: dry-run of `human_review` / crop-vs-H-CAST disagreement on the zero-shot caches of the 23 held-in flights
+(gate 0.65): 28,473 of 29,676 detected frames (96%) are "uncertain" and 26,960 (91%) disagree. Both classifiers know only Gulf species
+(top labels: Mola mola, Megaptera, Morus bassanus, Chroicocephalus), so classifier-driven strategies (taxonomy, disagreement, rarest,
+review band) select nothing in particular until an Arctic classifier exists. The detector is the usable filter: arm D cut ice FP/tile
+0.167 -> 0.013. So selection uses the **newest detector's scores** only, in the pipeline's spirit (random within detected, an uncertainty
+band, uniform for empties, review ordered by score desc as `run()` does), stratified by camera group. Script: `scripts/arctic_fastloop.py`.
+
+Each round k:
+1. `candidates --round k`: per held-in flight, 300 frames with a zero-shot box >= 0.30 + 100 uniform; excludes test frames, arm-D frames
+   and earlier rounds. Round 0: 8,617 frames (KAMERA C 900+300, L+R 1,800+600, Nikon 3,645+1,372).
+2. Detection-only pass with the round's detector (`slurm/arctic_detect.sh --frames`), 4 jobs. Round 0 = arm-D-llm_afecd4ee, jobs 55546043-46.
+3. `select --round k`: per camera group, **Training 100** (50 with a box >= 0.65, 30 with max score in [0.30, 0.65), 20 uniform) and
+   **Review 67** (highest max score first, <= 15 per flight). ~300 Training + ~200 Review per round. Writes `round_k/selection.csv` with the
+   stratum of every frame, so AL-vs-random can still be replayed offline from the union of labels.
+4. `upload --round k --model-id <id>`: Training and Review projects, detector boxes pre-filled as "Object" with no species (the Gulf names
+   would anchor annotators; same reason the test set has none). Training must be labelled exhaustively.
+5. Retrain as soon as ~200 Training frames are done (do not wait for the whole round): pull with /pull-annotations into
+   `arctic/annotations/{train,review}`, fine-tune e2bc547c on human Training + Review boxes + the arm-D LLM tiles + the fixed Gulf replay sample
+   (`scripts/arctic_finetune_detector.py` recipe), track Gulf val for forgetting, score on the labelled part of LS 226. The new checkpoint
+   drives round k+1. Retrain the flat classifier on Arctic species once each target taxon has ~50 human boxes; only then switch Training
+   to the pipeline's `taxonomy` / `model-disagreement` strategies and Review to `human_review`.
+
+What this gives up: the separate live arms A/B/C. The comparison moves to offline replay on the union of round labels (every frame
+carries its stratum). Arm D continues on its own (boem-3e's full arm-D held-in pass will supersede the candidate sample when it lands).
+
 ### Phase 4: Fine-tuning efficiency + AL vs random
 Three arms, all starting from the same production checkpoints with the same recipe and the same per-round budget, all scored on the Phase 2 test set every round:
 - **A. Active learning**: the pipeline's selection. Note: the `taxonomy` strategy keys on classifier predictions, which are meaningless for Arctic taxa at round 0. Round 0 therefore needs a detection-uncertainty strategy (score band / disagreement), switching to taxonomy once the classifier knows the new classes.
@@ -216,5 +247,5 @@ gpu_watchdog@rc.ufl.edu; sacct shows "CANCELLED by 0"). Two zero-shot stages bro
    dirs (203, 204_102, 206_103, 205) have <5% of frames above 0.65, probably open water or land approaches; this is unchecked.
    The Arctic gate and the AL pool come from the LS 226 labels; arm D (ice FP/tile 0.167 -> 0.013) is the first candidate filter.
 4. Webapp: BOEM-webapp branch `site-config-env` (clone `/blue/ewhite/b.weinstein/src/BOEM-webapp`) needs Ben's merge. Deploy = a second checkout on the webapp host (e.g. `/pgsql/boem-webapp/arctic`), own conda env, own `.streamlit/secrets.toml` login, own port, own cron running prepare_data.sh with BASE_DIR changed. Its `.env`: `COMET_PROJECT=boem-arctic`, `FLIGHT_ALLOWLIST=` (empty), `SCORE_GATE=0.65`, `SITE_TITLE/SITE_PAGE_TITLE=NOAA 2025 Arctic Bowhead Survey`, `SITE_SHORT_NAME=Arctic Bowhead Survey`, plus a tagline/about saying detections are zero-shot and mostly unreviewed. Tested locally on 2026-12-12: prepare.py OK, all pages render, landing 2,539 obs >= 0.65 on 6 flights.
-5. Phase 4 setup: round-0 AL strategy on detection uncertainty; arms A/B/C exclude the test flights.
+5. **Phase 4 fast loop round 0 (boem-00):** detection jobs 55546043-46 (arm D on `/blue/ewhite/b.weinstein/BOEM/arctic/experiments/fastloop/round_0/candidates.csv`). When done: `PYTHONPATH=. uv run python scripts/arctic_fastloop.py select --round 0`, eyeball a few picks per stratum, then `upload --round 0 --model-id afecd4ee`. LS Training/Review projects do not exist yet; the upload creates them. Annotators label Training/Review and LS 226 in parallel.
 6. **Arm D round 0 done (55476027, 51 min).** Checkpoint `/blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/arm-D-llm_afecd4ee.ckpt` (Comet boem-arctic afecd4ee). Pooled @0.65, IoU 0.3, before -> after 8 epochs: ice FP per Arctic val-negative tile 0.167 -> 0.013 (50 -> 4 FP on 299 tiles; flat from epoch 2); Gulf val recall 0.708 -> 0.739, precision 0.987 -> 0.980 (no forgetting); Arctic val animals 0/3 -> 0/3 (n=3, not a result). LLM labels from 47 animals + 1,734 ice FPs remove nearly all ice false positives without hurting the Gulf. Whether they also lose real animals is unknown until LS 226 is labelled. Next: score arm-D-llm_afecd4ee and e2bc547c on LS 226 when it is labelled. Also consider a round 1, re-running the arm-D checkpoint over held-in flights and LLM-reviewing its new top detections.

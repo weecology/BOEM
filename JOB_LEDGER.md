@@ -4213,3 +4213,38 @@ Why: [arctic] Rerun of 55424032, which the idle-GPU watchdog killed with no cach
   Still exposed: DeepForest's flat crop-model stage reads every crop with a rasterio window (one JPEG decode per crop), at ~0-2% GPU.
 Result: COMPLETED rc=0 in 27205 s (9646 frames, 0.35 img/s, cache_only); survived the flat crop-model stage. Cache: 41562 boxes >=0.30 on 5361 frames; 8814 boxes >=0.65 on 2889 frames. Last flight: all 31 Arctic flights now cached (imagery/reports/ is pipeline output, not a flight; earlier '32' counts were wrong). Summary: scripts/arctic_zeroshot_summary.py -> /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_summary.csv: 134,209 frames, 790,493 boxes >=0.30, 132,333 boxes >=0.65 on 39,205 frames (29.2%), mostly ice per the arm-D review.
 Next: report_only=True (CPU job) at the Arctic gate.
+
+## 55545758 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: e2bc547c on 200 held-in frames)
+Session: boem-3e
+Why: [arctic] Arm D round 1 and Ben's zero-shot vs arm-D comparison need detection-only passes (scripts/arctic_detect.py, no classifiers).
+  This one runs the production detector e2bc547c on 200 frames (100 fl101_C, 100 Nikon 208_104, seed 20261213) and must reproduce the
+  zero-shot caches. If it does, the caches are a valid baseline and only arm D needs a full pass. Out: arctic/experiments/llm_arm/round_1/smoke/.
+Result: OUT_OF_MEMORY in 70 s at 64 GB: in DeepForest's batch strategy, --batch-size 16 means 16 whole KAMERA frames, decoded by 7 workers. Default is now 1, as in the pipeline. Rerun as 55545892.
+Next: compare to pool_predictions.csv on the same frames, then submit arm D over the held-in flights.
+
+## 55545759 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: arm-D-llm_afecd4ee on the same 200 frames)
+Session: boem-3e
+Why: [arctic] The same 200 frames with the arm-D round-0 checkpoint: early count/size comparison and the throughput for sizing the full held-in pass.
+Result: OUT_OF_MEMORY in 82 s, same cause. Rerun as 55545893.
+Next: full held-in pass with arm D, one job per flight.
+
+## 55545892 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: e2bc547c on 200 held-in frames, batch 1)
+Session: boem-3e
+Why: [arctic] Rerun of 55545758 at batch size 1 (the pipeline's setting). Must reproduce the zero-shot caches on these frames.
+Result: (pending)
+Next: compare to pool_predictions.csv, then the full held-in arm-D pass.
+
+## 55545893 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: arm-D-llm_afecd4ee on the same 200 frames, batch 1)
+Session: boem-3e
+Why: [arctic] Rerun of 55545759 at batch size 1. Gives the early count/size comparison and the throughput for sizing the full pass.
+Result: (pending)
+Next: full held-in pass with arm D, one job per flight.
+
+## 55546043-55546046 — 2026-12-13 — slurm/arctic_detect.sh (arctic_fl0, fast-loop round 0: arm-D-llm_afecd4ee on 8,617 candidate frames, 4 parts)
+Session: boem-00
+Why: [arctic] Ben 2026-12-13: stop waiting for the LS 226 test labels; run Training/Review rounds alongside them. The Gulf
+  heuristics flag 96% of detected Arctic frames as uncertain (classifiers know only Gulf species), so round 0 selects on
+  arm-D detection scores. Candidates (scripts/arctic_fastloop.py candidates --round 0): per held-in flight 300 frames with a
+  zero-shot box >= 0.30 + 100 uniform, excluding test and arm-D frames. Out: arctic/experiments/fastloop/round_0/detections/part{0-3}.csv.
+Result: (pending)
+Next: arctic_fastloop.py select --round 0 (300 Training + ~200 Review), then upload with --model-id afecd4ee.

@@ -10,7 +10,7 @@ Tasks are uploaded WITHOUT pre-annotations: zero-shot boxes are mostly sea ice w
 and pre-filling them would anchor annotators on the model that the test set is meant to score.
 
     uv run python scripts/arctic_test_sample.py            # draw and write the sample (needs finished caches)
-    uv run python scripts/arctic_test_sample.py --upload   # then upload to "NOAA Bowhead 2025 - Test"
+    PYTHONPATH=. uv run python scripts/arctic_test_sample.py --upload   # then upload to "NOAA Bowhead 2025 - Test"
 """
 import argparse
 import os

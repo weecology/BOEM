@@ -1,6 +1,6 @@
 # NOAA 2025 Bowhead (Alaskan Arctic): Plan
 
-Status: **Phase 1 running; Phase 2 test set uploaded to LS 226 (1,500 frames, 2026-12-13); session boem-3e.** zero-shot caches for 31 of 32 flight dirs, the rest running or queued; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 done: ice FP/tile 0.167 -> 0.013, Gulf recall 0.708 -> 0.739. The root cancels were HiPerGator's idle-GPU watchdog (0% GPU for 1 h): see 'Idle-GPU kills' below. Fixed on this branch; 9 flights rerun as 55482118-27 (fl101 C/L/R, fl104 C/L/R, 208_106, 209_106, 211_108). No deletions.
+Status: **Phase 1 done; Phase 2 test set uploaded to LS 226 (1,500 frames, 2026-12-13); session boem-3e.** Phase 1 zero-shot DONE: all 31 flights cached, summary in step 3; webapp env-config branch pushed (not merged/deployed). Arm D (LLM labels) round 0: 47 animals / 1,734 ice FPs labeled, fine-tune 55476027 done: ice FP/tile 0.167 -> 0.013, Gulf recall 0.708 -> 0.739. The root cancels were HiPerGator's idle-GPU watchdog (0% GPU for 1 h): see 'Idle-GPU kills' below. Fixed on this branch; 9 flights rerun as 55482118-27 (fl101 C/L/R, fl104 C/L/R, 208_106, 209_106, 211_108). No deletions.
 Branch `arctic-bowhead`, worktree `/blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/arctic-bowhead`.
 
 ## Decisions (Ben, 2026-12-12)
@@ -199,8 +199,22 @@ gpu_watchdog@rc.ufl.edu; sacct shows "CANCELLED by 0"). Two zero-shot stages bro
 
 ## Next step
 1. **Test set uploaded 2026-12-13 (02:50 UTC):** LS 226 "NOAA Bowhead 2025 - Test" has 1,500 tasks, 1,500 unique frames, 0 predictions, 0 annotations (checked live). The sample is `/blue/ewhite/b.weinstein/BOEM/arctic/annotations/test_sample.csv` (seed 20261212), 250 uniform + 250 detected per camera group. By flight (detected/uniform): fl102_C 250/250, fl102_L 122/125, fl102_R 128/125, 207_103 7/9, 207_104 77/97, 210_106 134/93, 210_108 32/51; 210_107 (33 frames) drew none. The sample is now FIXED: do not redraw it. Next: annotators label LS 226 exhaustively. The upload needs `PYTHONPATH=.`.
-2. Zero-shot status 12:35 UTC 2026-12-13: 31 of 32 flight dirs cached. fl104 C/L (55482122/23) completed rc=0 (0.38-0.39 img/s). The last one is fl103_R (55506996, 9,646 frames), 6.5 h in and in the flat crop-model stage at 0% GPU, ~52 frames/min, ~3,250 frames done. Every KAMERA job so far has got through this stage. If it is killed with no cache, implement the decode-once flat classifier ('Idle-GPU kills').
-3. When all jobs finish: fill in ledger results, summarise boxes / frames-with-boxes per flight and camera.
+2. **Phase 1 zero-shot DONE 2026-12-13:** all 31 flights cached (production v1.1.0, floor 0.30). The 32nd dir, `imagery/reports/`, is pipeline
+   output, so earlier "of 32" counts were off by one. fl103_R (55506996) was the last, rc=0. Every KAMERA job got through the slow flat crop-model stage, so the
+   decode-once flat-classifier fix stays on the shelf. Reports at the Arctic gate (`report_only=True`, CPU job) are not run yet.
+3. **Zero-shot summary** (`scripts/arctic_zeroshot_summary.py`; per flight in `/blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_summary.csv`):
+
+   | camera | frames | boxes >=0.30 | frames >=0.30 | boxes >=0.65 | frames >=0.65 | % frames >=0.65 |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | KAMERA C | 29,412 | 190,121 | 16,679 | 32,417 | 9,034 | 30.7 |
+   | KAMERA L+R | 54,088 | 409,700 | 31,940 | 71,787 | 18,269 | 33.8 |
+   | Nikon | 50,709 | 190,672 | 23,880 | 28,129 | 11,902 | 23.5 |
+   | Total | 134,209 | 790,493 | 72,499 | 132,333 | 39,205 | 29.2 |
+
+   At the Gulf gate, 29% of frames carry a box, nearly all of it sea ice (the arm-D review of 3,886 boxes found 47 animals). So the production 0.65 gate is
+   unusable in the Arctic. The densest flights are fl101 (~3.3k frames >=0.65 per view) and the Nikon 208_104 / 210_106 / 211_108 transects. The quiet Nikon
+   dirs (203, 204_102, 206_103, 205) have <5% of frames above 0.65, probably open water or land approaches; this is unchecked.
+   The Arctic gate and the AL pool come from the LS 226 labels; arm D (ice FP/tile 0.167 -> 0.013) is the first candidate filter.
 4. Webapp: BOEM-webapp branch `site-config-env` (clone `/blue/ewhite/b.weinstein/src/BOEM-webapp`) needs Ben's merge. Deploy = a second checkout on the webapp host (e.g. `/pgsql/boem-webapp/arctic`), own conda env, own `.streamlit/secrets.toml` login, own port, own cron running prepare_data.sh with BASE_DIR changed. Its `.env`: `COMET_PROJECT=boem-arctic`, `FLIGHT_ALLOWLIST=` (empty), `SCORE_GATE=0.65`, `SITE_TITLE/SITE_PAGE_TITLE=NOAA 2025 Arctic Bowhead Survey`, `SITE_SHORT_NAME=Arctic Bowhead Survey`, plus a tagline/about saying detections are zero-shot and mostly unreviewed. Tested locally on 2026-12-12: prepare.py OK, all pages render, landing 2,539 obs >= 0.65 on 6 flights.
 5. Phase 4 setup: round-0 AL strategy on detection uncertainty; arms A/B/C exclude the test flights.
 6. **Arm D round 0 done (55476027, 51 min).** Checkpoint `/blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/arm-D-llm_afecd4ee.ckpt` (Comet boem-arctic afecd4ee). Pooled @0.65, IoU 0.3, before -> after 8 epochs: ice FP per Arctic val-negative tile 0.167 -> 0.013 (50 -> 4 FP on 299 tiles; flat from epoch 2); Gulf val recall 0.708 -> 0.739, precision 0.987 -> 0.980 (no forgetting); Arctic val animals 0/3 -> 0/3 (n=3, not a result). LLM labels from 47 animals + 1,734 ice FPs remove nearly all ice false positives without hurting the Gulf. Whether they also lose real animals is unknown until LS 226 is labelled. Next: score arm-D-llm_afecd4ee and e2bc547c on LS 226 when it is labelled. Also consider a round 1, re-running the arm-D checkpoint over held-in flights and LLM-reviewing its new top detections.

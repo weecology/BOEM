@@ -4266,49 +4266,49 @@ Next: comparison table.
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250731_KAMERA_fl101_C.csv
-Result: (pending)
+Result: COMPLETED in 02:47:52; all 4681 frames. Arm D: 13371 boxes >=0.30 on 2897 frames; 2330 boxes >=0.65 on 1333 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546627 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250731_KAMERA_fl101_L, 4681 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250731_KAMERA_fl101_L.csv
-Result: (pending)
+Result: COMPLETED in 02:43:54; all 4681 frames. Arm D: 16729 boxes >=0.30 on 3145 frames; 3203 boxes >=0.65 on 1597 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546628 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250731_KAMERA_fl101_R, 4681 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250731_KAMERA_fl101_R.csv
-Result: (pending)
+Result: COMPLETED in 02:41:58; all 4681 frames. Arm D: 15270 boxes >=0.30 on 3064 frames; 2686 boxes >=0.65 on 1460 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546629 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250801_NIKON_202_100NCZ_8, 5000 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250801_NIKON_202_100NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 01:10:41; all 5000 frames. Arm D: 894 boxes >=0.30 on 389 frames; 126 boxes >=0.65 on 71 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546630 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250801_NIKON_202_101NCZ_8, 686 frames, 1h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250801_NIKON_202_101NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:10:43; all 686 frames. Arm D: 47 boxes >=0.30 on 22 frames; 13 boxes >=0.65 on 9 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546631 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250802_NIKON_203_100NCZ_8, 5000 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250802_NIKON_203_100NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 01:12:18; all 5000 frames. Arm D: 85 boxes >=0.30 on 70 frames; 15 boxes >=0.65 on 15 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546632 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250802_NIKON_203_101NCZ_8, 2041 frames, 2h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250802_NIKON_203_101NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:30:31; all 2041 frames. Arm D: 56 boxes >=0.30 on 18 frames; 19 boxes >=0.65 on 4 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546633 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_KAMERA_fl103_C, 9646 frames, 6h)
@@ -4336,14 +4336,14 @@ Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_NIKON_204_101NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:36:37; all 2477 frames. Arm D: 905 boxes >=0.30 on 555 frames; 129 boxes >=0.65 on 118 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546640 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_NIKON_204_102NCZ_8, 1309 frames, 1h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_NIKON_204_102NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:20:07; all 1309 frames. Arm D: 139 boxes >=0.30 on 107 frames; 14 boxes >=0.65 on 14 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546641 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250808_KAMERA_fl104_C, 10092 frames, 6h)
@@ -4371,54 +4371,96 @@ Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250808_NIKON_205_102NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:02:52; all 143 frames. Arm D: 42 boxes >=0.30 on 35 frames; 6 boxes >=0.65 on 6 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546645 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250809_NIKON_206_102NCZ_8, 5000 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250809_NIKON_206_102NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 01:12:16; all 5000 frames. Arm D: 943 boxes >=0.30 on 578 frames; 92 boxes >=0.65 on 80 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546646 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250809_NIKON_206_103NCZ_8, 2897 frames, 2h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250809_NIKON_206_103NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:43:05; all 2897 frames. Arm D: 67 boxes >=0.30 on 57 frames; 9 boxes >=0.65 on 9 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546647 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250813_NIKON_208_104NCZ_8, 5000 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250813_NIKON_208_104NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 01:13:20; all 5000 frames. Arm D: 1503 boxes >=0.30 on 1016 frames; 226 boxes >=0.65 on 208 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546648 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250813_NIKON_208_105NCZ_8, 662 frames, 1h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250813_NIKON_208_105NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:10:27; all 662 frames. Arm D: 262 boxes >=0.30 on 190 frames; 43 boxes >=0.65 on 37 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546649 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250813_NIKON_208_106NCZ_8, 1202 frames, 1h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250813_NIKON_208_106NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:18:15; all 1202 frames. Arm D: 188 boxes >=0.30 on 129 frames; 34 boxes >=0.65 on 31 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546650 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250814_NIKON_209_106NCZ_8, 3764 frames, 3h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250814_NIKON_209_106NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:55:35; all 3764 frames. Arm D: 786 boxes >=0.30 on 568 frames; 105 boxes >=0.65 on 90 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
 
 ## 55546651 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250822_NIKON_211_108NCZ_8, 3114 frames, 2h)
 Session: boem-3e
 Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
   (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250822_NIKON_211_108NCZ_8.csv
-Result: (pending)
+Result: COMPLETED in 00:45:25; all 3114 frames. Arm D: 1782 boxes >=0.30 on 1156 frames; 288 boxes >=0.65 on 258 frames.
 Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55575812 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250803_KAMERA_fl103_C)
+Session: boem-3e
+Why: [arctic] Resume of 55546633 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546633 finished the flight.
+Result: (pending)
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575813 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250803_KAMERA_fl103_L)
+Session: boem-3e
+Why: [arctic] Resume of 55546636 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546636 finished the flight.
+Result: (pending)
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575814 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250803_KAMERA_fl103_R)
+Session: boem-3e
+Why: [arctic] Resume of 55546637 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546637 finished the flight.
+Result: (pending)
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575815 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250808_KAMERA_fl104_C)
+Session: boem-3e
+Why: [arctic] Resume of 55546641 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546641 finished the flight.
+Result: (pending)
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575816 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250808_KAMERA_fl104_L)
+Session: boem-3e
+Why: [arctic] Resume of 55546642 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546642 finished the flight.
+Result: (pending)
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575817 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250808_KAMERA_fl104_R)
+Session: boem-3e
+Why: [arctic] Resume of 55546643 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546643 finished the flight.
+Result: (pending)
+Next: full comparison and round-1 selection once all 23 flights are complete.

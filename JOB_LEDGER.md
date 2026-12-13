@@ -4211,5 +4211,5 @@ Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-
 Session: boem-3e
 Why: [arctic] Rerun of 55424032, which the idle-GPU watchdog killed with no cache. Fixed code (H-CAST decodes each frame once; cache_only=True).
   Still exposed: DeepForest's flat crop-model stage reads every crop with a rasterio window (one JPEG decode per crop), at ~0-2% GPU.
-Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Result: COMPLETED rc=0 in 27205 s (9646 frames, 0.35 img/s, cache_only); survived the flat crop-model stage. Cache: 41562 boxes >=0.30 on 5361 frames; 8814 boxes >=0.65 on 2889 frames. Last flight: all 31 Arctic flights now cached (imagery/reports/ is pipeline output, not a flight; earlier '32' counts were wrong). Summary: scripts/arctic_zeroshot_summary.py -> /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_summary.csv: 134,209 frames, 790,493 boxes >=0.30, 132,333 boxes >=0.65 on 39,205 frames (29.2%), mostly ice per the arm-D review.
 Next: report_only=True (CPU job) at the Arctic gate.

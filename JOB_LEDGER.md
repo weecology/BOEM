@@ -4246,8 +4246,9 @@ Why: [arctic] Ben 2026-12-13: stop waiting for the LS 226 test labels; run Train
   heuristics flag 96% of detected Arctic frames as uncertain (classifiers know only Gulf species), so round 0 selects on
   arm-D detection scores. Candidates (scripts/arctic_fastloop.py candidates --round 0): per held-in flight 300 frames with a
   zero-shot box >= 0.30 + 100 uniform, excluding test and arm-D frames. Out: arctic/experiments/fastloop/round_0/detections/part{0-3}.csv.
-Result: (pending)
-Next: arctic_fastloop.py select --round 0 (300 Training + ~200 Review), then upload with --model-id afecd4ee.
+Result: CANCELLED by me ~1 h in, unused: Ben replaced the fast-loop design the same day with 50-frame arms A/B/C scored on the
+  zero-shot caches (no GPU needed). Partial outputs in arctic/experiments/fastloop/round_0/detections/ (resumable, not needed).
+Next: none. Round 0 is LS 227, see ARCTIC_BOWHEAD_PLAN.md 'Phase 4 rounds'.
 
 ## 55546344 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: e2bc547c on the 100 Nikon 208_104 frames, per-flight chunks)
 Session: boem-3e

@@ -183,7 +183,20 @@ Three arms, all starting from the same production checkpoints with the same reci
       | 0.30 | arm D | 1.42 | 43.5 | 35.9 (18.9-53.6) | 5.3 |
 
       Arm D removes ~90% of boxes, the large ones (ice floes) most. Fewer boxes is only good if the animals survive, which needs LS 226.
-    - Full pass: 23 jobs 55546626-51 (list in `arctic/experiments/llm_arm/round_1/jobs.txt`), out `arctic/experiments/llm_arm/round_1/predictions/<flight>.csv`.
+    - Full pass: 23 jobs 55546626-51 (list in `arctic/experiments/llm_arm/round_1/jobs.txt`), out `arctic/experiments/llm_arm/round_1/predictions/<flight>.csv`. 17/23 complete by 20:06 UTC. KAMERA runs ~1,700 frames/h, so fl103/fl104 C/L/R outran their limits; resume jobs 55575812-17 (afterany) finish them.
+    - Interim comparison, 17 complete flights (52,338 frames: all held-in Nikon + KAMERA fl101), `round_1/interim/comparison.csv`. Nikon 202/203/204_101 held arm D's
+      round-0 training frames, so their part is not fully unseen:
+
+      | gate | camera | zero-shot boxes/frame | arm D boxes/frame | zero-shot % frames | arm D % frames | zero-shot median px | arm D median px | zero-shot % >128 px | arm D % >128 px |
+      | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+      | 0.65 | KAMERA C | 2.64 | 0.50 | 66.0 | 28.5 | 72.3 | 47.0 | 17.3 | 7.8 |
+      | 0.65 | KAMERA L+R | 3.29 | 0.63 | 70.6 | 32.7 | 65.8 | 44.3 | 15.8 | 6.4 |
+      | 0.65 | Nikon | 0.47 | 0.03 | 21.2 | 2.5 | 57.8 | 42.1 | 25.8 | 8.1 |
+      | 0.65 | All | 1.17 | 0.18 | 34.0 | 10.2 | 65.9 | 44.8 | 19.0 | 7.0 |
+      | 0.30 | All | 7.68 | 1.01 | 53.8 | 26.7 | 44.7 | 34.9 | 12.8 | 4.8 |
+
+      Arm D keeps 15% of boxes >= 0.65 overall (Nikon 6%, KAMERA ~19%), mostly dropping large ones. KAMERA keeps more: its oblique, low-contrast ice texture differs
+      from the Nikon frames that supplied all of round 0's labels.
   - Tiles (`scripts/arctic_llm_arm_tiles.py`, 1000 px, split 80/20 by frame): train 24 animal windows (41 boxes), 1,023 ice hard-negative, 554 water; val 3 animal windows (3 boxes), 192 hard-negative, 107 water. Three val animals means arm-D val recall is not a result; the readouts are ice false positives per val negative tile, Gulf val pooled recall/precision (forgetting), and later the human test set.
   - Fine-tune (`scripts/arctic_finetune_detector.py`, `slurm/arctic_finetune_detector.sh`): e2bc547c, 8 epochs, SGD lr 0.002 cosine, bf16, clip 1.0, positives x10 per epoch, plus 2,000 fresh Gulf train tiles per epoch; scored at epoch 0 and every epoch on Arctic val, Arctic val negatives and a fixed 2,000-tile Gulf val sample; pooled @0.65, IoU 0.3. Checkpoint and history JSON in `arctic/experiments/llm_arm/round_0/checkpoints/`.
 
@@ -258,5 +271,5 @@ gpu_watchdog@rc.ufl.edu; sacct shows "CANCELLED by 0"). Two zero-shot stages bro
    The Arctic gate and the AL pool come from the LS 226 labels; arm D (ice FP/tile 0.167 -> 0.013) is the first candidate filter.
 4. Webapp: BOEM-webapp branch `site-config-env` (clone `/blue/ewhite/b.weinstein/src/BOEM-webapp`) needs Ben's merge. Deploy = a second checkout on the webapp host (e.g. `/pgsql/boem-webapp/arctic`), own conda env, own `.streamlit/secrets.toml` login, own port, own cron running prepare_data.sh with BASE_DIR changed. Its `.env`: `COMET_PROJECT=boem-arctic`, `FLIGHT_ALLOWLIST=` (empty), `SCORE_GATE=0.65`, `SITE_TITLE/SITE_PAGE_TITLE=NOAA 2025 Arctic Bowhead Survey`, `SITE_SHORT_NAME=Arctic Bowhead Survey`, plus a tagline/about saying detections are zero-shot and mostly unreviewed. Tested locally on 2026-12-12: prepare.py OK, all pages render, landing 2,539 obs >= 0.65 on 6 flights.
 5. **Phase 4 round 0 uploaded (boem-00, 2026-12-13):** LS 227 Training, 150 tasks (A/B/C x 50), 0 annotated. Next: annotators label LS 227 and LS 226; when an arm's 50 are done, pull, tile and fine-tune that arm (round-0 fine-tune per arm), score on the labelled part of LS 226.
-7. Arm D round 1: when 55546626-51 finish, run `arctic_compare_detections.py` over all held-in flights, then select and review the round-1 frames (section D).
+7. Arm D round 1: 17/23 flights done; resumes 55575812-17 finish fl103/fl104. When all 23 are complete, run `arctic_compare_detections.py` over all held-in flights, then select and review the round-1 frames (section D).
 6. **Arm D round 0 done (55476027, 51 min).** Checkpoint `/blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/arm-D-llm_afecd4ee.ckpt` (Comet boem-arctic afecd4ee). Pooled @0.65, IoU 0.3, before -> after 8 epochs: ice FP per Arctic val-negative tile 0.167 -> 0.013 (50 -> 4 FP on 299 tiles; flat from epoch 2); Gulf val recall 0.708 -> 0.739, precision 0.987 -> 0.980 (no forgetting); Arctic val animals 0/3 -> 0/3 (n=3, not a result). LLM labels from 47 animals + 1,734 ice FPs remove nearly all ice false positives without hurting the Gulf. Whether they also lose real animals is unknown until LS 226 is labelled. Next: score arm-D-llm_afecd4ee and e2bc547c on LS 226 when it is labelled. Also consider a round 1, re-running the arm-D checkpoint over held-in flights and LLM-reviewing its new top detections.

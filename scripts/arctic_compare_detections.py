@@ -4,7 +4,9 @@ Baseline is the zero-shot cache (production e2bc547c, <flight>/.prediction_cache
 --baseline gives a scripts/arctic_detect.py CSV. Candidate is an arctic_detect.py CSV (e.g. arm D). Only frames
 in the candidate file are compared. Size is sqrt(box area) in source pixels.
 
-    uv run python scripts/arctic_compare_detections.py CANDIDATE.csv [CANDIDATE2.csv ...] [--baseline E2.csv] [--out DIR]
+    uv run python scripts/arctic_compare_detections.py PRED.csv [PRED2.csv ...] [--name "arm D"] [--baseline E2.csv] [--out DIR]
+
+All PRED files are pooled as one candidate model (e.g. one file per flight).
 """
 import argparse
 from pathlib import Path
@@ -64,15 +66,16 @@ def summarise(df: pd.DataFrame, model: str) -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("candidates", type=Path, nargs="+")
+    parser.add_argument("--name", default="arm D")
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 
-    candidates = {p.stem: read_detect(p) for p in args.candidates}
-    frames = pd.concat([c[["frame", "image_path", "flight"]].drop_duplicates() for c in candidates.values()]).drop_duplicates("frame")
+    candidate = pd.concat([read_detect(p) for p in args.candidates], ignore_index=True)
+    frames = candidate[["frame", "image_path", "flight"]].drop_duplicates("frame")
     baseline = read_detect(args.baseline) if args.baseline else zero_shot(frames)
     baseline = baseline[baseline.frame.isin(frames.frame)]
-    table = pd.concat([summarise(baseline, "zero-shot e2bc547c")] + [summarise(c, name) for name, c in candidates.items()])
+    table = pd.concat([summarise(baseline, "zero-shot e2bc547c"), summarise(candidate, args.name)])
     table = table.sort_values(["gate", "camera", "model"])
     if args.out:
         table.to_csv(args.out / "comparison.csv", index=False)

@@ -1,4 +1,4 @@
-"""Arm D round 0: cut 1000 px training tiles from the LLM-reviewed frames (labels.csv).
+"""Arm D (any round): cut 1000 px training tiles from the LLM-reviewed frames (labels.csv).
 
 Positives: one window per cluster of Animal boxes, centred on the first uncovered animal; every
 Animal box with >=50% of its area inside is a label. Hard negatives: grid tiles holding at least
@@ -6,12 +6,13 @@ one FalsePositive box. Plain water: grid tiles with no proposal at all (1 per 2 
 A tile touching any Uncertain box is dropped, because an unlabeled animal in a training tile
 teaches the detector to suppress it. Frames are split 80/20 train/val by a hash of the file name.
 
-    uv run python scripts/arctic_llm_arm_tiles.py
+    uv run python scripts/arctic_llm_arm_tiles.py ROUND    # round_0, round_1, ...
 
-Writes tiles/, train.csv and val.csv under arctic/experiments/llm_arm/round_0/, in the Gulf crops
+Writes tiles/, train.csv and val.csv under arctic/experiments/llm_arm/ROUND/, in the Gulf crops
 CSV layout (image_path, xmin, ymin, xmax, ymax, label, empty_image; empties as 0,0,0,0).
 """
 import hashlib
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,7 @@ import pandas as pd
 from PIL import Image
 
 ARCTIC = Path("/blue/ewhite/b.weinstein/BOEM/arctic")
-R = ARCTIC / "experiments" / "llm_arm" / "round_0"
+R = ARCTIC / "experiments" / "llm_arm" / sys.argv[1]
 T, SEED = 1000, 20261212
 
 

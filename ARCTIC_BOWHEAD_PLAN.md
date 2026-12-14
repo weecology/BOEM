@@ -205,8 +205,22 @@ Three arms, all starting from the same production checkpoints with the same reci
       Candidate types: seals hauled out on snow or ice (many, KAMERA fl101/fl103: dark elongated bodies with shadows); flocks of birds on water or mudflats;
       birds in flight (white, wings spread); pale elongated shapes in water (beluga candidates). The false positives are now whitecaps and wave glint on open
       water, muddy-wave texture, sun glint, rock, plus a few boats/debris (sheet 07 tiles 13 and 18, sheet 18 tile 45). No longer mostly ice floes.
-    - Next: pass 2 (3x zoom of the 591 Uncertain, as `arctic_llm_arm_pass2.py`), pass 3 (context look at the 549 candidates: seal vs melt hole, beluga vs
-      ice, flock species), then labels.csv, tiles and round-1 fine-tune (init arm-D-llm_afecd4ee or e2bc547c on round 0 + round 1 labels).
+    - **Passes 2-3 done 2026-12-14 (session boem-d4).** Pass 2 (`arctic_llm_arm_pass2.py round_1`, verdicts `round_1/pass2.csv`): of 591 Uncertain, 8 Animal,
+      301 FalsePositive, 38 to context, 244 stay Uncertain. Pass 3 (`scripts/arctic_llm_arm_pass3.py`, codes `round_1/pass3.csv`): 331 context crops plus
+      one overview of the flock frame (dark birds rafting on brown water off tundra: accepted as 264 birds). Merge `scripts/arctic_llm_arm_labels.py` ->
+      `round_1/labels.csv`: **454 Animal** (325 Aves, 57 Phocidae, 53 beluga, 19 Mammalia = marine mammal of unclear species), **1,259 FalsePositive,
+      372 Uncertain**. Pass 3 noted: geese on tundra (fl101_R), eider-like ducks on water (fl103/fl104), belugas in open water (fl103_L/R, fl104),
+      many seals on ice (fl101); NIKON 211_108 overcast frames hold fusiform shapes, probably belugas, mostly left Uncertain. Tiny white flecks
+      on fl103_R water (whitecaps or small birds) left Uncertain.
+    - Tiles (`arctic_llm_arm_tiles.py round_1`): train 140 animal / 739 hard-negative / 430 water (498 boxes); val 29 / 166 / 99 (30 boxes).
+      Training dir `round_1/cumulative/` = round 0 + round 1 CSVs (column `round`) with symlinked tiles: train 539 boxes, val 33 boxes.
+    - **Decision (boem-d4): round k is trained from e2bc547c on all rounds' labels, same recipe**, so rounds differ only in data; not chained from
+      the previous checkpoint. Step stays 300 frames per round (Ben 2026-12-14: keep the iteration step).
+    - Jobs: 55691664 fine-tune (tag arm-D-llm-r1, data round_1/cumulative); 55691665 score-only (`--epochs 0 --init` round-0 ckpt on round_1 val:
+      frames round 0 never saw; tests whether round 1 adds anything beyond round 0, still on LLM labels).
+    - Distillation vs overfitting (Ben's question): LLM-label val scores can't separate them. The test is LS 226 (human): score e2bc547c,
+      r0 afecd4ee and r1 on it; gains on LLM val without gains on LS 226 = fitting the reviewer.
+    - Next: fill results from 55691664/5; round 2 = same 300-frame step with the r1 checkpoint's detections (rerun `arctic_detect.py` on held-in flights).
   - Tiles (`scripts/arctic_llm_arm_tiles.py`, 1000 px, split 80/20 by frame): train 24 animal windows (41 boxes), 1,023 ice hard-negative, 554 water; val 3 animal windows (3 boxes), 192 hard-negative, 107 water. Three val animals means arm-D val recall is not a result; the readouts are ice false positives per val negative tile, Gulf val pooled recall/precision (forgetting), and later the human test set.
   - Fine-tune (`scripts/arctic_finetune_detector.py`, `slurm/arctic_finetune_detector.sh`): e2bc547c, 8 epochs, SGD lr 0.002 cosine, bf16, clip 1.0, positives x10 per epoch, plus 2,000 fresh Gulf train tiles per epoch; scored at epoch 0 and every epoch on Arctic val, Arctic val negatives and a fixed 2,000-tile Gulf val sample; pooled @0.65, IoU 0.3. Checkpoint and history JSON in `arctic/experiments/llm_arm/round_0/checkpoints/`.
 
@@ -281,7 +295,7 @@ gpu_watchdog@rc.ufl.edu; sacct shows "CANCELLED by 0"). Two zero-shot stages bro
    The Arctic gate and the AL pool come from the LS 226 labels; arm D (ice FP/tile 0.167 -> 0.013) is the first candidate filter.
 4. Webapp: BOEM-webapp branch `site-config-env` (clone `/blue/ewhite/b.weinstein/src/BOEM-webapp`) needs Ben's merge. Deploy = a second checkout on the webapp host (e.g. `/pgsql/boem-webapp/arctic`), own conda env, own `.streamlit/secrets.toml` login, own port, own cron running prepare_data.sh with BASE_DIR changed. Its `.env`: `COMET_PROJECT=boem-arctic`, `FLIGHT_ALLOWLIST=` (empty), `SCORE_GATE=0.65`, `SITE_TITLE/SITE_PAGE_TITLE=NOAA 2025 Arctic Bowhead Survey`, `SITE_SHORT_NAME=Arctic Bowhead Survey`, plus a tagline/about saying detections are zero-shot and mostly unreviewed. Tested locally on 2026-12-12: prepare.py OK, all pages render, landing 2,539 obs >= 0.65 on 6 flights.
 5. **Phase 4 round 0 uploaded (boem-00, 2026-12-13):** LS 227 Training, 150 tasks (A/B/C x 50), 0 annotated. Next: annotators label LS 227 and LS 226; when an arm's 50 are done, pull, tile and fine-tune that arm (round-0 fine-tune per arm), score on the labelled part of LS 226.
-7. Arm D round 1: detection pass and comparison done; pass 1 done (549 candidates). Next: passes 2-3, then labels/tiles/fine-tune (section D). Previously: when all 23 were complete, run `arctic_compare_detections.py` over all held-in flights, then select and review the round-1 frames (section D).
+7. Arm D round 1: review done (454 animals / 1,259 FP / 372 uncertain); fine-tune 55691664 + round-0 score-only 55691665 running (section D). Previously: when all 23 were complete, run `arctic_compare_detections.py` over all held-in flights, then select and review the round-1 frames (section D).
 6. **Arm D round 0 done (55476027, 51 min).** Checkpoint `/blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/arm-D-llm_afecd4ee.ckpt` (Comet boem-arctic afecd4ee). Pooled @0.65, IoU 0.3, before -> after 8 epochs: ice FP per Arctic val-negative tile 0.167 -> 0.013 (50 -> 4 FP on 299 tiles; flat from epoch 2); Gulf val recall 0.708 -> 0.739, precision 0.987 -> 0.980 (no forgetting); Arctic val animals 0/3 -> 0/3 (n=3, not a result). LLM labels from 47 animals + 1,734 ice FPs remove nearly all ice false positives without hurting the Gulf. Whether they also lose real animals is unknown until LS 226 is labelled. Next: score arm-D-llm_afecd4ee and e2bc547c on LS 226 when it is labelled. Also consider a round 1, re-running the arm-D checkpoint over held-in flights and LLM-reviewing its new top detections.
 ## NOAA expert labels: not on disk yet (checked 2026-12-14)
 Ben wants NOAA's expert annotations held out as the **final validation set**: separate from LS 226 and every arm, never trained on, and scored last with the same DeepForest-format pooled metrics.

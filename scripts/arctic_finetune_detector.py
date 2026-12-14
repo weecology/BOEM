@@ -101,6 +101,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, required=True, help="dir with train.csv, val.csv and tiles/")
     p.add_argument("--tag", required=True)
+    p.add_argument("--init", default=CKPT, help="checkpoint to start from (default: production e2bc547c)")
     p.add_argument("--epochs", type=int, default=8)
     p.add_argument("--lr", type=float, default=0.002)
     p.add_argument("--batch", type=int, default=8)
@@ -119,13 +120,15 @@ def main() -> None:
     sets = {"arctic_val": arctic_val, "arctic_val_negatives": [t for t in arctic_val if len(t[1]) == 0],
             "gulf_val": gulf_val}
 
-    m = detection.load(CKPT, score_thresh=0.3)
+    m = detection.load(args.init, score_thresh=0.3)
     model = m.model.to(device)
     exp = comet_ml.Experiment(project_name="boem-arctic", workspace="bw4sz", log_code=False)
     exp.add_tags([args.tag, "arctic", "detector-finetune"])
-    exp.log_parameters(vars(args) | {"init": CKPT, "gate": GATE, "iou": IOU, "n_arctic_train": len(arctic_train),
+    exp.log_parameters(vars(args) | {"gate": GATE, "iou": IOU, "n_arctic_train": len(arctic_train),
                                      "n_arctic_val": len(arctic_val)})
     history = {"before": evaluate(model, sets, device, exp, 0)}
+    if args.epochs == 0:  # score-only: a checkpoint on another arm's val set
+        return
 
     params = [q for q in model.parameters() if q.requires_grad]
     opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=1e-4)
@@ -156,9 +159,9 @@ def main() -> None:
                 exp.log_metrics({f"train_{k}": v.item() for k, v in losses.items()} | {"lr": sched.get_last_lr()[0]}, step=step)
         history[f"epoch{epoch}"] = evaluate(model, sets, device, exp, epoch)
 
-    saved = torch.load(CKPT, map_location="cpu", weights_only=False)
+    saved = torch.load(args.init, map_location="cpu", weights_only=False)
     saved["state_dict"] = m.state_dict()
-    saved["finetune"] = {"init": CKPT, "tag": args.tag, "data": str(args.data), "comet": exp.get_key()} | vars(args) | {"data": str(args.data)}
+    saved["finetune"] = {"tag": args.tag, "data": str(args.data), "comet": exp.get_key()} | vars(args) | {"data": str(args.data)}
     out = args.data / "checkpoints" / f"{args.tag}_{exp.get_key()[:8]}.ckpt"
     out.parent.mkdir(exist_ok=True)
     torch.save(saved, out)

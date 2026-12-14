@@ -4515,3 +4515,18 @@ Why: [arctic] Arm D round 2 (Ben 2026-12-14: "go ahead and run"). Detection-only
   Job -> flight map in round_2/jobs.txt. Times 3/6/12 h by frame count (round 1's 6 h KAMERA jobs needed continuations; the script resumes).
 Result:
 Next: select 300 new held-in frames with an r1 box >=0.65 (excluding round 0/1 frames), LLM-review in 3 passes, fine-tune r2 from e2bc547c on rounds 0-2.
+
+## 55717840 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, control-gulf-only) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Ben doubts that LLM-labelled Arctic tiles raised Gulf val recall (0.708 -> 0.739 r0, -> 0.754 r1). Control: identical recipe, zero Arctic
+  train tiles (header-only train.csv in arctic/experiments/llm_arm/control_gulf_only), so only the 2,000 Gulf replay tiles per epoch x 8 epochs.
+  Leakage already checked: sampled Gulf val tiles share 0 tiles and 1/1,508 parent frames with train_max_empty_0_10.csv.
+Result:
+Next: if control Gulf recall ~0.75, the gain is extra Gulf training, not Arctic labels.
+
+## 55717841 — 2026-12-14 — slurm/arctic_gulf_gate_sweep.sh (arctic_sweep: e2bc547c, r0, r1 on Gulf val) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Same question: recall/precision at gates 0.3-0.9 and AP on the fixed 2,000-tile Gulf val sample, to tell a real gain from a score
+  shift across the 0.65 gate. Out arctic/experiments/llm_arm/gulf_gate_sweep.csv.
+Result:
+Next: add the control checkpoint to the sweep when 55717840 finishes.

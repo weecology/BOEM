@@ -4464,3 +4464,22 @@ Why: [arctic] Resume of 55546643 (afterany dependency). KAMERA runs ~1,700 frame
   the last 200-frame chunk. Exits immediately if 55546643 finished the flight.
 Result: COMPLETED in 00:13:53; resumed 55546643 to 5367/5367 frames.
 Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## (no job) — 2026-12-14 — "BOEM Metric" Google Doc: Refined Model column for v1.1.0
+Why: Ben asked to start filling the Refined Model column of the BOEM Metric doc (Drive 11vW9WByJ0qh3brrYqEVHI_5yaMX2_Fx48kEG-LtrFc0)
+  for the current production model, measured the same way as the Initial column (definitions: the 40994108 entry above).
+Result (no GPU; existing sweep JSONs + scripts/survey_metrics.py 0139af8cad264f569519cd06074acd66 on corpus_abundance.pre_july.csv,
+  the same abundance weights as the initial 79.9/79.5):
+  Detection, zero-shot holdout (648 frames, 1,229 animals), IoU 0.4, threshold_sweep JSONs:
+    initial a09c6933 @0.70: frame recall 75.8, box precision 90.2, box recall 44.3
+    v1.1.0  e2bc547c @0.65: frame recall 97.3, box precision 85.0, box recall 61.9
+      (/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/scores/anchors_birdinit/threshold_sweep_anchors_birdinit.json)
+    same model @0.70: 94.4 / 87.3 / 59.3. At IoU 0.3 @0.65: box recall 67.0 / precision 90.3 (the release numbers).
+  Empty frame: initial 99.9 was a training log; v1.1.0 validation empty-tile accuracy @0.65 = 99.7 (3,673 empty tiles).
+  Classification: H-CAST run_52121226 Species/Genus/Family@1 77.4 / 81.8 / 87.9, 72 species heads (initial H-CAST 39614374:
+    76.7 / 82.2 / 89.1, 68). Different val sets; not a fair head-to-head. Flat 0139af8c 78.2 (73 classes).
+  Flat 0139af8c abundance: rank-10 83.7 (abundance-weighted; initial a3dc30a0 79.9), 90% abundance 82.6 over 22 species
+    (initial 79.5); tail 48 species 54.2 macro (initial 49.9). Pelecanus occidentalis 0.24 -> 0.85; Tursiops 0.38 (26 val crops).
+  Time per TB: not measured for v1.1.0. R50 benchmark: 12.7 h/TB B200, 67 h/TB L4 (detection only). ViT-L ~2.3x slower in 54520208
+    (one rough job), so expect ~29 h/TB on B200. The doc's 49.9 GPU-h/TB initial number has no source found in this ledger.
+Next: benchmark v1.1.0 throughput (predict.batch_size re-benchmark is already an open item); Ben decides which recall row the doc shows.

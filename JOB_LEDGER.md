@@ -4490,7 +4490,12 @@ Why: [arctic] Arm D round 1 fine-tune. Same 300-frame step as round 0 (300 rando
   454 Animal (325 bird incl. a 264-bird raft, 57 seal, 53 beluga, 19 marine mammal), 1,259 FalsePositive, 372 Uncertain). Init e2bc547c (same as round 0, so
   r0 vs r1 differ only in data), trained on round 0 + round 1 tiles (arctic/experiments/llm_arm/round_1/cumulative: train 164 animal / 1,762 hard-neg / 984 water
   tiles, 539 boxes; val 32 animal tiles, 33 boxes, 358 hard-neg). Comet boem-arctic tag arm-D-llm-r1.
-Result:
+Result: COMPLETED in 1 h 17 min. Checkpoint /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_1/cumulative/checkpoints/arm-D-llm-r1_7fcade73.ckpt
+  (+ .json history; Comet NOT logged: API key invalid). Pooled @0.65 IoU 0.3, e2bc547c before -> epoch 8, on cumulative LLM val (596 tiles, 33 boxes):
+  recall 0.485 -> 0.455 (16 -> 15 TP), precision 0.109 -> 0.441; FP per val-negative tile 0.232 -> 0.034 (131 -> 19 FP / 564 tiles), flat from epoch 1.
+  Gulf val recall 0.708 -> 0.754, precision 0.987 -> 0.981 (no forgetting). For comparison r0 ckpt on r1-only val (55691665): recall 0.40, FP/tile 0.211.
+  Read: FP suppression transfers to the new error types; recall on LLM-labelled animals is flat (n=33, +-1 box is 3 points), so no evidence of
+  gain or loss in recall yet. Human answer still needs LS 226.
 Next: compare with round 0 (afecd4ee) on cumulative val, Arctic negatives, Gulf forgetting; with 55691665 for r0 on unseen r1 val. Real test = LS 226.
 
 ## 55691665 — 2026-12-14 — slurm/arctic_finetune_detector.sh --epochs 0 (arctic_score, arm-D round-0 ckpt on round-1 val) — SUBMITTED
@@ -4502,3 +4507,11 @@ Result: COMPLETED in 5 min. Round-0 ckpt on round-1 val (294 tiles, 30 LLM anima
   So round 0's FP suppression did not carry over to round 1's frames (selected from its own >=0.65 boxes: whitecaps, glint, rock), and it misses
   60% of the new animals. Room for round 1 to add something; still LLM labels. Comet key invalid ("COMET ERROR ... API key invalid"), nothing logged to Comet.
 Next: read the "before" line in ~/logs/arctic_ft_55691665.out.
+
+## 55703715-55703739 — 2026-12-14 — slurm/arctic_detect.sh (arctic_det, arm-D round 2 detection, 23 held-in flights) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Arm D round 2 (Ben 2026-12-14: "go ahead and run"). Detection-only pass of the round-1 checkpoint arm-D-llm-r1_7fcade73 over the 23
+  held-in flights (same list as round 1, test flights excluded), floor 0.30, out arctic/experiments/llm_arm/round_2/predictions/<flight>.csv.
+  Job -> flight map in round_2/jobs.txt. Times 3/6/12 h by frame count (round 1's 6 h KAMERA jobs needed continuations; the script resumes).
+Result:
+Next: select 300 new held-in frames with an r1 box >=0.65 (excluding round 0/1 frames), LLM-review in 3 passes, fine-tune r2 from e2bc547c on rounds 0-2.

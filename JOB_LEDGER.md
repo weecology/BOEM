@@ -4483,3 +4483,19 @@ Result (no GPU; existing sweep JSONs + scripts/survey_metrics.py 0139af8cad264f5
   Time per TB: not measured for v1.1.0. R50 benchmark: 12.7 h/TB B200, 67 h/TB L4 (detection only). ViT-L ~2.3x slower in 54520208
     (one rough job), so expect ~29 h/TB on B200. The doc's 49.9 GPU-h/TB initial number has no source found in this ledger.
 Next: benchmark v1.1.0 throughput (predict.batch_size re-benchmark is already an open item); Ben decides which recall row the doc shows.
+
+## 55691664 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, arm-D-llm round 1) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Arm D round 1 fine-tune. Same 300-frame step as round 0 (300 random held-in frames with an arm-D box >=0.65; 2,085 boxes LLM-reviewed in 3 passes:
+  454 Animal (325 bird incl. a 264-bird raft, 57 seal, 53 beluga, 19 marine mammal), 1,259 FalsePositive, 372 Uncertain). Init e2bc547c (same as round 0, so
+  r0 vs r1 differ only in data), trained on round 0 + round 1 tiles (arctic/experiments/llm_arm/round_1/cumulative: train 164 animal / 1,762 hard-neg / 984 water
+  tiles, 539 boxes; val 32 animal tiles, 33 boxes, 358 hard-neg). Comet boem-arctic tag arm-D-llm-r1.
+Result:
+Next: compare with round 0 (afecd4ee) on cumulative val, Arctic negatives, Gulf forgetting; with 55691665 for r0 on unseen r1 val. Real test = LS 226.
+
+## 55691665 — 2026-12-14 — slurm/arctic_finetune_detector.sh --epochs 0 (arctic_score, arm-D round-0 ckpt on round-1 val) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Score-only: round-0 checkpoint arm-D-llm_afecd4ee on round-1 val tiles (frames round 0 never saw). Tells how many of the LLM's round-1
+  animals round 0 already finds, i.e. whether round 1 adds anything. Still LLM labels, not human; see LS 226 for the real answer.
+Result:
+Next: read the "before" line in ~/logs/arctic_ft_55691665.out.

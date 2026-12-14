@@ -151,7 +151,15 @@ Arms keep the experiment's structure; what changed is size and timing.
 - Per round, per arm: pull the arm's labels, fine-tune e2bc547c on the arm's cumulative labels + Gulf replay
   (`scripts/arctic_finetune_detector.py` recipe), score on the labelled part of LS 226 (n per camera group reported) and on Gulf val.
   Rounds > 0 select with each arm's own fine-tuned detector (not written yet: `scripts/arctic_arms.py` refuses round > 0).
-- Not yet decided: Review project use; how annotator seconds are split per arm (LS lead_time per task, joined on basename).
+- Not yet decided: Review project use.
+- **Annotator time per image (Ben, 2026-12-14): record it for every arm and for LS 226.** Per image only, not per box.
+  Commit e11c7bb (also branch `ls-lead-time` for main) makes `download_completed_tasks` write `task_id`, `lead_time`
+  (seconds on the image) and `annotated_at` on every CSV row. Pull LS 226/227 only from code that has it: pulls delete tasks
+  from the server, and the timing goes with them. Values repeat on each of an image's rows, so dedupe on `task_id` before summing.
+  Report per arm and round: total annotator hours, median s/image, s/image split into empty vs non-empty frames, and the
+  LS 226 recall gain per annotator hour (the fine-tuning-efficiency axis, alongside frames and boxes).
+  Baseline from the 67 tasks already done (live export 2026-12-14, `/blue/ewhite/b.weinstein/BOEM/annotations/ls_timing/`):
+  LS 226 from scratch, 59/60 frames empty, median 41 s per frame; LS 227 (7 frames, every pre-filled box rejected), median 33 s.
 
 ### Phase 4: Fine-tuning efficiency + AL vs random
 Three arms, all starting from the same production checkpoints with the same recipe and the same per-round budget, all scored on the Phase 2 test set every round:

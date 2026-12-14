@@ -532,6 +532,9 @@ def download_completed_tasks(label_studio_project, csv_dir, tasks=None):
             image_path = os.path.basename(task_data['image'])
 
         images.append(image_path)
+        # Per-image annotator time, repeated on each of the image's rows: dedupe on task_id before summing.
+        timing = {"task_id": labeled_task["id"], "lead_time": task_annotations[0].get("lead_time"),
+                  "annotated_at": task_annotations[0].get("created_at")}
         label_json = task_annotations[0]["result"]
         if len(label_json) == 0:
             result = {
@@ -542,7 +545,8 @@ def download_completed_tasks(label_studio_project, csv_dir, tasks=None):
                     "ymax": 0,
                     "label": 0,
                     "annotator":task_annotations[0]["created_username"],
-                    'flight_name': labeled_task['data']['flight_name']
+                    'flight_name': labeled_task['data']['flight_name'],
+                    **timing,
                 }
             result = pd.DataFrame(result, index=[0])
         else:
@@ -553,6 +557,7 @@ def download_completed_tasks(label_studio_project, csv_dir, tasks=None):
             result["image_path"] = image_path
             result["annotator"] = task_annotations[0]["created_username"]
             result["flight_name"] = labeled_task['data']['flight_name']
+            result = result.assign(**timing)
         labels.append(result)
 
     if not labels:

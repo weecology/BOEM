@@ -319,3 +319,25 @@ They are not in the delivery. Everything label-like on /blue:
 - The KAMERA flight logs and the file-summary xlsx hold no sightings.
 Erin Moreland (email, 2026-12-08): Cynthia has about 300-400 bowhead and about 1,000 beluga annotations on an isolated GCP VM, in open water and sea ice. They were not part of the Globus copy. Erin said she queued "3 parent folders" but only TEAM_A_KAMERA and TEAM_B arrived.
 Next: ask Erin or Cynthia for the annotation export (VIAME/DIVE CSV or JSON), the third folder, and which frames the labels cover. Then convert them to DeepForest CSV (`image_path,xmin,ymin,xmax,ymax,label`, basenames matching `arctic/imagery` links) under `arctic/annotations/noaa_expert/`, exclude those frames from every arm pool, and score last.
+
+## Gulf-recall diagnosis (2026-12-14, session boem-d4)
+
+Question (Ben): arm-D fine-tunes raise Gulf val recall @0.65 (e2bc547c 0.708 -> r0 0.739 -> r1 0.754, precision 0.987 -> 0.981). Can LLM-labelled
+Arctic tiles really improve the Gulf? Checked: no leakage (sampled 2,000 Gulf val tiles share 0 tiles and 1 of 1,508 parent frames with
+train_max_empty_0_10.csv). Hypotheses: (1) the 2,000 Gulf replay tiles per epoch (16k over 8 epochs) are just more Gulf training;
+(2) a score shift across the 0.65 gate (Gulf FP 30 -> 45), not a better ranking; (3) seed noise (r0 vs r1 gap is ~15 of 3,105 boxes).
+
+| arm | job | Arctic tiles | Gulf replay | seed | Gulf R@0.65 | Gulf AP |
+|---|---|---|---|---|---|---|
+| e2bc547c (production) | - | - | - | - | 0.708 | sweep |
+| r0 afecd4ee | 55476027 | round 0 | 2,000/epoch | 20261212 | 0.739 | sweep |
+| r1 7fcade73 | 55691664 | rounds 0+1 | 2,000/epoch | 20261212 | 0.754 | sweep |
+| r1 seed 2 | 55718090 | rounds 0+1 | 2,000/epoch | 2 | | |
+| Arctic only | 55718089 | rounds 0+1 | none | 20261212 | | |
+| Gulf only | 55717840 | none | 2,000/epoch | 20261212 | | |
+| Gulf only seed 2 | 55718091 | none | 2,000/epoch | 2 | | |
+
+Gate sweeps (`scripts/arctic_gulf_gate_sweep.py`, gates 0.3-0.9 + AP; score-greedy matching, so @0.65 can differ slightly from the training
+script's IoU-greedy numbers): 55717841 (e2bc547c, r0, r1) -> `arctic/experiments/llm_arm/gulf_gate_sweep.csv`; second sweep over the four
+diagnosis checkpoints -> `gulf_gate_sweep_diag.csv`. Round-2 detection 55703731-39 was held so these start first, then released.
+Reading: Gulf-only ~ r1 and Arctic-only <= e2bc547c => the gain is Gulf replay; recall up at the gate but flat AP => calibration shift.

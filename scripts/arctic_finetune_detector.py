@@ -107,10 +107,11 @@ def main() -> None:
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--gulf-per-epoch", type=int, default=2000, help="Gulf train tiles mixed into each epoch")
     p.add_argument("--gulf-val", type=int, default=2000, help="fixed Gulf validation tiles for forgetting")
+    p.add_argument("--seed", type=int, default=20261212, help="shuffling, Gulf replay sample and flips; vary for replicates")
     p.add_argument("--pos-repeat", type=int, default=10, help="times each Arctic tile with labels appears per epoch")
     args = p.parse_args()
-    random.seed(20261212)
-    torch.manual_seed(20261212)
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
     device = torch.device("cuda")
 
     arctic_train = read_tiles(args.data / "train.csv", args.data / "tiles")

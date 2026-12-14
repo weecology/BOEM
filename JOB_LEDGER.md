@@ -4497,5 +4497,8 @@ Next: compare with round 0 (afecd4ee) on cumulative val, Arctic negatives, Gulf 
 Session: boem-d4
 Why: [arctic] Score-only: round-0 checkpoint arm-D-llm_afecd4ee on round-1 val tiles (frames round 0 never saw). Tells how many of the LLM's round-1
   animals round 0 already finds, i.e. whether round 1 adds anything. Still LLM labels, not human; see LS 226 for the real answer.
-Result:
+Result: COMPLETED in 5 min. Round-0 ckpt on round-1 val (294 tiles, 30 LLM animal boxes), pooled @0.65 IoU 0.3: recall 0.40 (12/30), precision 0.18;
+  FP per val-negative tile 0.211 (56 FP / 265 tiles) vs 0.013 on round 0's own val negatives. Gulf val recall 0.739, precision 0.980 (as before).
+  So round 0's FP suppression did not carry over to round 1's frames (selected from its own >=0.65 boxes: whitecaps, glint, rock), and it misses
+  60% of the new animals. Room for round 1 to add something; still LLM labels. Comet key invalid ("COMET ERROR ... API key invalid"), nothing logged to Comet.
 Next: read the "before" line in ~/logs/arctic_ft_55691665.out.

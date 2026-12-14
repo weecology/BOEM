@@ -4530,3 +4530,15 @@ Why: [arctic] Same question: recall/precision at gates 0.3-0.9 and AP on the fix
   shift across the 0.65 gate. Out arctic/experiments/llm_arm/gulf_gate_sweep.csv.
 Result:
 Next: add the control checkpoint to the sweep when 55717840 finishes.
+
+## 55718089 / 55718090 / 55718091 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, Gulf-recall diagnosis arms) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Ben: "get to the bottom" of why Arctic LLM fine-tuning raises Gulf val recall. 2x2-ish decomposition, all from e2bc547c, 8 epochs, same recipe:
+  55718089 diag-arctic-only  = round 0+1 Arctic tiles, --gulf-per-epoch 0 (no Gulf replay)      -> effect of Arctic tiles alone
+  55718090 diag-r1-seed2     = r1 exactly (Arctic + 2,000 Gulf/epoch), --seed 2                 -> run-to-run noise of r1 (seed 20261212 = 0.754)
+  55718091 diag-gulf-only-seed2 = control (no Arctic, Gulf replay only), --seed 2               -> noise of control 55717840
+  (control 55717840 = Gulf replay only, default seed.) Dirs arctic/experiments/llm_arm/{control_gulf_only,diag_*}; --seed added to the script.
+  Held round-2 detection 55703731-39 (pending) so these start first at the 10-GPU cap; a watcher releases them once no diagnostic job is pending.
+  When the 4 fine-tunes finish the watcher submits a second gate sweep over their checkpoints -> llm_arm/gulf_gate_sweep_diag.csv.
+Result:
+Next: table Gulf recall@0.65 / AP for e2bc547c, r0, r1, r1-seed2, arctic-only, gulf-only x2. Arctic-only ~ e2bc547c or below and gulf-only ~ r1 => gain is Gulf replay.

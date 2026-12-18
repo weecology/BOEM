@@ -3838,3 +3838,752 @@ Result (54520208), checked 2026-12-07: COMPLETED 49m21s, exit 0:0. Release envir
 Done 2026-12-07: #38, #39, #40, #41 merged; v1.1.0 released (https://github.com/weecology/BOEM/releases/tag/v1.1.0).
 Next: re-benchmark predict.batch_size for ViT-L before the next full-survey run; the shared checkout still runs
   flat-drop-genus-sp config (c6ecec12 @0.60) until it is moved to main.
+
+## (no job) — 2026-12-08 — Comet "production" tag for the webapp
+Why: the BOEM-webapp landing page now shows metrics only from bw4sz/boem experiments tagged "production" (it showed the last-logged run).
+Result: tagged detector e2bc547c610a4154b8dfd19cda35de5f (small_objects_anchors_birdinit, epoch14, v1.1.0) and flat classifier
+  0139af8cad264f569519cd06074acd66 (faithful_warbler_7513). No experiment carried the tag before. H-CAST run_52121226 never logged
+  to Comet, so it has no experiment to tag.
+Next: every promotion runs `uv run python scripts/tag_production.py <detection|classification> <comet key>`, which moves the tag.
+
+## (no job) — 2026-12-11 — webapp landing metrics at the production gate
+Why: Ben questioned the landing page's detection Recall 93.9% (expected low 80s or less). It was DeepForest validate() box_recall
+  on test_max_empty_0_25.csv at score_thresh 0.4, IoU 0.4: a mean of per-tile recall (weecology/DeepForest#1479, already filed
+  2026-11-22), not pooled and not at the 0.65 gate. Observations card filtered score > 0.7 (hard-coded) while the gate is 0.65.
+Result: logged 14 metrics to Comet e2bc547c610a4154b8dfd19cda35de5f with scripts/log_production_metrics.py (branch
+  production-gate-metrics @0741003, worktree .claude/worktrees/production-gate-metrics). Gate 0.65, IoU 0.3, pooled:
+    validation (14,692 tiles, 22,278 boxes): recall 70.9%, precision 98.7%, empty-frame accuracy 99.7% (3,673 empty tiles)
+    zero-shot (648 frames, 1,229 boxes): recall 67.0%, precision 90.3% (reproduces the release numbers); empty-frame 60.9% on
+    only 23 frames, unlabelled birds known, not shown on the page.
+  For reference IoU 0.4 at 0.65: validation 70.5 / 98.0, zero-shot 61.9 / 83.5.
+  BOEM-webapp branch production-gate-metrics @5c35648: detection panel reads the validation_gate_* metrics plus zero-shot recall,
+  caption states gate and IoU, Observations filters score >= production_score_gate. Checked with streamlit AppTest on real Comet
+  metrics + stand-in predictions (/tmp/claude-4736/-blue-ewhite-b-weinstein-src-BOEM/a9999715-7d9b-57a5-9b74-237816f99391/scratchpad/apptest.py).
+Done 2026-12-11: Ben approved; both fast-forwarded to main (BOEM 0741003, BOEM-webapp 5c35648), branches deleted. The production
+  host's cron (prepare_data.sh: git pull + prepare.py) picks it up; the page shows an error naming the missing metric if it pulls
+  before prepare.py finishes.
+  Every detector promotion: eval_detection_checkpoint.py + threshold_sweep.py, then log_production_metrics.py, then tag_production.py.
+
+## 55422428 — 2026-12-12 — slurm/submit_arctic_benchmark.sh (arctic_bench, KAMERA fl103 C, 100 frames) — SUBMITTED
+Session: boem-e8
+Why: [arctic] NOAA 2025 bowhead zero-shot benchmark before the full 134k-frame array. Throughput, peak GPU memory, and
+score distribution on 122 MP KAMERA frames with production v1.1.0 (e2bc547c + 0139af8c) at a 0.30 cache floor. Isolated
+via arctic_config (Comet boem-arctic, no LS upload: all n=0). Branch arctic-bowhead, plan ARCTIC_BOWHEAD_PLAN.md.
+Result: COMPLETED, rc 0, no LS upload. 100 frames in 508 s end-to-end (0.20 img/s incl. model load), peak GPU 42.0 GB
+(too big for an L4: KAMERA needs B200). 58/100 frames have a box >=0.30 (364 boxes: 220 / 78 / 66 >=0.65 on 31 frames),
+median box 42 px. Contact sheet: /blue/ewhite/b.weinstein/BOEM/arctic/benchmark/review/kamera_ge065.jpg. Eyeballed: mostly
+ice floes again (up to 0.96, labelled Megaptera/Mola); possible real: 2 dark elongated shapes hauled out on ice (0.77,
+0.74, seal-like), small pink/red blobs on water (0.95/0.74/0.69, bird-like), faint pale sub-surface shapes (0.83/0.80/0.71,
+beluga/whale or sediment, unresolved).
+Next: full zero-shot array submitted (55424018-55424059).
+
+## 55422429 — 2026-12-12 — slurm/submit_arctic_benchmark.sh (arctic_bench, Nikon 208/104NCZ_8, 100 frames) — SUBMITTED
+Session: boem-e8
+Why: [arctic] Same as 55422428 for the Nikon Z8 camera (45 MP).
+Result: COMPLETED, rc 0, no LS upload. 100 frames in 407 s end-to-end (0.25 img/s, INCLUDING model load + classifier;
+pure predict rate not separated), peak GPU 18.7 GB. 69/100 frames have a box >=0.30 (649 boxes: 409 in 0.30-0.50, 145 in
+0.50-0.65, 95 >=0.65 on 49 frames). Box size median 31 px, up to ~880 px. Contact sheet of the 95 >=0.65 crops:
+/blue/ewhite/b.weinstein/BOEM/arctic/benchmark/review/nikon_ge065.jpg. Eyeballed (not annotated): ~70 are SEA-ICE floes
+scoring up to 0.95 (labelled Megaptera/Mola/Morus/Ardea), ~15 small white blobs on dark water (plausibly birds), ~5-7 dark
+shapes at ice edges/leads (plausibly seals/walrus), 2 brown objects on tundra; no obvious whale in the sample.
+Next: ice is the dominant zero-shot false positive and the score gate does not separate it, so empty-frame screening
+cannot run zero-shot. The first fine-tune round needs ice hard negatives. Wait for 55422428 (KAMERA) before sizing the array.
+
+
+## 55424018 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_C) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250731_KAMERA_fl101_C (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) after 6.6 h, most likely in the H-CAST stage (seen live in 55424056) before the cache write (InferenceCropDataset re-decoded the full frame per crop, GPU 0%); no cache. Rerun 55476020 cancelled; rerun as 55482118.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424019 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_L) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250731_KAMERA_fl101_L (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) after 8.4 h, most likely in the H-CAST stage before the cache write (InferenceCropDataset re-decoded the full frame per crop, GPU 0%); no cache. Rerun 55476021 cancelled; rerun as 55482120.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424020 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_R) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250731_KAMERA_fl101_R (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) after 8.8 h, most likely in the H-CAST stage before the cache write (InferenceCropDataset re-decoded the full frame per crop, GPU 0%); no cache. Rerun as 55482121.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424021 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_KAMERA_fl102_C) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_KAMERA_fl102_C (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) ~8 h in, in the CPU-only crop export/report after the cache write. The cache was already complete (written once, after the whole pool): 36655 boxes >=0.30 on 3577 frames; 6252 boxes >=0.65 on 1993 frames. No throughput row. No rerun needed.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424022 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_KAMERA_fl102_L) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_KAMERA_fl102_L (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) ~8 h in, in the CPU-only crop export/report after the cache write. The cache was already complete: 37874 boxes >=0.30 on 3511 frames; 6457 boxes >=0.65 on 1805 frames. No throughput row. No rerun needed.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424023 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_KAMERA_fl102_R) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_KAMERA_fl102_R (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) ~7.5 h in, in the CPU-only crop export/report after the cache write. The cache was already complete: 35929 boxes >=0.30 on 3521 frames; 6540 boxes >=0.65 on 1953 frames. No throughput row. No rerun needed.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424024 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_NIKON_202_100NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_NIKON_202_100NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: 5000 frames, 3.24 h (0.43 img/s), rc=0. Boxes >=0.30: 17,085 (>=0.65: 2,171); frames with a box >=0.30: 2,094 (42%), >=0.65: 937. Unreviewed zero-shot; the benchmark showed most >=0.65 boxes are sea ice. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424025 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250801_NIKON_202_101NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250801_NIKON_202_101NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: 686 frames, 0.26 h (0.74 img/s), rc=0. Boxes >=0.30: 271 (>=0.65: 18); frames with a box >=0.30: 156 (23%), >=0.65: 17. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424026 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250802_NIKON_203_100NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250802_NIKON_203_100NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: 5000 frames, 1.33 h (1.04 img/s), rc=0. Boxes >=0.30: 1,165 (>=0.65: 124); frames with a box >=0.30: 632 (13%), >=0.65: 95. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424027 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250802_NIKON_203_101NCZ_8) — COMPLETED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250802_NIKON_203_101NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: 2041 frames, 0.55 h (1.02 img/s), rc=0. Boxes >=0.30: 462 (>=0.65: 65); frames with a box >=0.30: 131 (6%), >=0.65: 29. Cache: /blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>/.prediction_cache/pool_predictions.csv
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424028 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_C) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_C (arctic_config, cache floor 0.30, no LS upload).
+Result: Cache complete (written 21:34): 42107 boxes >=0.30 on 5454 frames; 8915 boxes >=0.65 on 2722 frames. I then cancelled it (10.0 h) in the CPU-only post-cache stage, at 0% GPU, to free a GPU for reruns 55482122-27. Nothing lost; no throughput row.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424031 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_L) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_L (arctic_config, cache floor 0.30, no LS upload).
+Result: Cache complete (written 22:28): 43216 boxes >=0.30 on 5474 frames; 8796 boxes >=0.65 on 2695 frames. Then CANCELLED by the idle-GPU watchdog (10.7 h) in the CPU-only post-cache stage. Nothing lost; no throughput row.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424032 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_R) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_KAMERA_fl103_R (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog after 9.7 h with NO cache (old code; stalled in the per-crop decode stages). Rerun with the fixed code as 55506996.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424034 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_NIKON_204_101NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_NIKON_204_101NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Done rc=0, 2477 frames in 9713 s (0.26 img/s). Cache: 12906 boxes >=0.30 on 1131 frames; 1574 boxes >=0.65 on 635 frames.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424035 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_NIKON_204_102NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250803_NIKON_204_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Done rc=0, 1309 frames in 1655 s (0.79 img/s). Cache: 502 boxes >=0.30 on 309 frames; 38 boxes >=0.65 on 34 frames.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424041 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_C) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_KAMERA_fl104_C (arctic_config, cache floor 0.30, no LS upload).
+Result: OUT_OF_MEMORY after ~1.5 min at 40 GB (my mistake: I lowered all pending jobs to 40 GB; KAMERA peaks at 42 GB). Rerun at 80 GB as 55476022.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424042 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_L) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_KAMERA_fl104_L (arctic_config, cache floor 0.30, no LS upload).
+Result: OUT_OF_MEMORY after ~1.5 min at 40 GB (my mistake: I lowered all pending jobs to 40 GB; KAMERA peaks at 42 GB). Rerun at 80 GB as 55476023.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424043 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_R) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_KAMERA_fl104_R (arctic_config, cache floor 0.30, no LS upload).
+Result: OUT_OF_MEMORY after ~1.5 min at 40 GB (my mistake: I lowered all pending jobs to 40 GB; KAMERA peaks at 42 GB). Rerun at 80 GB as 55476024.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424044 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_NIKON_205_102NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250808_NIKON_205_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Done rc=0, 143 frames in 253 s (0.57 img/s). Cache: 126 boxes >=0.30 on 71 frames; 11 boxes >=0.65 on 11 frames.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424045 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250809_NIKON_206_102NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250809_NIKON_206_102NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Cache complete (written 21:16): 15599 boxes >=0.30 on 2110 frames; 1938 boxes >=0.65 on 909 frames. I then cancelled it (2.5 h) in the CPU-only post-cache stage, at 0% GPU, to free a GPU. Nothing lost; no throughput row.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424046 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250809_NIKON_206_103NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250809_NIKON_206_103NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424047 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250812_NIKON_207_103NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250812_NIKON_207_103NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Done rc=0, 647 frames in 1140 s (0.57 img/s). Cache: 758 boxes >=0.30 on 250 frames; 34 boxes >=0.65 on 29 frames.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424049 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250812_NIKON_207_104NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250812_NIKON_207_104NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by the idle-GPU watchdog (gpu_watchdog@rc.ufl.edu email: 0% GPU for 1 h, docs.rc.ufl.edu/scheduler/idle_gpu_policy) after 3.0 h, in the CPU-only crop export/report after the cache write; the cache was written at 20:07, 39 min before the kill, and is complete: 17474 boxes >=0.30 on 2301 frames; 2860 boxes >=0.65 on 1127 frames. No throughput row. No rerun needed; test-set flight.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424050 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_104NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_104NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Cache complete (written 22:58): 34110 boxes >=0.30 on 3630 frames; 5681 boxes >=0.65 on 2330 frames. Then CANCELLED by the idle-GPU watchdog (4.4 h) in the CPU-only post-cache stage. Nothing lost; no throughput row.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424051 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_105NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_105NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: (pending) /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_throughput.csv
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424053 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_106NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250813_NIKON_208_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by me while pending (never ran): it would have hit the idle-GPU kill. Rerun with the H-CAST fix + cache_only=True as 55482125.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424054 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250814_NIKON_209_106NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250814_NIKON_209_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by me while pending (never ran): it would have hit the idle-GPU kill. Rerun with the H-CAST fix + cache_only=True as 55482126.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424056 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_106NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_106NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Cache complete (written 21:05), surviving the old slow H-CAST stage: 36120 boxes >=0.30 on 4246 frames; 6879 boxes >=0.65 on 2436 frames. I then cancelled it (3.9 h) in the CPU-only post-cache stage, at 0% GPU. Last test flight: the 1,500-frame test set was uploaded to LS 226 (see the ARCTIC_BOWHEAD_PLAN.md Phase 2 status).
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424057 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_107NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_107NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Done rc=0, 33 frames in 218 s (0.15 img/s). Cache: 70 boxes >=0.30 on 29 frames; 4 boxes >=0.65 on 4 frames.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424058 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250821_NIKON_210_108NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250821_NIKON_210_108NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: Done rc=0, 2397 frames in 3687 s (0.65 img/s). Cache: 3817 boxes >=0.30 on 845 frames; 301 boxes >=0.65 on 182 frames.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## 55424059 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250822_NIKON_211_108NCZ_8) — SUBMITTED
+Session: boem-3e (was boem-e8; Claude server restarted 2026-12-12, jobs survived)
+Why: [arctic] Full zero-shot pass of production v1.1.0 over flight 20250822_NIKON_211_108NCZ_8 (arctic_config, cache floor 0.30, no LS upload).
+Result: CANCELLED by me while pending (never ran): it would have hit the idle-GPU kill. Rerun with the H-CAST fix + cache_only=True as 55482127.
+Next: report_only=True at the Arctic gate once it is derived on the test set; per-flight pool feeds test-set and arm-C sampling.
+
+## (no job) — 2026-12-12 — [arctic] queue memory, test flights, LS Test project, webapp env config
+Session: boem-3e
+Why: Ben (after the Claude server restart): lower memory so jobs run faster; pick test flights now; full species from the start
+  (no coarse classes); reuse the Gulf LS server image folder; drop the Nikon position gap; work on the webapp.
+Result: 18 pending arctic_zs jobs lowered 120 -> 40 GB in place (scontrol, same job IDs; peak RSS was 19-24 GB). The group's
+  10-GPU cap, not memory, now limits concurrency. Non-test pending jobs set nice=1000 so test flights 207/210 run first.
+  Test flights (whole flights held out): KAMERA fl102 C/L/R, Nikon 207 (103,104) and 210 (106,107,108).
+  arctic_taxonomy.json = Gulf tree + 27 Arctic taxa (scripts/arctic_taxonomy.py); LS taxonomy URL now configurable.
+  LS project 226 "NOAA Bowhead 2025 - Test" created (empty), Arctic taxonomy, shared BOEM image folder.
+  BOEM branch arctic-bowhead @ worktree .claude/worktrees/arctic-bowhead.
+  BOEM-webapp branch site-config-env (clone /blue/ewhite/b.weinstein/src/BOEM-webapp): Comet project, allowlist, titles and a
+  fallback SCORE_GATE from env; checked with prepare.py + AppTest against boem-arctic (all pages render; landing shows no
+  performance numbers for Arctic). Not merged, not deployed.
+Next: when the fl102/207/210 caches exist, run scripts/arctic_test_sample.py, then --upload. Ben: merge webapp branch + approve the
+  second instance on the host.
+
+
+## 55470296 — 2026-12-12 — slurm/arctic_finetune_detector.sh (arctic_ft, arm-D-llm round 0) — SUBMITTED
+Session: boem-3e
+Why: [arctic] Arm D (Ben, 2026-12-12): LLM-assisted annotation with no human in the loop. Claude reviewed every cached box >=0.30
+  in 300 random frames with a box >=0.65 (non-test Nikon flights 202/203/204): 3,886 boxes -> 47 Animal (39 beluga, 7 seal,
+  1 bird), 1,734 FalsePositive (ice), 2,105 Uncertain (median 17 px, dropped with their tiles). Labels:
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/labels.csv. Tiles: 27 animal windows (44 boxes), 1,215 ice hard-negative, 661 water; train/val 80/20 by frame.
+  Fine-tune e2bc547c, 8 epochs, SGD lr 0.002 cosine, positives x10, + 2,000 Gulf train tiles/epoch against forgetting.
+Result: FAILED in 17 s: ImportError src.detection (repo root not on sys.path). Rerun as 55476027.
+Next: compare before/after: ice FP per val negative tile, Gulf val pooled recall/precision @0.65 IoU 0.3. Arctic val has 3 animal
+  boxes, so its recall is not a result. Real test = LS 226 human test set once labeled.
+
+## 55476020 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_C) — SUBMITTED (rerun, 80 GB)
+Session: boem-3e
+Why: [arctic] Rerun of the full zero-shot pass for 20250731_KAMERA_fl101_C: root-cancelled 55424018 mid-prediction, no cache. KAMERA now 80 GB (benchmark peak 42 GB).
+Result: CANCELLED by me after 1.3 h: it ran the old H-CAST code and would stall at 0% GPU after detection like 55424018. Rerun as 55482118.
+Next: as for the other arctic_zs jobs.
+
+## 55476021 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_L) — SUBMITTED (rerun, 80 GB)
+Session: boem-3e
+Why: [arctic] Rerun of the full zero-shot pass for 20250731_KAMERA_fl101_L: root-cancelled 55424019 mid-prediction, no cache. KAMERA now 80 GB (benchmark peak 42 GB).
+Result: CANCELLED by me after 0.9 h (old H-CAST code, same stall). Rerun as 55482120.
+Next: as for the other arctic_zs jobs.
+
+## 55476022 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_C) — SUBMITTED (rerun, 80 GB)
+Session: boem-3e
+Why: [arctic] Rerun of the full zero-shot pass for 20250808_KAMERA_fl104_C: OOM at 40 GB in 55424041-43. KAMERA now 80 GB (benchmark peak 42 GB).
+Result: CANCELLED by me after 0.6 h (old H-CAST code, same stall). Rerun as 55482122.
+Next: as for the other arctic_zs jobs.
+
+## 55476023 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_L) — SUBMITTED (rerun, 80 GB)
+Session: boem-3e
+Why: [arctic] Rerun of the full zero-shot pass for 20250808_KAMERA_fl104_L: OOM at 40 GB in 55424041-43. KAMERA now 80 GB (benchmark peak 42 GB).
+Result: CANCELLED by me after 0.2 h (old H-CAST code, same stall). Rerun as 55482123.
+Next: as for the other arctic_zs jobs.
+
+## 55476024 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_R) — SUBMITTED (rerun, 80 GB)
+Session: boem-3e
+Why: [arctic] Rerun of the full zero-shot pass for 20250808_KAMERA_fl104_R: OOM at 40 GB in 55424041-43. KAMERA now 80 GB (benchmark peak 42 GB).
+Result: CANCELLED by me while pending (never ran). Rerun as 55482124.
+Next: as for the other arctic_zs jobs.
+
+## 55476027 — 2026-12-12 — slurm/arctic_finetune_detector.sh (arctic_ft, arm-D-llm round 0) — SUBMITTED (rerun of 55470296)
+Session: boem-3e
+Why: [arctic] Same as 55470296, which failed in 17 s: ImportError for src.detection when run as a file (repo root not on
+  sys.path). Fixed with PYTHONPATH=. in slurm/arctic_finetune_detector.sh; --help checked.
+Result: COMPLETED in 51 min (8 epochs). Checkpoint /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_0/checkpoints/arm-D-llm_afecd4ee.ckpt (history arm-D-llm_afecd4ee.json; Comet boem-arctic afecd4ee968d4241b72c14ecdffa599d). Pooled @0.65, IoU 0.3, before -> after epoch 8:
+  ice FP per Arctic val-negative tile 0.167 (50 FP / 299 tiles) -> 0.013 (4 FP), flat from epoch 2 (epoch 1: 0.007);
+  Gulf val (2,000 tiles, 3,105 GT) recall 0.708 -> 0.739 and precision 0.987 -> 0.980, so no forgetting (recall rose);
+  Arctic val animals 0/3 before and after (n=3, not a result).
+Next: see 55470296.
+
+## 55482118 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_C) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424018/55476020. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 21077 s (4681 frames, 0.22 img/s, cache_only). It survived DeepForest's slow flat crop-model stage (0-2% GPU, ~22 frames/min) without a watchdog kill. Cache: 80233 boxes >=0.30 on 3885 frames; 12368 boxes >=0.65 on 3091 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482120 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_L) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424019/55476021. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 22829 s (4681 frames, 0.21 img/s, cache_only); survived the crop-model stage. Cache: 96406 boxes >=0.30 on 4071 frames; 15994 boxes >=0.65 on 3383 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482121 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250731_KAMERA_fl101_R) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424020. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 22356 s (4681 frames, 0.21 img/s, cache_only); survived the crop-model stage. Cache: 92681 boxes >=0.30 on 3997 frames; 14802 boxes >=0.65 on 3223 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482122 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_C) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424041/55476022. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 25795 s (10092 frames, 0.39 img/s, cache_only, 80 GB OK). Cache: 31126 boxes >=0.30 on 3763 frames; 4882 boxes >=0.65 on 1228 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482123 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_L) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424042/55476023. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 26630 s (10092 frames, 0.38 img/s, cache_only, 80 GB OK). Cache: 33269 boxes >=0.30 on 3625 frames; 5408 boxes >=0.65 on 1247 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482124 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250808_KAMERA_fl104_R) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424043/55476024. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 15441 s (5367 frames, 0.35 img/s, cache_only). Cache: 28763 boxes >=0.30 on 2380 frames; 4976 boxes >=0.65 on 1074 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482125 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250813_NIKON_208_106NCZ_8) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424053. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 1457 s (1202 frames, 0.82 img/s, cache_only). Cache: 2977 boxes >=0.30 on 406 frames; 512 boxes >=0.65 on 223 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482126 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250814_NIKON_209_106NCZ_8) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424054. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 5867 s (3764 frames, 0.64 img/s, cache_only). Cache: 18705 boxes >=0.30 on 1615 frames; 2214 boxes >=0.65 on 908 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55482127 — 2026-12-12 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250822_NIKON_211_108NCZ_8) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424059. HiPerGator cancels GPU jobs at 0% for 1 h. Fixes (arctic-bowhead): H-CAST decodes each frame
+  once, not once per crop (src/hierarchical.py); cache_only=True ends the job after .prediction_cache is written.
+Result: COMPLETED rc=0 in 5544 s (3114 frames, 0.56 img/s, cache_only). Cache: 23721 boxes >=0.30 on 2810 frames; 3218 boxes >=0.65 on 1673 frames.
+Next: report_only=True (CPU job) at the Arctic gate; per-flight pool feeds test-set and arm-C sampling.
+
+## 55506996 — 2026-12-13 — slurm/submit_arctic_zeroshot.sh (arctic_zs, 20250803_KAMERA_fl103_R) — SUBMITTED (rerun, idle-GPU fix)
+Session: boem-3e
+Why: [arctic] Rerun of 55424032, which the idle-GPU watchdog killed with no cache. Fixed code (H-CAST decodes each frame once; cache_only=True).
+  Still exposed: DeepForest's flat crop-model stage reads every crop with a rasterio window (one JPEG decode per crop), at ~0-2% GPU.
+Result: COMPLETED rc=0 in 27205 s (9646 frames, 0.35 img/s, cache_only); survived the flat crop-model stage. Cache: 41562 boxes >=0.30 on 5361 frames; 8814 boxes >=0.65 on 2889 frames. Last flight: all 31 Arctic flights now cached (imagery/reports/ is pipeline output, not a flight; earlier '32' counts were wrong). Summary: scripts/arctic_zeroshot_summary.py -> /blue/ewhite/b.weinstein/BOEM/arctic/zeroshot_summary.csv: 134,209 frames, 790,493 boxes >=0.30, 132,333 boxes >=0.65 on 39,205 frames (29.2%), mostly ice per the arm-D review.
+Next: report_only=True (CPU job) at the Arctic gate.
+
+## 55545758 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: e2bc547c on 200 held-in frames)
+Session: boem-3e
+Why: [arctic] Arm D round 1 and Ben's zero-shot vs arm-D comparison need detection-only passes (scripts/arctic_detect.py, no classifiers).
+  This one runs the production detector e2bc547c on 200 frames (100 fl101_C, 100 Nikon 208_104, seed 20261213) and must reproduce the
+  zero-shot caches. If it does, the caches are a valid baseline and only arm D needs a full pass. Out: arctic/experiments/llm_arm/round_1/smoke/.
+Result: OUT_OF_MEMORY in 70 s at 64 GB: in DeepForest's batch strategy, --batch-size 16 means 16 whole KAMERA frames, decoded by 7 workers. Default is now 1, as in the pipeline. Rerun as 55545892.
+Next: compare to pool_predictions.csv on the same frames, then submit arm D over the held-in flights.
+
+## 55545759 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: arm-D-llm_afecd4ee on the same 200 frames)
+Session: boem-3e
+Why: [arctic] The same 200 frames with the arm-D round-0 checkpoint: early count/size comparison and the throughput for sizing the full held-in pass.
+Result: OUT_OF_MEMORY in 82 s, same cause. Rerun as 55545893.
+Next: full held-in pass with arm D, one job per flight.
+
+## 55545892 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: e2bc547c on 200 held-in frames, batch 1)
+Session: boem-3e
+Why: [arctic] Rerun of 55545758 at batch size 1 (the pipeline's setting). Must reproduce the zero-shot caches on these frames.
+Result: COMPLETED in 6 min. KAMERA fl101_C reproduces the zero-shot cache exactly (1,720/1,720 boxes, same coordinates and scores). Nikon 208_104 has the same 720 boxes and scores, but coordinates are shifted by whole 1000 px patches (250 lie outside the frame): one predict call mixed KAMERA and Nikon frames, and DeepForest's batch strategy lays out every frame's grid from one size. Fixed: arctic_detect.py chunks per flight. Nikon rows dropped and rerun as 55546344.
+Next: compare to pool_predictions.csv, then the full held-in arm-D pass.
+
+## 55545893 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: arm-D-llm_afecd4ee on the same 200 frames, batch 1)
+Session: boem-3e
+Why: [arctic] Rerun of 55545759 at batch size 1. Gives the early count/size comparison and the throughput for sizing the full pass.
+Result: COMPLETED in 6 min (~0.6 s/frame including load). KAMERA rows kept; Nikon rows dropped (same patch-shift bug) and rerun as 55546345.
+Next: full held-in pass with arm D, one job per flight.
+
+## 55546043-55546046 — 2026-12-13 — slurm/arctic_detect.sh (arctic_fl0, fast-loop round 0: arm-D-llm_afecd4ee on 8,617 candidate frames, 4 parts)
+Session: boem-00
+Why: [arctic] Ben 2026-12-13: stop waiting for the LS 226 test labels; run Training/Review rounds alongside them. The Gulf
+  heuristics flag 96% of detected Arctic frames as uncertain (classifiers know only Gulf species), so round 0 selects on
+  arm-D detection scores. Candidates (scripts/arctic_fastloop.py candidates --round 0): per held-in flight 300 frames with a
+  zero-shot box >= 0.30 + 100 uniform, excluding test and arm-D frames. Out: arctic/experiments/fastloop/round_0/detections/part{0-3}.csv.
+Result: CANCELLED by me ~1 h in, unused: Ben replaced the fast-loop design the same day with 50-frame arms A/B/C scored on the
+  zero-shot caches (no GPU needed). Partial outputs in arctic/experiments/fastloop/round_0/detections/ (resumable, not needed).
+Next: none. Round 0 is LS 227, see ARCTIC_BOWHEAD_PLAN.md 'Phase 4 rounds'.
+
+## 55546344 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: e2bc547c on the 100 Nikon 208_104 frames, per-flight chunks)
+Session: boem-3e
+Why: [arctic] Rerun of 55545892's Nikon half after fixing the mixed-size patch shift. Must reproduce the 208_104 zero-shot cache.
+Result: COMPLETED in 2.6 min. With per-flight chunks, Nikon 208_104 reproduces the zero-shot cache exactly (720/720 boxes, same coordinates and scores); KAMERA fl101_C did already (1,720/1,720). The zero-shot caches are a valid baseline for arm D.
+Next: comparison table, then the full held-in arm-D pass.
+
+## 55546345 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, smoke: arm-D on the 100 Nikon 208_104 frames, per-flight chunks)
+Session: boem-3e
+Why: [arctic] Rerun of 55545893's Nikon half after the same fix.
+Result: COMPLETED in 2.7 min. Smoke comparison, 200 unseen frames (100 fl101_C + 100 208_104), arm D vs zero-shot: @0.65, 43 vs 400 boxes (0.22 vs 2.00/frame) and 16.5% vs 59.0% of frames with a box; median box sqrt(area) 42.8 vs 72.7 px, >128 px 7% vs 25%. @0.30, 285 vs 2,440 boxes. Table: arctic/experiments/llm_arm/round_1/smoke/comparison.csv.
+Next: comparison table.
+
+## 55546626 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250731_KAMERA_fl101_C, 4681 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250731_KAMERA_fl101_C.csv
+Result: COMPLETED in 02:47:52; all 4681 frames. Arm D: 13371 boxes >=0.30 on 2897 frames; 2330 boxes >=0.65 on 1333 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546627 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250731_KAMERA_fl101_L, 4681 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250731_KAMERA_fl101_L.csv
+Result: COMPLETED in 02:43:54; all 4681 frames. Arm D: 16729 boxes >=0.30 on 3145 frames; 3203 boxes >=0.65 on 1597 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546628 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250731_KAMERA_fl101_R, 4681 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250731_KAMERA_fl101_R.csv
+Result: COMPLETED in 02:41:58; all 4681 frames. Arm D: 15270 boxes >=0.30 on 3064 frames; 2686 boxes >=0.65 on 1460 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546629 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250801_NIKON_202_100NCZ_8, 5000 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250801_NIKON_202_100NCZ_8.csv
+Result: COMPLETED in 01:10:41; all 5000 frames. Arm D: 894 boxes >=0.30 on 389 frames; 126 boxes >=0.65 on 71 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546630 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250801_NIKON_202_101NCZ_8, 686 frames, 1h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250801_NIKON_202_101NCZ_8.csv
+Result: COMPLETED in 00:10:43; all 686 frames. Arm D: 47 boxes >=0.30 on 22 frames; 13 boxes >=0.65 on 9 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546631 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250802_NIKON_203_100NCZ_8, 5000 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250802_NIKON_203_100NCZ_8.csv
+Result: COMPLETED in 01:12:18; all 5000 frames. Arm D: 85 boxes >=0.30 on 70 frames; 15 boxes >=0.65 on 15 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546632 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250802_NIKON_203_101NCZ_8, 2041 frames, 2h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250802_NIKON_203_101NCZ_8.csv
+Result: COMPLETED in 00:30:31; all 2041 frames. Arm D: 56 boxes >=0.30 on 18 frames; 19 boxes >=0.65 on 4 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546633 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_KAMERA_fl103_C, 9646 frames, 6h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_KAMERA_fl103_C.csv
+Result: COMPLETED in 05:33:34 (resume job 55575812 found nothing left). Flight complete (9646/9646 frames): 19150 boxes >=0.30 on 3870 frames; 4911 boxes >=0.65 on 1681 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546636 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_KAMERA_fl103_L, 9645 frames, 6h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_KAMERA_fl103_L.csv
+Result: COMPLETED in 05:38:33 (resume job 55575813 found nothing left). Flight complete (9645/9645 frames): 19413 boxes >=0.30 on 3842 frames; 4350 boxes >=0.65 on 1655 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546637 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_KAMERA_fl103_R, 9646 frames, 6h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_KAMERA_fl103_R.csv
+Result: COMPLETED in 05:43:35 (resume job 55575814 found nothing left). Flight complete (9646/9646 frames): 18214 boxes >=0.30 on 3658 frames; 3809 boxes >=0.65 on 1633 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546639 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_NIKON_204_101NCZ_8, 2477 frames, 2h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_NIKON_204_101NCZ_8.csv
+Result: COMPLETED in 00:36:37; all 2477 frames. Arm D: 905 boxes >=0.30 on 555 frames; 129 boxes >=0.65 on 118 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546640 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250803_NIKON_204_102NCZ_8, 1309 frames, 1h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250803_NIKON_204_102NCZ_8.csv
+Result: COMPLETED in 00:20:07; all 1309 frames. Arm D: 139 boxes >=0.30 on 107 frames; 14 boxes >=0.65 on 14 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546641 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250808_KAMERA_fl104_C, 10092 frames, 6h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250808_KAMERA_fl104_C.csv
+Result: COMPLETED in 05:51:18 (resume job 55575815 found nothing left). Flight complete (10092/10092 frames): 6798 boxes >=0.30 on 2384 frames; 1157 boxes >=0.65 on 712 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546642 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250808_KAMERA_fl104_L, 10092 frames, 6h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250808_KAMERA_fl104_L.csv
+Result: TIMEOUT in 06:00:24. Finished by resume job 55575816. Flight complete (10092/10092 frames): 6873 boxes >=0.30 on 2348 frames; 1244 boxes >=0.65 on 697 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546643 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250808_KAMERA_fl104_R, 5367 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250808_KAMERA_fl104_R.csv
+Result: TIMEOUT in 03:00:16. Finished by resume job 55575817. Flight complete (5367/5367 frames): 5629 boxes >=0.30 on 1552 frames; 998 boxes >=0.65 on 588 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546644 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250808_NIKON_205_102NCZ_8, 143 frames, 1h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250808_NIKON_205_102NCZ_8.csv
+Result: COMPLETED in 00:02:52; all 143 frames. Arm D: 42 boxes >=0.30 on 35 frames; 6 boxes >=0.65 on 6 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546645 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250809_NIKON_206_102NCZ_8, 5000 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250809_NIKON_206_102NCZ_8.csv
+Result: COMPLETED in 01:12:16; all 5000 frames. Arm D: 943 boxes >=0.30 on 578 frames; 92 boxes >=0.65 on 80 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546646 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250809_NIKON_206_103NCZ_8, 2897 frames, 2h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250809_NIKON_206_103NCZ_8.csv
+Result: COMPLETED in 00:43:05; all 2897 frames. Arm D: 67 boxes >=0.30 on 57 frames; 9 boxes >=0.65 on 9 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546647 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250813_NIKON_208_104NCZ_8, 5000 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250813_NIKON_208_104NCZ_8.csv
+Result: COMPLETED in 01:13:20; all 5000 frames. Arm D: 1503 boxes >=0.30 on 1016 frames; 226 boxes >=0.65 on 208 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546648 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250813_NIKON_208_105NCZ_8, 662 frames, 1h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250813_NIKON_208_105NCZ_8.csv
+Result: COMPLETED in 00:10:27; all 662 frames. Arm D: 262 boxes >=0.30 on 190 frames; 43 boxes >=0.65 on 37 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546649 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250813_NIKON_208_106NCZ_8, 1202 frames, 1h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250813_NIKON_208_106NCZ_8.csv
+Result: COMPLETED in 00:18:15; all 1202 frames. Arm D: 188 boxes >=0.30 on 129 frames; 34 boxes >=0.65 on 31 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546650 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250814_NIKON_209_106NCZ_8, 3764 frames, 3h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250814_NIKON_209_106NCZ_8.csv
+Result: COMPLETED in 00:55:35; all 3764 frames. Arm D: 786 boxes >=0.30 on 568 frames; 105 boxes >=0.65 on 90 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55546651 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1, 20250822_NIKON_211_108NCZ_8, 3114 frames, 2h)
+Session: boem-3e
+Why: [arctic] Arm D round 1 (Ben, 2026-12-13): detection-only pass of arm-D-llm_afecd4ee over the held-in flight, floor 0.30, per-flight chunks
+  (resumable). It feeds the zero-shot vs arm-D count/size comparison and the round-1 LLM review selection. Out: arctic/experiments/llm_arm/round_1/predictions/20250822_NIKON_211_108NCZ_8.csv
+Result: COMPLETED in 00:45:25; all 3114 frames. Arm D: 1782 boxes >=0.30 on 1156 frames; 288 boxes >=0.65 on 258 frames.
+Next: compare with scripts/arctic_compare_detections.py; select round-1 frames.
+
+## 55575812 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250803_KAMERA_fl103_C)
+Session: boem-3e
+Why: [arctic] Resume of 55546633 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546633 finished the flight.
+Result: COMPLETED in 00:01:17; resumed 55546633 to 9646/9646 frames.
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575813 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250803_KAMERA_fl103_L)
+Session: boem-3e
+Why: [arctic] Resume of 55546636 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546636 finished the flight.
+Result: COMPLETED in 00:00:56; resumed 55546636 to 9645/9645 frames.
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575814 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250803_KAMERA_fl103_R)
+Session: boem-3e
+Why: [arctic] Resume of 55546637 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546637 finished the flight.
+Result: COMPLETED in 00:01:02; resumed 55546637 to 9646/9646 frames.
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575815 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250808_KAMERA_fl104_C)
+Session: boem-3e
+Why: [arctic] Resume of 55546641 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546641 finished the flight.
+Result: COMPLETED in 00:00:56; resumed 55546641 to 10092/10092 frames.
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575816 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250808_KAMERA_fl104_L)
+Session: boem-3e
+Why: [arctic] Resume of 55546642 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546642 finished the flight.
+Result: COMPLETED in 00:04:40; resumed 55546642 to 10092/10092 frames.
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## 55575817 — 2026-12-13 — slurm/arctic_detect.sh (arctic_det, arm-D round 1 continuation, 20250808_KAMERA_fl104_R)
+Session: boem-3e
+Why: [arctic] Resume of 55546643 (afterany dependency). KAMERA runs ~1,700 frames/h, so the 6 h (fl104_R: 3 h) limits were too tight; the script resumes from
+  the last 200-frame chunk. Exits immediately if 55546643 finished the flight.
+Result: COMPLETED in 00:13:53; resumed 55546643 to 5367/5367 frames.
+Next: full comparison and round-1 selection once all 23 flights are complete.
+
+## (no job) — 2026-12-14 — "BOEM Metric" Google Doc: Refined Model column for v1.1.0
+Why: Ben asked to start filling the Refined Model column of the BOEM Metric doc (Drive 11vW9WByJ0qh3brrYqEVHI_5yaMX2_Fx48kEG-LtrFc0)
+  for the current production model, measured the same way as the Initial column (definitions: the 40994108 entry above).
+Result (no GPU; existing sweep JSONs + scripts/survey_metrics.py 0139af8cad264f569519cd06074acd66 on corpus_abundance.pre_july.csv,
+  the same abundance weights as the initial 79.9/79.5):
+  Detection, zero-shot holdout (648 frames, 1,229 animals), IoU 0.4, threshold_sweep JSONs:
+    initial a09c6933 @0.70: frame recall 75.8, box precision 90.2, box recall 44.3
+    v1.1.0  e2bc547c @0.65: frame recall 97.3, box precision 85.0, box recall 61.9
+      (/blue/ewhite/b.weinstein/BOEM/architecture_comparison/small_objects/scores/anchors_birdinit/threshold_sweep_anchors_birdinit.json)
+    same model @0.70: 94.4 / 87.3 / 59.3. At IoU 0.3 @0.65: box recall 67.0 / precision 90.3 (the release numbers).
+  Empty frame: initial 99.9 was a training log; v1.1.0 validation empty-tile accuracy @0.65 = 99.7 (3,673 empty tiles).
+  Classification: H-CAST run_52121226 Species/Genus/Family@1 77.4 / 81.8 / 87.9, 72 species heads (initial H-CAST 39614374:
+    76.7 / 82.2 / 89.1, 68). Different val sets; not a fair head-to-head. Flat 0139af8c 78.2 (73 classes).
+  Flat 0139af8c abundance: rank-10 83.7 (abundance-weighted; initial a3dc30a0 79.9), 90% abundance 82.6 over 22 species
+    (initial 79.5); tail 48 species 54.2 macro (initial 49.9). Pelecanus occidentalis 0.24 -> 0.85; Tursiops 0.38 (26 val crops).
+  Time per TB: not measured for v1.1.0. R50 benchmark: 12.7 h/TB B200, 67 h/TB L4 (detection only). ViT-L ~2.3x slower in 54520208
+    (one rough job), so expect ~29 h/TB on B200. The doc's 49.9 GPU-h/TB initial number has no source found in this ledger.
+Next: benchmark v1.1.0 throughput (predict.batch_size re-benchmark is already an open item); Ben decides which recall row the doc shows.
+
+## 55691664 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, arm-D-llm round 1) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Arm D round 1 fine-tune. Same 300-frame step as round 0 (300 random held-in frames with an arm-D box >=0.65; 2,085 boxes LLM-reviewed in 3 passes:
+  454 Animal (325 bird incl. a 264-bird raft, 57 seal, 53 beluga, 19 marine mammal), 1,259 FalsePositive, 372 Uncertain). Init e2bc547c (same as round 0, so
+  r0 vs r1 differ only in data), trained on round 0 + round 1 tiles (arctic/experiments/llm_arm/round_1/cumulative: train 164 animal / 1,762 hard-neg / 984 water
+  tiles, 539 boxes; val 32 animal tiles, 33 boxes, 358 hard-neg). Comet boem-arctic tag arm-D-llm-r1.
+Result: COMPLETED in 1 h 17 min. Checkpoint /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_1/cumulative/checkpoints/arm-D-llm-r1_7fcade73.ckpt
+  (+ .json history; Comet NOT logged: API key invalid). Pooled @0.65 IoU 0.3, e2bc547c before -> epoch 8, on cumulative LLM val (596 tiles, 33 boxes):
+  recall 0.485 -> 0.455 (16 -> 15 TP), precision 0.109 -> 0.441; FP per val-negative tile 0.232 -> 0.034 (131 -> 19 FP / 564 tiles), flat from epoch 1.
+  Gulf val recall 0.708 -> 0.754, precision 0.987 -> 0.981 (no forgetting). For comparison r0 ckpt on r1-only val (55691665): recall 0.40, FP/tile 0.211.
+  Read: FP suppression transfers to the new error types; recall on LLM-labelled animals is flat (n=33, +-1 box is 3 points), so no evidence of
+  gain or loss in recall yet. Human answer still needs LS 226.
+Next: compare with round 0 (afecd4ee) on cumulative val, Arctic negatives, Gulf forgetting; with 55691665 for r0 on unseen r1 val. Real test = LS 226.
+
+## 55691665 — 2026-12-14 — slurm/arctic_finetune_detector.sh --epochs 0 (arctic_score, arm-D round-0 ckpt on round-1 val) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Score-only: round-0 checkpoint arm-D-llm_afecd4ee on round-1 val tiles (frames round 0 never saw). Tells how many of the LLM's round-1
+  animals round 0 already finds, i.e. whether round 1 adds anything. Still LLM labels, not human; see LS 226 for the real answer.
+Result: COMPLETED in 5 min. Round-0 ckpt on round-1 val (294 tiles, 30 LLM animal boxes), pooled @0.65 IoU 0.3: recall 0.40 (12/30), precision 0.18;
+  FP per val-negative tile 0.211 (56 FP / 265 tiles) vs 0.013 on round 0's own val negatives. Gulf val recall 0.739, precision 0.980 (as before).
+  So round 0's FP suppression did not carry over to round 1's frames (selected from its own >=0.65 boxes: whitecaps, glint, rock), and it misses
+  60% of the new animals. Room for round 1 to add something; still LLM labels. Comet key invalid ("COMET ERROR ... API key invalid"), nothing logged to Comet.
+Next: read the "before" line in ~/logs/arctic_ft_55691665.out.
+
+## 55703715-55703739 — 2026-12-14 — slurm/arctic_detect.sh (arctic_det, arm-D round 2 detection, 23 held-in flights) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Arm D round 2 (Ben 2026-12-14: "go ahead and run"). Detection-only pass of the round-1 checkpoint arm-D-llm-r1_7fcade73 over the 23
+  held-in flights (same list as round 1, test flights excluded), floor 0.30, out arctic/experiments/llm_arm/round_2/predictions/<flight>.csv.
+  Job -> flight map in round_2/jobs.txt. Times 3/6/12 h by frame count (round 1's 6 h KAMERA jobs needed continuations; the script resumes).
+Result: (filled 2026-12-18 by boem-2b; boem-d4 is gone) PARTIAL. 55703715-30 (14 flights) COMPLETED 2026-12-14; 14 prediction CSVs in
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/predictions/. 55703731-39 (9 flights: fl104_R, NIKON 205/206/208/209/211)
+  are still PENDING (JobHeldUser). The watcher that was meant to release them died during the HPC outage (2026-12-15..17), so they never ran.
+  To resume: scontrol release 55703731,55703732,55703733,55703734,55703735,55703736,55703737,55703738,55703739.
+  2026-12-18: released (see 55703731-55703739 RELEASED entry); 55703732/36/37 COMPLETED 10:49-11:13 (17 of 23 flights).
+Next: select 300 new held-in frames with an r1 box >=0.65 (excluding round 0/1 frames), LLM-review in 3 passes, fine-tune r2 from e2bc547c on rounds 0-2.
+
+## 55717840 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, control-gulf-only) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Ben doubts that LLM-labelled Arctic tiles raised Gulf val recall (0.708 -> 0.739 r0, -> 0.754 r1). Control: identical recipe, zero Arctic
+  train tiles (header-only train.csv in arctic/experiments/llm_arm/control_gulf_only), so only the 2,000 Gulf replay tiles per epoch x 8 epochs.
+  Leakage already checked: sampled Gulf val tiles share 0 tiles and 1/1,508 parent frames with train_max_empty_0_10.csv.
+Result:
+Result: (filled 2026-12-18 from ~/logs/arctic_ft_55717840.out) COMPLETED 40 min. Checkpoint control_gulf_only/checkpoints/control-gulf-only_ebe42613.ckpt.
+  Gulf val (2,000 tiles, 3,105 GT), pooled @0.65 IoU 0.3, epoch 8: recall 0.722, precision 0.984 (e2bc547c 0.706 / 0.986; r1 0.752).
+Next: if control Gulf recall ~0.75, the gain is extra Gulf training, not Arctic labels.
+
+## 55717841 — 2026-12-14 — slurm/arctic_gulf_gate_sweep.sh (arctic_sweep: e2bc547c, r0, r1 on Gulf val) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Same question: recall/precision at gates 0.3-0.9 and AP on the fixed 2,000-tile Gulf val sample, to tell a real gain from a score
+  shift across the 0.65 gate. Out arctic/experiments/llm_arm/gulf_gate_sweep.csv.
+Result:
+Result: COMPLETED 5 min. /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep.csv. Recall@0.65: e2bc547c 0.706, r0 0.736, r1 0.752;
+  AP 0.959 / 0.957 / 0.957 (flat). So the recall gain is a score shift across the 0.65 gate, not a better ranking.
+Next: add the control checkpoint to the sweep when 55717840 finishes.
+
+## 55718089 / 55718090 / 55718091 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, Gulf-recall diagnosis arms) — SUBMITTED
+Session: boem-d4
+Why: [arctic] Ben: "get to the bottom" of why Arctic LLM fine-tuning raises Gulf val recall. 2x2-ish decomposition, all from e2bc547c, 8 epochs, same recipe:
+  55718089 diag-arctic-only  = round 0+1 Arctic tiles, --gulf-per-epoch 0 (no Gulf replay)      -> effect of Arctic tiles alone
+  55718090 diag-r1-seed2     = r1 exactly (Arctic + 2,000 Gulf/epoch), --seed 2                 -> run-to-run noise of r1 (seed 20261212 = 0.754)
+  55718091 diag-gulf-only-seed2 = control (no Arctic, Gulf replay only), --seed 2               -> noise of control 55717840
+  (control 55717840 = Gulf replay only, default seed.) Dirs arctic/experiments/llm_arm/{control_gulf_only,diag_*}; --seed added to the script.
+  Held round-2 detection 55703731-39 (pending) so these start first at the 10-GPU cap; a watcher releases them once no diagnostic job is pending.
+  When the 4 fine-tunes finish the watcher submits a second gate sweep over their checkpoints -> llm_arm/gulf_gate_sweep_diag.csv.
+Result: (filled 2026-12-18 by boem-2b from ~/logs/arctic_ft_5571808{9,90,91}.out; all three COMPLETED 2026-12-14.) Gulf val, pooled @0.65 IoU 0.3, epoch 8:
+  e2bc547c 0.706 | gulf-only 0.722 (seed2 0.730) | arctic-only 0.726 | r1 0.754 (seed2 0.741). Precision 0.981-0.984 throughout.
+  Read: each ingredient alone gives ~+2 points, both together ~+4; seed noise ~1.3 points. Neither explanation wins alone, and the
+  gate sweep shows AP is flat, so it is a score-calibration shift, not better detection. The watcher's second gate sweep over these
+  checkpoints (gulf_gate_sweep_diag.csv) was NEVER submitted: the watcher died in the HPC outage. AP for the diag arms is still unknown.
+Next: table Gulf recall@0.65 / AP for e2bc547c, r0, r1, r1-seed2, arctic-only, gulf-only x2. Arctic-only ~ e2bc547c or below and gulf-only ~ r1 => gain is Gulf replay.
+
+## 55703731-55703739 — 2026-12-18 — RELEASED (scontrol release) after HPC outage
+Session: boem-2b
+Why: [arctic] The last 9 of the 23 flights in arm-D round-2 detection (see the 55703715-55703739 entry) stayed on JobHeldUser after the
+  boem-d4 watcher died in the outage. Ben 2026-12-18: "restart those runs". The 4 GPUs were free within seconds; 5 jobs still queued for resources.
+Result:
+Next: when all 23 predictions/<flight>.csv exist, select 300 new held-in frames with an r1 box >=0.65 for 3-pass LLM review, then fine-tune r2.
+
+## 55884052 — 2026-12-18 — slurm/arctic_gulf_gate_sweep.sh (arctic_sweep: diagnostic checkpoints on Gulf val)
+Session: boem-2b
+Why: [arctic] The sweep the dead watcher never submitted. Gates 0.3-0.9 + AP on the fixed 2,000-tile Gulf val for all 7 checkpoints:
+  e2bc547c, r0, r1, r1_seed2, arctic_only, gulf_only, gulf_only_seed2 -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_diag.csv.
+  Tests whether any arm raises AP, or whether all the recall@0.65 gains (0.706 -> 0.722-0.754) are a score shift across the gate.
+Result: COMPLETED 2026-12-18 11:09. VALIDATION (Gulf val, fixed 2,000-tile sample, 3,105 GT), pooled, IoU 0.3, baseline e2bc547c (v1.1.0).
+  CSV /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_diag.csv.
+  model            AP     recall@0.50 @0.65 @0.80  prec@0.65  median TP score
+  e2bc547c (base)  0.959  0.836       0.706 0.472  0.986      0.793
+  gulf_only        0.960  0.845       0.721 0.503  0.985      0.809
+  gulf_only_seed2  0.959  0.852       0.729 0.504  0.983      0.809
+  arctic_only      0.947  0.808       0.724 0.612  0.982      0.895
+  r0               0.957  0.847       0.736 0.548  0.981      0.832
+  r1               0.957  0.867       0.752 0.559  0.981      0.836
+  r1_seed2         0.957  0.861       0.738 0.541  0.981      0.828
+  Read: no arm ranks Gulf boxes better. AP of every arm with Gulf replay is 0.957-0.960, a tie with the baseline (seed-to-seed AP
+  differences are <=0.001). The recall@0.65 gains are score inflation: Arctic tiles push the median TP score up (0.79 -> 0.83 with
+  replay, 0.89 without), so more boxes clear the fixed gate, with precision dropping 0.986 -> 0.981. Arctic-only (no Gulf replay) is
+  the one real change: AP -1.2 points (0.947), about 10x the seed noise, so it does forget Gulf without replay, while its
+  recall@0.65 still looks better than the baseline's.
+  Caveats: recall@0.65 seed noise is 0.8-1.4 points (gulf_only 0.721/0.729, r1 0.752/0.738), so the replay arms' recall@0.65
+  differences are ties too. Single 2,000-tile sample with no bootstrap. These are Gulf numbers only and say nothing about Arctic accuracy (LS 226).
+Next: stop treating Gulf recall@0.65 as evidence for arm D. Judge r2 on Arctic (LS 226 human labels) and on Gulf AP (forgetting
+  check), not on Gulf recall at a fixed gate. Keep Gulf replay in every Arctic fine-tune.
+Next: if AP is flat across all arms, the Gulf gain is calibration, and r2 should be judged on Arctic (LS 226) only.

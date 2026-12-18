@@ -4513,7 +4513,10 @@ Session: boem-d4
 Why: [arctic] Arm D round 2 (Ben 2026-12-14: "go ahead and run"). Detection-only pass of the round-1 checkpoint arm-D-llm-r1_7fcade73 over the 23
   held-in flights (same list as round 1, test flights excluded), floor 0.30, out arctic/experiments/llm_arm/round_2/predictions/<flight>.csv.
   Job -> flight map in round_2/jobs.txt. Times 3/6/12 h by frame count (round 1's 6 h KAMERA jobs needed continuations; the script resumes).
-Result:
+Result: (filled 2026-12-18 by boem-2b; boem-d4 is gone) PARTIAL. 55703715-30 (14 flights) COMPLETED 2026-12-14; 14 prediction CSVs in
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/predictions/. 55703731-39 (9 flights: fl104_R, NIKON 205/206/208/209/211)
+  are still PENDING (JobHeldUser). The watcher that was meant to release them died during the HPC outage (2026-12-15..17), so they never ran.
+  To resume: scontrol release 55703731,55703732,55703733,55703734,55703735,55703736,55703737,55703738,55703739.
 Next: select 300 new held-in frames with an r1 box >=0.65 (excluding round 0/1 frames), LLM-review in 3 passes, fine-tune r2 from e2bc547c on rounds 0-2.
 
 ## 55717840 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, control-gulf-only) — SUBMITTED
@@ -4522,6 +4525,8 @@ Why: [arctic] Ben doubts that LLM-labelled Arctic tiles raised Gulf val recall (
   train tiles (header-only train.csv in arctic/experiments/llm_arm/control_gulf_only), so only the 2,000 Gulf replay tiles per epoch x 8 epochs.
   Leakage already checked: sampled Gulf val tiles share 0 tiles and 1/1,508 parent frames with train_max_empty_0_10.csv.
 Result:
+Result: (filled 2026-12-18 from ~/logs/arctic_ft_55717840.out) COMPLETED 40 min. Checkpoint control_gulf_only/checkpoints/control-gulf-only_ebe42613.ckpt.
+  Gulf val (2,000 tiles, 3,105 GT), pooled @0.65 IoU 0.3, epoch 8: recall 0.722, precision 0.984 (e2bc547c 0.706 / 0.986; r1 0.752).
 Next: if control Gulf recall ~0.75, the gain is extra Gulf training, not Arctic labels.
 
 ## 55717841 — 2026-12-14 — slurm/arctic_gulf_gate_sweep.sh (arctic_sweep: e2bc547c, r0, r1 on Gulf val) — SUBMITTED
@@ -4529,6 +4534,8 @@ Session: boem-d4
 Why: [arctic] Same question: recall/precision at gates 0.3-0.9 and AP on the fixed 2,000-tile Gulf val sample, to tell a real gain from a score
   shift across the 0.65 gate. Out arctic/experiments/llm_arm/gulf_gate_sweep.csv.
 Result:
+Result: COMPLETED 5 min. /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep.csv. Recall@0.65: e2bc547c 0.706, r0 0.736, r1 0.752;
+  AP 0.959 / 0.957 / 0.957 (flat). So the recall gain is a score shift across the 0.65 gate, not a better ranking.
 Next: add the control checkpoint to the sweep when 55717840 finishes.
 
 ## 55718089 / 55718090 / 55718091 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, Gulf-recall diagnosis arms) — SUBMITTED
@@ -4540,5 +4547,9 @@ Why: [arctic] Ben: "get to the bottom" of why Arctic LLM fine-tuning raises Gulf
   (control 55717840 = Gulf replay only, default seed.) Dirs arctic/experiments/llm_arm/{control_gulf_only,diag_*}; --seed added to the script.
   Held round-2 detection 55703731-39 (pending) so these start first at the 10-GPU cap; a watcher releases them once no diagnostic job is pending.
   When the 4 fine-tunes finish the watcher submits a second gate sweep over their checkpoints -> llm_arm/gulf_gate_sweep_diag.csv.
-Result:
+Result: (filled 2026-12-18 by boem-2b from ~/logs/arctic_ft_5571808{9,90,91}.out; all three COMPLETED 2026-12-14.) Gulf val, pooled @0.65 IoU 0.3, epoch 8:
+  e2bc547c 0.706 | gulf-only 0.722 (seed2 0.730) | arctic-only 0.726 | r1 0.754 (seed2 0.741). Precision 0.981-0.984 throughout.
+  Read: each ingredient alone gives ~+2 points, both together ~+4; seed noise ~1.3 points. Neither explanation wins alone, and the
+  gate sweep shows AP is flat, so it is a score-calibration shift, not better detection. The watcher's second gate sweep over these
+  checkpoints (gulf_gate_sweep_diag.csv) was NEVER submitted: the watcher died in the HPC outage. AP for the diag arms is still unknown.
 Next: table Gulf recall@0.65 / AP for e2bc547c, r0, r1, r1-seed2, arctic-only, gulf-only x2. Arctic-only ~ e2bc547c or below and gulf-only ~ r1 => gain is Gulf replay.

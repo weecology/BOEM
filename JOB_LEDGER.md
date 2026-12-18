@@ -4587,3 +4587,16 @@ Result: COMPLETED 2026-12-18 11:09. VALIDATION (Gulf val, fixed 2,000-tile sampl
 Next: stop treating Gulf recall@0.65 as evidence for arm D. Judge r2 on Arctic (LS 226 human labels) and on Gulf AP (forgetting
   check), not on Gulf recall at a fixed gate. Keep Gulf replay in every Arctic fine-tune.
 Next: if AP is flat across all arms, the Gulf gain is calibration, and r2 should be judged on Arctic (LS 226) only.
+
+## 55903877 / 55903878 — 2026-12-18 — slurm/arctic_finetune_detector.sh (arctic_ft, no-water arms) — SUBMITTED
+Session: boem-a4
+Why: [arctic] Ben 2026-12-18: rerun r1 and arctic-only with only the LLM-reviewed tiles. The 984 "water" tiles in round_1/cumulative/train.csv
+  were never looked at (grid tiles with no proposal >=0.30, 1 per 2 hard negatives), so a missed animal there trains as background.
+  Same recipe as 55691664 (r1) and 55718089 (arctic-only): from e2bc547c, 8 epochs, lr 0.002, pos x10, default seed; only change is the
+  train.csv filter kind != water (164 animal tiles / 539 boxes + 1,762 hard negatives). val.csv unchanged (symlinked) so numbers compare.
+  55903877 nowater-r1          = dir llm_arm/nowater_r1, + 2,000 Gulf tiles/epoch   (empty share per epoch 46% -> 36%)
+  55903878 nowater-arctic-only = dir llm_arm/nowater_arctic_only, --gulf-per-epoch 0 (empty share per epoch 63% -> 52%)
+  Empty share stays >90% of unique Arctic tiles, so this tests unchecked negatives, not the empty proportion.
+Result:
+Next: add both checkpoints to the Gulf gate sweep; compare with r1 / arctic_only on Gulf AP, Gulf recall at matched precision
+  (not recall@0.65), and FP per Arctic val-negative tile. Seed noise ~1 point recall, <=0.001 AP.

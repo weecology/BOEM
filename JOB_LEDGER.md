@@ -4517,6 +4517,7 @@ Result: (filled 2026-12-18 by boem-2b; boem-d4 is gone) PARTIAL. 55703715-30 (14
   /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/predictions/. 55703731-39 (9 flights: fl104_R, NIKON 205/206/208/209/211)
   are still PENDING (JobHeldUser). The watcher that was meant to release them died during the HPC outage (2026-12-15..17), so they never ran.
   To resume: scontrol release 55703731,55703732,55703733,55703734,55703735,55703736,55703737,55703738,55703739.
+  2026-12-18: released (see 55703731-55703739 RELEASED entry); 55703732/36/37 COMPLETED 10:49-11:13 (17 of 23 flights).
 Next: select 300 new held-in frames with an r1 box >=0.65 (excluding round 0/1 frames), LLM-review in 3 passes, fine-tune r2 from e2bc547c on rounds 0-2.
 
 ## 55717840 — 2026-12-14 — slurm/arctic_finetune_detector.sh (arctic_ft, control-gulf-only) — SUBMITTED
@@ -4566,5 +4567,23 @@ Session: boem-2b
 Why: [arctic] The sweep the dead watcher never submitted. Gates 0.3-0.9 + AP on the fixed 2,000-tile Gulf val for all 7 checkpoints:
   e2bc547c, r0, r1, r1_seed2, arctic_only, gulf_only, gulf_only_seed2 -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_diag.csv.
   Tests whether any arm raises AP, or whether all the recall@0.65 gains (0.706 -> 0.722-0.754) are a score shift across the gate.
-Result:
+Result: COMPLETED 2026-12-18 11:09. VALIDATION (Gulf val, fixed 2,000-tile sample, 3,105 GT), pooled, IoU 0.3, baseline e2bc547c (v1.1.0).
+  CSV /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_diag.csv.
+  model            AP     recall@0.50 @0.65 @0.80  prec@0.65  median TP score
+  e2bc547c (base)  0.959  0.836       0.706 0.472  0.986      0.793
+  gulf_only        0.960  0.845       0.721 0.503  0.985      0.809
+  gulf_only_seed2  0.959  0.852       0.729 0.504  0.983      0.809
+  arctic_only      0.947  0.808       0.724 0.612  0.982      0.895
+  r0               0.957  0.847       0.736 0.548  0.981      0.832
+  r1               0.957  0.867       0.752 0.559  0.981      0.836
+  r1_seed2         0.957  0.861       0.738 0.541  0.981      0.828
+  Read: no arm ranks Gulf boxes better. AP of every arm with Gulf replay is 0.957-0.960, a tie with the baseline (seed-to-seed AP
+  differences are <=0.001). The recall@0.65 gains are score inflation: Arctic tiles push the median TP score up (0.79 -> 0.83 with
+  replay, 0.89 without), so more boxes clear the fixed gate, with precision dropping 0.986 -> 0.981. Arctic-only (no Gulf replay) is
+  the one real change: AP -1.2 points (0.947), about 10x the seed noise, so it does forget Gulf without replay, while its
+  recall@0.65 still looks better than the baseline's.
+  Caveats: recall@0.65 seed noise is 0.8-1.4 points (gulf_only 0.721/0.729, r1 0.752/0.738), so the replay arms' recall@0.65
+  differences are ties too. Single 2,000-tile sample with no bootstrap. These are Gulf numbers only and say nothing about Arctic accuracy (LS 226).
+Next: stop treating Gulf recall@0.65 as evidence for arm D. Judge r2 on Arctic (LS 226 human labels) and on Gulf AP (forgetting
+  check), not on Gulf recall at a fixed gate. Keep Gulf replay in every Arctic fine-tune.
 Next: if AP is flat across all arms, the Gulf gain is calibration, and r2 should be judged on Arctic (LS 226) only.

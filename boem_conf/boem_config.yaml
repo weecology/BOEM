@@ -73,7 +73,7 @@ detection_model:
   force_train: False
   # DINOv3 RetinaNet with 16 px anchors (Comet e2bc547c610a4154b8dfd19cda35de5f, epoch14). Load it only
   # through detection.load(): the small anchors and the 1000 px input size are not in the weights.
-  # Needs DeepForest with PR #1473 (pyproject pin). Ignore box_recall on Comet runs: it is a per-tile
+  # Needs DeepForest main (retinanet_dinov3, PR #1473). Ignore box_recall on Comet runs: it is a per-tile
   # mean ceilinged by the empty-frame ratio (deepforest_box_recall_issue.md).
   checkpoint: /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/e2bc547c610a4154b8dfd19cda35de5f/epoch14-val_cls0.0677.ckpt
   checkpoint_dir: /blue/ewhite/b.weinstein/BOEM/detection/checkpoints

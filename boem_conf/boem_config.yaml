@@ -25,6 +25,10 @@ check_annotations: false
 # Rebuild the report from .prediction_cache and the annotations on disk: no models, no GPU,
 # no Label Studio upload. Use after labels change (scripts/download_annotations.py first).
 report_only: false
+# Stop once .prediction_cache is written. Crop export and the report are CPU-only and run
+# over an hour on a large flight, so a GPU job that continues into them is cancelled by
+# HiPerGator's idle-GPU watchdog (0% for 1 h). Pair with a CPU report_only=True job.
+cache_only: false
 # Force upload bypasses the pipeline, useful for debugging and starting a new project
 force_upload: False
 image_dir: /blue/ewhite/b.weinstein/BOEM/imagery/JPG_20241107_135800

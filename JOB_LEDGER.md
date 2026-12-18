@@ -4598,5 +4598,6 @@ Why: [arctic] Ben 2026-12-18: rerun r1 and arctic-only with only the LLM-reviewe
   55903878 nowater-arctic-only = dir llm_arm/nowater_arctic_only, --gulf-per-epoch 0 (empty share per epoch 63% -> 52%)
   Empty share stays >90% of unique Arctic tiles, so this tests unchecked negatives, not the empty proportion.
 Result:
-Next: add both checkpoints to the Gulf gate sweep; compare with r1 / arctic_only on Gulf AP, Gulf recall at matched precision
+Next: Gulf gate sweep 55903885 (afterok both) -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_nowater.csv
+  (e2bc547c, r1, arctic_only rescored alongside nowater_r1, nowater_arctic_only). Compare with r1 / arctic_only on Gulf AP, Gulf recall at matched precision
   (not recall@0.65), and FP per Arctic val-negative tile. Seed noise ~1 point recall, <=0.001 AP.

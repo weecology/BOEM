@@ -291,8 +291,15 @@ class InferenceCropDataset(Dataset):
     def __getitem__(self, index):
         row = self.predictions.iloc[index]
         full_path = os.path.join(self.image_dir, row['image_path'])
-        with open(full_path, 'rb') as f:
-            image = Image.open(f).convert('RGB')
+        # One decode per image, not per crop: classify_dataframe sorts rows by image, so
+        # consecutive indices in a worker share a frame. Decoding a 45 MP frame per crop kept
+        # the GPU at 0% for over an hour on dense flights, which HiPerGator's idle-GPU
+        # watchdog cancels (55424018-20, 2026-12-12).
+        if full_path != getattr(self, "_cached_path", None):
+            with open(full_path, 'rb') as f:
+                self._cached_image = Image.open(f).convert('RGB')
+            self._cached_path = full_path
+        image = self._cached_image
         width, height = image.size
         xmin, ymin = float(row['xmin']), float(row['ymin'])
         xmax, ymax = float(row['xmax']), float(row['ymax'])
@@ -338,8 +345,9 @@ def classify_dataframe(
         eval_crop_ratio = getattr(model, "eval_crop_ratio", None)
 
     transform = _default_transform(image_size=model.image_size, eval_crop_ratio=eval_crop_ratio)
+    order = np.argsort(predictions["image_path"].to_numpy(), kind="stable")
     ds = InferenceCropDataset(
-        predictions, image_dir, transform=transform,
+        predictions.iloc[order], image_dir, transform=transform,
         expand_pixels=expand_pixels, square=square,
     )
     dl = DataLoader(ds, batch_size=batch_size, num_workers=num_workers, pin_memory=True)
@@ -393,6 +401,12 @@ def classify_dataframe(
                 labels.append(label_key)
         return labels
 
+    # Results come back in image-sorted order; put them back in the caller's row order.
+    inverse = np.argsort(order)
+    all_species_idx, all_species_prob, all_genus_idx, all_genus_prob, all_family_idx, all_family_prob = (
+        [values[i] for i in inverse]
+        for values in (all_species_idx, all_species_prob, all_genus_idx, all_genus_prob, all_family_idx, all_family_prob)
+    )
     predictions = predictions.copy(deep=True)
     predictions["hcast_species"] = _map_labels(all_species_idx, model.species_numeric_to_label, "species")
     predictions["hcast_genus"] = _map_labels(all_genus_idx, model.genus_numeric_to_label, "genus")

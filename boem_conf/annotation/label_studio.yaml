@@ -3,6 +3,8 @@ annotation_tool: label_studio
 label_studio:
   url: "https://labelstudio.naturecast.org/"
   folder_name: "/media/T/lab-white-ernest/label_studio_data/BOEM"
+  # Taxonomy dropdown for new projects (arctic_config points at arctic_taxonomy.json).
+  taxonomy_url: "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
   instances:
     train:
       csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/train

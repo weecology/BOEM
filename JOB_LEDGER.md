@@ -4553,3 +4553,18 @@ Result: (filled 2026-12-18 by boem-2b from ~/logs/arctic_ft_5571808{9,90,91}.out
   gate sweep shows AP is flat, so it is a score-calibration shift, not better detection. The watcher's second gate sweep over these
   checkpoints (gulf_gate_sweep_diag.csv) was NEVER submitted: the watcher died in the HPC outage. AP for the diag arms is still unknown.
 Next: table Gulf recall@0.65 / AP for e2bc547c, r0, r1, r1-seed2, arctic-only, gulf-only x2. Arctic-only ~ e2bc547c or below and gulf-only ~ r1 => gain is Gulf replay.
+
+## 55703731-55703739 — 2026-12-18 — RELEASED (scontrol release) after HPC outage
+Session: boem-2b
+Why: [arctic] The last 9 of the 23 flights in arm-D round-2 detection (see the 55703715-55703739 entry) stayed on JobHeldUser after the
+  boem-d4 watcher died in the outage. Ben 2026-12-18: "restart those runs". The 4 GPUs were free within seconds; 5 jobs still queued for resources.
+Result:
+Next: when all 23 predictions/<flight>.csv exist, select 300 new held-in frames with an r1 box >=0.65 for 3-pass LLM review, then fine-tune r2.
+
+## 55884052 — 2026-12-18 — slurm/arctic_gulf_gate_sweep.sh (arctic_sweep: diagnostic checkpoints on Gulf val)
+Session: boem-2b
+Why: [arctic] The sweep the dead watcher never submitted. Gates 0.3-0.9 + AP on the fixed 2,000-tile Gulf val for all 7 checkpoints:
+  e2bc547c, r0, r1, r1_seed2, arctic_only, gulf_only, gulf_only_seed2 -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_diag.csv.
+  Tests whether any arm raises AP, or whether all the recall@0.65 gains (0.706 -> 0.722-0.754) are a score shift across the gate.
+Result:
+Next: if AP is flat across all arms, the Gulf gain is calibration, and r2 should be judged on Arctic (LS 226) only.

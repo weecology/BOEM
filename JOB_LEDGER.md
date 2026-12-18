@@ -4597,7 +4597,22 @@ Why: [arctic] Ben 2026-12-18: rerun r1 and arctic-only with only the LLM-reviewe
   55903877 nowater-r1          = dir llm_arm/nowater_r1, + 2,000 Gulf tiles/epoch   (empty share per epoch 46% -> 36%)
   55903878 nowater-arctic-only = dir llm_arm/nowater_arctic_only, --gulf-per-epoch 0 (empty share per epoch 63% -> 52%)
   Empty share stays >90% of unique Arctic tiles, so this tests unchecked negatives, not the empty proportion.
-Result:
+Result: COMPLETED (55903877 1 h 14 min, 55903878 51 min). Checkpoints
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/nowater_r1/checkpoints/nowater-r1_97e5c556.ckpt
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/nowater_arctic_only/checkpoints/nowater-arctic-only_2fe4d208.ckpt
+  From ~/logs/arctic_ft_5590387{7,8}.out, epoch 8, pooled @0.65, IoU 0.3, VALIDATION only. Arctic val = LLM-labelled cumulative val
+  (596 tiles, 33 boxes, 564 empty; not human, not LS 226). Gulf val = fixed 2,000-tile sample, 3,105 GT. Baseline e2bc547c (epoch 0).
+  run                  Arctic TP/33  Arctic prec  FP/empty Arctic tile  Gulf recall@0.65  Gulf prec@0.65
+  e2bc547c (epoch 0)   16            0.109        0.232                 0.708             0.987
+  r1 (55691664)        15            0.441        0.034                 0.754             0.981
+  nowater_r1           14            0.438        0.030                 0.751             0.980
+  arctic_only (55718089) 14          0.560        0.020                 0.726             0.981
+  nowater_arctic_only  14            0.452        0.028                 0.722             0.981
+  Read: dropping the 984 unchecked water tiles changes nothing measurable. Gulf recall@0.65 within 0.4 points (seed noise ~1 point);
+  Arctic TP differs by <=1 of 33 (one box = 3 points: noise); FP per empty tile 0.020-0.034 is 11-19 FP on 564 tiles, also within noise.
+  Every fine-tune cuts Arctic empty-tile FPs ~7x and loses 1-2 of 16 LLM-labelled animals the baseline found.
+  Caveats: one seed each; Arctic val labels are LLM, not human; Gulf recall@0.65 is not evidence of better detection (see 55884052, it is
+  score inflation). Gulf AP and matched-precision recall wait for sweep 55903885.
 Next: Gulf gate sweep 55903885 (afterok both) -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_nowater.csv
   (e2bc547c, r1, arctic_only rescored alongside nowater_r1, nowater_arctic_only). Compare with r1 / arctic_only on Gulf AP, Gulf recall at matched precision
   (not recall@0.65), and FP per Arctic val-negative tile. Seed noise ~1 point recall, <=0.001 AP.

@@ -4673,3 +4673,5 @@ Why: [arctic] Ben 2026-12-19, after judging most r2 >0.9 boxes to be ice: keep a
   Its Arctic val is FP per random empty tile only, not recall; Gulf val is the forgetting check.
 Result: pending.
 Next: score e2bc547c, arm-D r2 and arm E on the labelled LS 226 frames (recall + FP/frame, per camera group). Pull LS 226 only with lead_time code.
+  LS 226 live 2026-12-19 (read-only): 514/1,500 labelled, only 5 frames with boxes (280 boxes, so flocks dominate). FP per empty frame (509) will be
+  solid; recall rests on 5 frames, so it can show a large loss but not a small one.

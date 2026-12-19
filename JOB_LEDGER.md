@@ -4657,4 +4657,7 @@ Result: COMPLETED 2026-12-19 (minutes). 99/108 frames have a box >=0.30; 76 boxe
   r2_above_0.9_sheet{1,2,3}.jpg in the same dir). By eye (Claude, not human): most are belugas, seals on ice, walrus on sand, swimming birds;
   likely FPs include 2 dark tundra ponds (NIKON_205, 0.988/0.969, same object in 2 frames), a faint shadow on ice (fl104_L 0.977) and small
   dark blobs in black water (fl104_L/C ~0.91-0.94). In bird flocks r2 boxes one bird >0.9 and not its neighbours.
-Next: Ben's call; human labels on LS 226 still needed to settle r2 precision.
+  Ben 2026-12-19 (viewing artifact https://claude.ai/artifact/FzQsmyuyb3awzo2MyeSTsH): "many, if not most" of the >0.9 boxes are ice that looks
+  like animals. Claude's by-eye read above overcalled animals, and the arm-D training labels came from the same kind of Claude review, so the
+  ice-as-animal error is likely baked into rounds 0-2 labels too.
+Next: Ben to return to this shortly. Human labels on LS 226 still needed to settle r2 precision.

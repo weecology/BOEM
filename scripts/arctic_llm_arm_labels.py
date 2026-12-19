@@ -4,7 +4,9 @@ pass1_boxes.csv  pass 1 verdict per box (Animal / Uncertain / FalsePositive, 150
 pass2_queue.csv  pass 2 verdict for pass-1 Uncertain boxes (3x zoom): Animal, Context, FalsePositive, Uncertain
 pass3.csv        pass 3 code per context tile (sheet k, tile i = row k*25+i of pass3_queue.csv):
                  B beluga, S seal, A bird, W marine mammal (species unclear), F false positive, U uncertain
-Boxes in a flock frame (left out of pass 3, see arctic_llm_arm_pass3.py) keep their pass-1 Animal as birds.
+Boxes in a flock frame (left out of pass 3, see arctic_llm_arm_pass3.py) take the verdict and species of that frame
+in flocks.csv (image_path, verdict, species: one judgement per flock overview); without flocks.csv (round 1)
+the single flock frame is birds.
 
     uv run python scripts/arctic_llm_arm_labels.py round_1
 """
@@ -30,7 +32,14 @@ v = pd.DataFrame([(q.box_id[i], *CODES[c]) for i, c in codes], columns=["box_id"
 m = b.box_id.isin(v.index)
 b.loc[m, "verdict"], b.loc[m, "species"], b.loc[m, "source"] = b.loc[m, "box_id"].map(v.v), b.loc[m, "box_id"].map(v.sp), "pass3"
 flock = (b.verdict == "Animal") & (b.source != "pass3")
-assert b[flock].image_path.nunique() == 1, b[flock].image_path.unique()
-b.loc[flock, ["species", "source"]] = ["Aves", "flock"]
+if (R / "flocks.csv").exists():
+    f = pd.read_csv(R / "flocks.csv").fillna("").set_index("image_path")
+    assert set(b[flock].image_path) == set(f.index), (set(b[flock].image_path), set(f.index))
+    b.loc[flock, "verdict"] = b.loc[flock, "image_path"].map(f.verdict)
+    b.loc[flock, "species"] = b.loc[flock, "image_path"].map(f.species)
+else:
+    assert b[flock].image_path.nunique() == 1, b[flock].image_path.unique()
+    b.loc[flock, "species"] = "Aves"
+b.loc[flock, "source"] = "flock"
 b.drop(columns=["pass1"]).to_csv(R / "labels.csv", index=False)
 print(b.groupby(["verdict", "source"]).size(), b[b.verdict == "Animal"].species.value_counts(), sep="\n")

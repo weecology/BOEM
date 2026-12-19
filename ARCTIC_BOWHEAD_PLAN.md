@@ -234,6 +234,17 @@ Three arms, all starting from the same production checkpoints with the same reci
       Comet logged nothing (API key invalid); numbers are in ~/logs/arctic_ft_5569166[45].out and the .json history.
   - **Round 2 (Ben 2026-12-14: go).** Detection 55703715-39 (r1 ckpt, 23 held-in flights, `round_2/predictions/`, map `round_2/jobs.txt`). Next: select
     300 frames (generalize `arctic_llm_arm_select_r1.py` to exclude rounds 0-1), 3 review passes, labels, tiles, fine-tune r2 from e2bc547c on rounds 0-2.
+    - **Done 2026-12-18 (session boem-49, after the outage).** Detection finished (55703731-39 released). `arctic_llm_arm_select_r1.py SHEET_DIR 2`
+      (now takes the round; seed 20261218): 300 frames, 1,073 boxes (round 1 had 2,085), 11 sheets. Pass 1: 533 Animal, 484 Uncertain, 56 FP.
+      Pass 2: 7 Animal, 129 Context, 288 FP, 60 Uncertain. Pass 3: 544 context tiles plus 2 flock frames. `flocks.csv` (new, read by
+      `arctic_llm_arm_labels.py`) holds one verdict per flock: fl103_L 185648 = 73 geese on tundra (Aves); fl101_L 005218 = 52 "candidates" that
+      a 500 px zoom showed to be angular brash ice (set Uncertain, so dropped rather than trained as background). Labels: **465 Animal
+      (221 Aves, 117 Phocidae, 90 beluga, 37 Mammalia), 362 FalsePositive, 246 Uncertain.** New this round: beluga groups with calm "footprints"
+      in sun glint (fl101_L), clearly identified belugas on Nikon 208/209, possible whales with spray on Nikon 208_104 (left Mammalia), gulls
+      in flight at ~30 px (fl103_L). Whitecap flecks on green water remain Uncertain, as in round 1.
+      Tiles: train 218 animal / 187 hard-neg / 241 water (368 boxes); val 90 / 98 / 92 (96 boxes). `round_2/cumulative` = rounds 0-2
+      (train 907 boxes, val 129). Jobs 55958741 (r2 fine-tune from e2bc547c) and 55958742 (r1 ckpt score-only on the new val, because val
+      grew 33 -> 129 boxes and r1's own numbers are not comparable).
   - Tiles (`scripts/arctic_llm_arm_tiles.py`, 1000 px, split 80/20 by frame): train 24 animal windows (41 boxes), 1,023 ice hard-negative, 554 water; val 3 animal windows (3 boxes), 192 hard-negative, 107 water. Three val animals means arm-D val recall is not a result; the readouts are ice false positives per val negative tile, Gulf val pooled recall/precision (forgetting), and later the human test set.
   - Fine-tune (`scripts/arctic_finetune_detector.py`, `slurm/arctic_finetune_detector.sh`): e2bc547c, 8 epochs, SGD lr 0.002 cosine, bf16, clip 1.0, positives x10 per epoch, plus 2,000 fresh Gulf train tiles per epoch; scored at epoch 0 and every epoch on Arctic val, Arctic val negatives and a fixed 2,000-tile Gulf val sample; pooled @0.65, IoU 0.3. Checkpoint and history JSON in `arctic/experiments/llm_arm/round_0/checkpoints/`.
 

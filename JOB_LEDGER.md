@@ -4617,3 +4617,21 @@ Result: COMPLETED (55903877 1 h 14 min, 55903878 51 min). Checkpoints
 Next: Gulf gate sweep 55903885 (afterok both) -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/gulf_gate_sweep_nowater.csv
   (e2bc547c, r1, arctic_only rescored alongside nowater_r1, nowater_arctic_only). Compare with r1 / arctic_only on Gulf AP, Gulf recall at matched precision
   (not recall@0.65), and FP per Arctic val-negative tile. Seed noise ~1 point recall, <=0.001 AP.
+
+## 55958741 — 2026-12-18 — slurm/arctic_finetune_detector.sh (arctic_ft, arm-D-llm round 2) — SUBMITTED
+Session: boem-49
+Why: [arctic] Arm D round 2 (Ben 2026-12-14 "go", resumed after the outage 2026-12-18). 300 frames drawn at random (seed 20261218) from held-in frames
+  with an r1 (arm-D-llm-r1_7fcade73) box >=0.65, excluding round 0/1 frames and the test flights; all 1,073 r1 boxes >=0.30 in them LLM-reviewed in
+  3 passes (session boem-49): 465 Animal (221 Aves incl. a 73-goose tundra flock, 117 Phocidae, 90 beluga, 37 Mammalia), 362 FalsePositive, 246 Uncertain.
+  A 52-candidate "flock" on fl101_L turned out to be brash ice; all set Uncertain (dropped), not FP. Tiles: train 218 animal / 187 hard-neg / 241 water
+  (368 boxes), val 90 / 98 / 92 (96 boxes). Same recipe as r1 55691664: init e2bc547c, 8 epochs, data = rounds 0-2
+  (/blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/cumulative: train 907 boxes, val 129 boxes). Comet tag arm-D-llm-r2 (key invalid, expect no Comet log).
+  NOTE val grew 33 -> 129 boxes, so compare r2 with 55958742 (r1 ckpt on this val), not with r1's own numbers.
+Result:
+Next: Arctic val recall/precision and FP per negative tile vs 55958742; Gulf AP (not recall@0.65, see 55884052). Real test = LS 226.
+
+## 55958742 — 2026-12-18 — slurm/arctic_finetune_detector.sh --epochs 0 (arctic_score, r1 ckpt on rounds 0-2 val) — SUBMITTED
+Session: boem-49
+Why: [arctic] Score-only baseline for 55958741: arm-D-llm-r1_7fcade73 on round_2/cumulative val (129 LLM boxes; 96 from round-2 frames r1 never trained on).
+Result:
+Next: compare with 55958741 epoch 8.

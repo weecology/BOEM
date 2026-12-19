@@ -4627,11 +4627,23 @@ Why: [arctic] Arm D round 2 (Ben 2026-12-14 "go", resumed after the outage 2026-
   (368 boxes), val 90 / 98 / 92 (96 boxes). Same recipe as r1 55691664: init e2bc547c, 8 epochs, data = rounds 0-2
   (/blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/cumulative: train 907 boxes, val 129 boxes). Comet tag arm-D-llm-r2 (key invalid, expect no Comet log).
   NOTE val grew 33 -> 129 boxes, so compare r2 with 55958742 (r1 ckpt on this val), not with r1's own numbers.
-Result:
-Next: Arctic val recall/precision and FP per negative tile vs 55958742; Gulf AP (not recall@0.65, see 55884052). Real test = LS 226.
+Result: COMPLETED 2026-12-18 23:12 (1 h 55 min). Checkpoint /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/cumulative/checkpoints/arm-D-llm-r2_a2b07379.ckpt
+  (+ .json history; numbers from ~/logs/arctic_ft_55958741.out, no score CSV, no Comet). VALIDATION only, LLM-labelled rounds 0-2 val
+  (129 boxes, 876 tiles, 754 empty), pooled @0.65, IoU 0.3:
+    model               recall        precision  FP/empty tile  Gulf recall@0.65 / prec
+    e2bc547c (epoch 0)  0.442 (57)    0.273      0.199          0.708 / 0.987
+    r1 (55958742)       0.566 (73)    0.598      0.064          0.754 / 0.981
+    r2 epoch 8          0.705 (91)    0.740      0.042          0.754 / 0.978
+  Arctic val recall plateaus from epoch 2 (0.65-0.71 across epochs 2-8, +-1 box = 0.8 points).
+  Caveats: labels are Claude's, not human (gains may be fitting the reviewer: the distillation-vs-overfitting question needs LS 226).
+  Val frames are disjoint from train frames (0 shared) but every val flight is also a train flight (18/18), so this is in-distribution.
+  96 of the 129 val boxes come from round-2 frames that were SELECTED from r1's own >=0.65 boxes, which favours r1's recall here, not r2's.
+  Single seed (r1 seed noise on Gulf ~1.3 points; Arctic seed noise unmeasured). Gulf recall@0.65 is score inflation (55884052), not evidence.
+Next: Gulf AP for r2 via slurm/arctic_gulf_gate_sweep.sh (not yet submitted). Score e2bc547c / r1 / r2 on LS 226 once it has positives (3 animal frames now).
 
 ## 55958742 — 2026-12-18 — slurm/arctic_finetune_detector.sh --epochs 0 (arctic_score, r1 ckpt on rounds 0-2 val) — SUBMITTED
 Session: boem-49
 Why: [arctic] Score-only baseline for 55958741: arm-D-llm-r1_7fcade73 on round_2/cumulative val (129 LLM boxes; 96 from round-2 frames r1 never trained on).
-Result:
-Next: compare with 55958741 epoch 8.
+Result: COMPLETED 2026-12-18 21:24 (6 min). r1 (arm-D-llm-r1_7fcade73) on rounds 0-2 val, pooled @0.65 IoU 0.3: recall 0.566 (73/129), precision 0.598,
+  FP per empty tile 0.064 (48/754); Gulf recall 0.754, precision 0.981. Log ~/logs/arctic_ft_55958742.out. Table in the 55958741 entry.
+Next: none; baseline for 55958741.

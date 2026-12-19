@@ -4671,7 +4671,12 @@ Why: [arctic] Ben 2026-12-19, after judging most r2 >0.9 boxes to be ice: keep a
   seed 20261219), one random 1000 px grid tile each: 2,000 train / 500 val, all empty. Out /blue/ewhite/b.weinstein/BOEM/arctic/experiments/empty_arm/round_0.
   56037159 (afterok): same recipe as arm D r2 (init e2bc547c, 8 epochs, lr 0.002, 2,000 Gulf tiles/epoch, default seed); --pos-repeat moot (no positives).
   Its Arctic val is FP per random empty tile only, not recall; Gulf val is the forgetting check.
-Result: pending.
+Result: COMPLETED 2026-12-19. 56037158 tiling 48 min (2,000/500 tiles over all 23 held-in flights). 56037159 fine-tune 55 min, checkpoint
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/empty_arm/round_0/checkpoints/arm-E-empty_c30c8ef2.ckpt (no Comet: key invalid).
+  VALIDATION, pooled @0.65 IoU 0.3: e2bc547c (epoch 0) -> arm E epoch 8: FP per random empty Arctic tile 0.004 (2/500) -> 0.002 (1/500);
+  Gulf recall 0.708 -> 0.736, precision 0.987 -> 0.983 (Gulf-replay score inflation, as in 55884052, not evidence).
+  KEY: the base model already makes almost no FPs on random tiles (2/500), so random empties carry almost no training signal. The ice FPs
+  (arm D: 0.167-0.232 FP per hard-neg tile) sit in the rare ice-heavy tiles that uniform sampling seldom draws. Expect arm E ~= e2bc547c on LS 226.
 Next: score e2bc547c, arm-D r2 and arm E on the labelled LS 226 frames (recall + FP/frame, per camera group). Pull LS 226 only with lead_time code.
   LS 226 live 2026-12-19 (read-only): 514/1,500 labelled, only 5 frames with boxes (280 boxes, so flocks dominate). FP per empty frame (509) will be
   solid; recall rests on 5 frames, so it can show a large loss but not a small one.

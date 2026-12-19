@@ -4653,5 +4653,8 @@ Session: boem-16
 Why: [arctic] Ben asked to see a sample of r2 (arm-D-llm-r2_a2b07379) predictions with score >0.9. No r2 full-frame predictions existed. 108 frames
   (<=5 per flight, seed 20261219) from held-in flights with an r1 box >=0.65, excluding all 900 rounds 0-2 train/val source frames. Frames are r1-selected,
   so this shows what r2 says on likely-animal frames, not a random sample. Out /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/r2_sample/r2_sample.csv.
-Result: pending.
-Next: render boxes >0.9 as a gallery for Ben.
+Result: COMPLETED 2026-12-19 (minutes). 99/108 frames have a box >=0.30; 76 boxes >0.9 in 51 frames (r2_above_0.9.csv + 3 contact sheets
+  r2_above_0.9_sheet{1,2,3}.jpg in the same dir). By eye (Claude, not human): most are belugas, seals on ice, walrus on sand, swimming birds;
+  likely FPs include 2 dark tundra ponds (NIKON_205, 0.988/0.969, same object in 2 frames), a faint shadow on ice (fl104_L 0.977) and small
+  dark blobs in black water (fl104_L/C ~0.91-0.94). In bird flocks r2 boxes one bird >0.9 and not its neighbours.
+Next: Ben's call; human labels on LS 226 still needed to settle r2 precision.

@@ -4647,3 +4647,11 @@ Why: [arctic] Score-only baseline for 55958741: arm-D-llm-r1_7fcade73 on round_2
 Result: COMPLETED 2026-12-18 21:24 (6 min). r1 (arm-D-llm-r1_7fcade73) on rounds 0-2 val, pooled @0.65 IoU 0.3: recall 0.566 (73/129), precision 0.598,
   FP per empty tile 0.064 (48/754); Gulf recall 0.754, precision 0.981. Log ~/logs/arctic_ft_55958742.out. Table in the 55958741 entry.
 Next: none; baseline for 55958741.
+
+## 56034428 — 2026-12-19 — slurm/arctic_detect.sh (arctic_det, r2 sample for visual check) — SUBMITTED
+Session: boem-16
+Why: [arctic] Ben asked to see a sample of r2 (arm-D-llm-r2_a2b07379) predictions with score >0.9. No r2 full-frame predictions existed. 108 frames
+  (<=5 per flight, seed 20261219) from held-in flights with an r1 box >=0.65, excluding all 900 rounds 0-2 train/val source frames. Frames are r1-selected,
+  so this shows what r2 says on likely-animal frames, not a random sample. Out /blue/ewhite/b.weinstein/BOEM/arctic/experiments/llm_arm/round_2/r2_sample/r2_sample.csv.
+Result: pending.
+Next: render boxes >0.9 as a gallery for Ben.

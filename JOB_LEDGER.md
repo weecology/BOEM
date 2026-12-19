@@ -4559,7 +4559,8 @@ Next: table Gulf recall@0.65 / AP for e2bc547c, r0, r1, r1-seed2, arctic-only, g
 Session: boem-2b
 Why: [arctic] The last 9 of the 23 flights in arm-D round-2 detection (see the 55703715-55703739 entry) stayed on JobHeldUser after the
   boem-d4 watcher died in the outage. Ben 2026-12-18: "restart those runs". The 4 GPUs were free within seconds; 5 jobs still queued for resources.
-Result:
+Result: all 9 COMPLETED 2026-12-18 (longest 55703731 fl104_R, 3 h 05 min). All 23 round_2/predictions/<flight>.csv exist, and each covers the same frames as
+  its round-1 counterpart. Round-2 detection is complete.
 Next: when all 23 predictions/<flight>.csv exist, select 300 new held-in frames with an r1 box >=0.65 for 3-pass LLM review, then fine-tune r2.
 
 ## 55884052 — 2026-12-18 — slurm/arctic_gulf_gate_sweep.sh (arctic_sweep: diagnostic checkpoints on Gulf val)

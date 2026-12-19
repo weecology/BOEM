@@ -4661,3 +4661,15 @@ Result: COMPLETED 2026-12-19 (minutes). 99/108 frames have a box >=0.30; 76 boxe
   like animals. Claude's by-eye read above overcalled animals, and the arm-D training labels came from the same kind of Claude review, so the
   ice-as-animal error is likely baked into rounds 0-2 labels too.
 Next: Ben to return to this shortly. Human labels on LS 226 still needed to settle r2 precision.
+
+## 56037158 + 56037159 — 2026-12-19 — arm E (random empties): tiling (sbatch --wrap, CPU) + slurm/arctic_finetune_detector.sh (arctic_ft, arm-E-empty) — SUBMITTED
+Session: boem-16
+Why: [arctic] Ben 2026-12-19, after judging most r2 >0.9 boxes to be ice: keep an automated role, but without LLM labels. Arm E = start from the
+  marine detector e2bc547c and fine-tune on Arctic tiles drawn at random and labelled empty with no review (animals are rare, so a random tile is almost
+  surely empty), plus the usual Gulf replay. Question: does this cut ice false positives without cutting recall? Judged on LS 226 (human, test flights).
+  56037158: scripts/arctic_empty_arm.py (branch arctic-bowhead) draws 2,500 frames uniformly from the 106,826 held-in frames (test flights excluded,
+  seed 20261219), one random 1000 px grid tile each: 2,000 train / 500 val, all empty. Out /blue/ewhite/b.weinstein/BOEM/arctic/experiments/empty_arm/round_0.
+  56037159 (afterok): same recipe as arm D r2 (init e2bc547c, 8 epochs, lr 0.002, 2,000 Gulf tiles/epoch, default seed); --pos-repeat moot (no positives).
+  Its Arctic val is FP per random empty tile only, not recall; Gulf val is the forgetting check.
+Result: pending.
+Next: score e2bc547c, arm-D r2 and arm E on the labelled LS 226 frames (recall + FP/frame, per camera group). Pull LS 226 only with lead_time code.

@@ -82,7 +82,7 @@ def main() -> None:
     cmd, snapshot, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     frames, gt = ground_truth(snapshot)
     if cmd == "frames":
-        frames.to_csv(out, index=False)
+        frames.assign(image_path=frames.frame)[["image_path", "flight", "group"]].to_csv(out, index=False)  # arctic_detect.py reads full paths
         print(f"{len(frames)} frames, {gt.image_path.nunique()} with boxes, {len(gt)} boxes -> {out}")
         return
     res = []

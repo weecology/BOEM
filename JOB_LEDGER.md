@@ -4720,3 +4720,12 @@ Result: COMPLETED 2026-12-20. Tiling 56154694 8 min; fine-tunes 56154695/97/99 3
 Next: before any deletion, look at fl102_C 230542 (what every fine-tune loses) and decide whether a 1-in-4 frame loss is acceptable;
   get more positive test frames (LS 226 is 986 frames from done). Then a held-in screening pass with the chosen model (arm A or a
   merged human-arm model). Continue arms A-C to 50 frames as labels arrive (same scripts; re-snapshot, rebuild labels, retrain).
+
+## 56165775-56165781 — 2026-12-20 — Arctic arms A/B/C round 0, frozen backbone (FPN + heads only) + LS 226 scoring — SUBMITTED
+Session: boem-24
+Why: [arctic] Ben 2026-12-20: how much does freezing matter? Rounds 56154695/97/99 were full fine-tunes (all ~320M params incl. the
+  DINOv3 ViT-L backbone, 303M). Same data, recipe and seed, plus --freeze-backbone (branch arctic-bowhead 75a43a1): backbone.model frozen,
+  FPN + heads (~16.7M) trained. Question: does ice suppression hold while the lost KAMERA animal frame (fl102_C 230542) comes back?
+  56165775/77/79 fine-tune (tags arm-{A,B,C}-human-r0-frozen); 56165776/78/80 detect on the 514 labelled LS 226 frames; 56165781 scores
+  all nine models -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261220_scores_frozen.csv.
+Next: compare frozen vs full per arm on FP/frame, flagged empties and positive frames kept (gate 0.65 and 0.30).

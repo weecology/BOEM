@@ -4721,7 +4721,7 @@ Next: before any deletion, look at fl102_C 230542 (what every fine-tune loses) a
   get more positive test frames (LS 226 is 986 frames from done). Then a held-in screening pass with the chosen model (arm A or a
   merged human-arm model). Continue arms A-C to 50 frames as labels arrive (same scripts; re-snapshot, rebuild labels, retrain).
 
-## 56165775-56165781 — 2026-12-20 — Arctic arms A/B/C round 0, frozen backbone (FPN + heads only) + LS 226 scoring — SUBMITTED
+## 56165775-56165781 — 2026-12-20 — Arctic arms A/B/C round 0, frozen backbone (FPN + heads only) + LS 226 scoring — COMPLETED
 Session: boem-24
 Why: [arctic] Ben 2026-12-20: how much does freezing matter? Rounds 56154695/97/99 were full fine-tunes (all ~320M params incl. the
   DINOv3 ViT-L backbone, 303M). Same data, recipe and seed, plus --freeze-backbone (branch arctic-bowhead 75a43a1): backbone.model frozen,
@@ -4729,3 +4729,19 @@ Why: [arctic] Ben 2026-12-20: how much does freezing matter? Rounds 56154695/97/
   56165775/77/79 fine-tune (tags arm-{A,B,C}-human-r0-frozen); 56165776/78/80 detect on the 514 labelled LS 226 frames; 56165781 scores
   all nine models -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261220_scores_frozen.csv.
 Next: compare frozen vs full per arm on FP/frame, flagged empties and positive frames kept (gate 0.65 and 0.30).
+Result: COMPLETED 2026-12-20. Fine-tunes 29-34 min (16,687,661 trainable params), detect 17 min each, score 22 s.
+  ckpts arms/round_0/<arm>/checkpoints/arm-{A,B,C}-human-r0-frozen_*.ckpt. Scores ls226_20261220_scores_frozen.csv (all nine models).
+  LS 226 (human; 509 empty frames; "frames kept" = of the 4 KAMERA animal frames, flock excluded), IoU 0.3:
+    gate 0.65  full A/B/C:   TP 4/7/5   FP/frame 0.029/0.189/0.146  empties flagged 2.6/10.4/8.3%   frames 3/3/3
+               frozen A/B/C: TP 5/5/5   FP/frame 0.128/0.387/0.233  empties flagged 9.8/21.6/13.9%  frames 2/3/2
+    gate 0.30  full A/B/C:   TP 7/10/10 empties flagged 9.2/30.3/20.0%  frames 3/3/3
+               frozen A/B/C: TP 10/12/7 empties flagged 44.0/56.0/47.3% frames 4/4/3
+    reference e2bc547c: 0.65 -> TP 9, 38.5%, 4/4; 0.30 -> TP 12, 74.9%, 4/4. arm D r2 @0.30 -> 21.2%, 4/4.
+  Gulf val @0.65 (validation): frozen recall 0.627/0.677/0.678, precision 0.991-0.993 (full: 0.720-0.724 / 0.985) -> frozen heads
+  deflate scores; AP not measured, so not evidence of forgetting.
+  Read: freezing does not help at the 0.65 gate: less ice suppression (2-4x more flagged empties than full) and no animal frame back.
+  It is a milder shift of the same kind; at 0.30 the frozen arms keep all 4 animal frames but flag 44-56% of empties. Best "lose no
+  animal frame" point so far is arm D r2 @0.30 (79% of empties deletable); best deletion is full arm A @0.65 (97%, loses 1 of 4 frames).
+  Caveats: one seed; frozen arms used the full fine-tune's lr 0.002 (head-only often wants more); recall rests on 4 frames.
+Next: keep full fine-tuning for these arms. Grow positives (LS 226 + re-check the 14 arm-A "FP" frames, several look like animals,
+  see artifact RTa9yFpq2DFv619d7WpAjh) before choosing a deletion screen.

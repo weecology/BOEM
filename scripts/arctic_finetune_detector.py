@@ -109,6 +109,7 @@ def main() -> None:
     p.add_argument("--gulf-val", type=int, default=2000, help="fixed Gulf validation tiles for forgetting")
     p.add_argument("--seed", type=int, default=20261212, help="shuffling, Gulf replay sample and flips; vary for replicates")
     p.add_argument("--pos-repeat", type=int, default=10, help="times each Arctic tile with labels appears per epoch")
+    p.add_argument("--freeze-backbone", action="store_true", help="freeze backbone.model (DINOv3 ViT); train FPN + heads only")
     args = p.parse_args()
     random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -131,7 +132,10 @@ def main() -> None:
     if args.epochs == 0:  # score-only: a checkpoint on another arm's val set
         return
 
+    if args.freeze_backbone:
+        model.backbone.model.requires_grad_(False)
     params = [q for q in model.parameters() if q.requires_grad]
+    print(f"trainable parameters: {sum(q.numel() for q in params):,}", flush=True)
     opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=1e-4)
     arctic_epoch = arctic_train + [t for t in arctic_train if len(t[1])] * (args.pos_repeat - 1)
     steps = args.epochs * math.ceil((len(arctic_epoch) + args.gulf_per_epoch) / args.batch)

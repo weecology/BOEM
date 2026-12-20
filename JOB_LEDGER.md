@@ -4681,7 +4681,7 @@ Next: score e2bc547c, arm-D r2 and arm E on the labelled LS 226 frames (recall +
   LS 226 live 2026-12-19 (read-only): 514/1,500 labelled, only 5 frames with boxes (280 boxes, so flocks dominate). FP per empty frame (509) will be
   solid; recall rests on 5 frames, so it can show a large loss but not a small one.
 
-## 56154694-56154703 — 2026-12-20 — Arctic human arms A/B/C round 0 (partial labels) + LS 226 scoring of all arms — SUBMITTED
+## 56154694-56154703 — 2026-12-20 — Arctic human arms A/B/C round 0 (partial labels) + LS 226 scoring of all arms — COMPLETED (detection rerun as 56162960-65)
 Session: boem-24
 Why: [arctic] Ben 2026-12-20: don't wait for 50 frames per arm; train now on what LS 227 has (A 20/50, B 32/50, C 28/50 labelled)
   and get the first LS 226 scores for every arm, to see how far false positives and the number of kept (flagged) frames drop.
@@ -4698,3 +4698,25 @@ Why: [arctic] Ben 2026-12-20: don't wait for 50 frames per arm; train now on wha
   FP/frame 1.28, empty frames flagged 38.5% (KAMERA center 42.7%, oblique 48.1%, Nikon 13.3%).
 Next: compare FP/frame and flagged_empty per arm vs e2bc547c, with KAMERA recall (15 GT) as the guard. Recall rests on 4 KAMERA frames and one
   Nikon flock, so it can show only a large loss. Then decide the screening model for Phase 5 (held-in full pass needed before any deletion).
+Result: COMPLETED 2026-12-20. Tiling 56154694 8 min; fine-tunes 56154695/97/99 35-45 min, ckpts arms/round_0/<arm>/checkpoints/arm-{A,B,C}-human-r0_
+  {f1b8ef42,f7569be2,bd4acdc8}.ckpt. Tiles (animal/hard-neg/water): A 2/228/110, B 1/225/123 (B's only animal frame hashed to val, so B trained on
+  no animals), C 0/234/115. Gulf val @0.65 (forgetting): 0.708 -> 0.720-0.724, precision 0.985-0.986 (replay inflation; no forgetting).
+  Detection 56154696/98/00/01/02 FAILED in <1 min (my bug: frames CSV had basenames in image_path; fixed eaa8d12), rerun 56162960-64 (17 min each),
+  score 56162965. Scores: /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261220_scores.csv.
+  ZERO-SHOT-STYLE HUMAN TEST (LS 226, 514 frames, 509 empty, 5 with animals, 280 GT), pooled IoU 0.3, gate 0.65:
+    model        TP/280  FP/frame  empty frames flagged  positive frames kept
+    e2bc547c       9      1.280        38.5%               4/5
+    arm D r2       7      0.181        14.5%               3/5
+    arm E          7      0.130         7.7%               3/5
+    arm A r0       4      0.029         2.6%               3/5
+    arm B r0       7      0.189        10.4%               3/5
+    arm C r0       5      0.146         8.3%               3/5
+  The 265-bird Nikon flock (~15 px) is 0 TP for every model at every gate, so box recall = KAMERA only (15 GT in 4 frames). Every fine-tune
+  loses one KAMERA animal frame: A/B/C/E drop fl102_C 230542 (1 animal, base 0.77); D drops fl102_C 201350 instead. At gate 0.30 the
+  picture is the same (A flags 9.2% of empties, base 74.9%).
+  Read: all arms cut ice FPs 7-44x. Arm A (20 frames of top-confidence ice, 2 animals) is the strongest screen: deletes 97% of empty
+  frames vs 62% for the base, at the same frame recall as the other arms, but finds fewer boxes (4 vs 7). My 12-19 forecast that arm E
+  would ~= e2bc547c on LS 226 was wrong: random empties cut flagged empties 38.5% -> 7.7%. Recall rests on 4 frames: one frame = 25 points.
+Next: before any deletion, look at fl102_C 230542 (what every fine-tune loses) and decide whether a 1-in-4 frame loss is acceptable;
+  get more positive test frames (LS 226 is 986 frames from done). Then a held-in screening pass with the chosen model (arm A or a
+  merged human-arm model). Continue arms A-C to 50 frames as labels arrive (same scripts; re-snapshot, rebuild labels, retrain).

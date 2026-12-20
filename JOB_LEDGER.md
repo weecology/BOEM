@@ -4680,3 +4680,21 @@ Result: COMPLETED 2026-12-19. 56037158 tiling 48 min (2,000/500 tiles over all 2
 Next: score e2bc547c, arm-D r2 and arm E on the labelled LS 226 frames (recall + FP/frame, per camera group). Pull LS 226 only with lead_time code.
   LS 226 live 2026-12-19 (read-only): 514/1,500 labelled, only 5 frames with boxes (280 boxes, so flocks dominate). FP per empty frame (509) will be
   solid; recall rests on 5 frames, so it can show a large loss but not a small one.
+
+## 56154694-56154703 — 2026-12-20 — Arctic human arms A/B/C round 0 (partial labels) + LS 226 scoring of all arms — SUBMITTED
+Session: boem-24
+Why: [arctic] Ben 2026-12-20: don't wait for 50 frames per arm; train now on what LS 227 has (A 20/50, B 32/50, C 28/50 labelled)
+  and get the first LS 226 scores for every arm, to see how far false positives and the number of kept (flagged) frames drop.
+  Snapshot (no tasks deleted, annotation ongoing): arctic_experiments/ls_snapshots/ls22{6,7}_20261220_130947.json (branch arctic-bowhead a728018).
+  Labels: scripts/arctic_arms_labels.py -> arctic/experiments/arms/round_0/<arm>/labels.csv (+ timing.csv with lead_time). Human Object = Animal;
+  zero-shot proposals >= 0.30 with no human match (IoU < 0.1) = FalsePositive. A: 2 animals / 322 FP; B: 3 / 324; C: 0 / 342. Only 5 animal boxes in all.
+  56154694 tiling (CPU, scripts/arctic_llm_arm_tiles.py per arm dir). 56154695/97/99 fine-tune A/B/C (slurm/arctic_finetune_detector.sh,
+  tags arm-{A,B,C}-human-r0; same recipe as arm D r2 / arm E: init e2bc547c, 8 epochs, lr 0.002, 2,000 Gulf tiles/epoch).
+  56154696/98/00 detect A/B/C on the 514 labelled LS 226 frames; 56154701 arm-D r2, 56154702 arm E (scripts/arctic_detect.py, floor 0.30).
+  e2bc547c baseline = zero-shot caches on the test flights (same detector call). 56154703 scores all six (scripts/arctic_score_test.py):
+  pooled TP/GT IoU 0.3 at gates 0.30/0.50/0.65 per camera group, FP per frame, share of empty frames still flagged.
+  Out /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261220_scores.csv.
+  Baseline already computed (CPU, smoke.csv), e2bc547c @0.65: recall 9/280 (KAMERA 9/15; Nikon flock 0/265, ~15 px birds, one box in the frame),
+  FP/frame 1.28, empty frames flagged 38.5% (KAMERA center 42.7%, oblique 48.1%, Nikon 13.3%).
+Next: compare FP/frame and flagged_empty per arm vs e2bc547c, with KAMERA recall (15 GT) as the guard. Recall rests on 4 KAMERA frames and one
+  Nikon flock, so it can show only a large loss. Then decide the screening model for Phase 5 (held-in full pass needed before any deletion).

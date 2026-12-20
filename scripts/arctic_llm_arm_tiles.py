@@ -7,6 +7,7 @@ A tile touching any Uncertain box is dropped, because an unlabeled animal in a t
 teaches the detector to suppress it. Frames are split 80/20 train/val by a hash of the file name.
 
     uv run python scripts/arctic_llm_arm_tiles.py ROUND    # round_0, round_1, ...
+    uv run python scripts/arctic_llm_arm_tiles.py /abs/dir # human arms: arms/round_k/<arm>
 
 Writes tiles/, train.csv and val.csv under arctic/experiments/llm_arm/ROUND/, in the Gulf crops
 CSV layout (image_path, xmin, ymin, xmax, ymax, label, empty_image; empties as 0,0,0,0).
@@ -20,7 +21,7 @@ import pandas as pd
 from PIL import Image
 
 ARCTIC = Path("/blue/ewhite/b.weinstein/BOEM/arctic")
-R = ARCTIC / "experiments" / "llm_arm" / sys.argv[1]
+R = Path(sys.argv[1]) if "/" in sys.argv[1] else ARCTIC / "experiments" / "llm_arm" / sys.argv[1]  # round name, or any dir with labels.csv
 T, SEED = 1000, 20261212
 
 

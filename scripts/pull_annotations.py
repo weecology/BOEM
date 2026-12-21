@@ -20,6 +20,7 @@ Usage:
     uv run python scripts/pull_annotations.py pull [--instances review]
     uv run python scripts/pull_annotations.py review <manifest.json>
     uv run python scripts/pull_annotations.py delete <manifest.json> [--dry-run]
+    uv run python scripts/pull_annotations.py --site arctic status    # NOAA Bowhead projects, annotations_backup_arctic/
 """
 
 import argparse
@@ -45,17 +46,36 @@ from src.label_studio import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = REPO_ROOT / "boem_conf" / "annotation" / "label_studio.yaml"
 BACKUP_SCRIPT = REPO_ROOT / "scripts" / "backup_annotations.py"
-TAXONOMY_PATH = REPO_ROOT / "transformed_taxonomy.json"
-SOURCE = Path("/blue/ewhite/b.weinstein/BOEM/annotations")
+GULF_CONFIG = REPO_ROOT / "boem_conf" / "annotation" / "label_studio.yaml"
+# --site picks the Label Studio projects, where CSVs land, and the backup dir. Arctic projects live in
+# arctic_config.yaml (annotation.label_studio); the server URL is shared with the Gulf.
+SITES = {
+    "gulf": dict(config=GULF_CONFIG, key=None, taxonomy=REPO_ROOT / "transformed_taxonomy.json",
+                 source=Path("/blue/ewhite/b.weinstein/BOEM/annotations"), backup="annotations_backup"),
+    "arctic": dict(config=REPO_ROOT / "boem_conf" / "arctic_config.yaml", key="annotation", taxonomy=REPO_ROOT / "arctic_taxonomy.json",
+                   source=Path("/blue/ewhite/b.weinstein/BOEM/arctic/annotations"), backup="annotations_backup_arctic"),
+}
+_pre = argparse.ArgumentParser(add_help=False)
+_pre.add_argument("--site", choices=list(SITES), default="gulf")
+SITE = SITES[_pre.parse_known_args()[0].site]  # module constants below depend on it, so parse it first
+TAXONOMY_PATH = SITE["taxonomy"]
+SOURCE = SITE["source"]
 MANIFEST_DIR = SOURCE / "pulls"
-BACKUP_PREFIX = "annotations_backup"
+BACKUP_PREFIX = SITE["backup"]
+
+
+def site_cfg():
+    cfg = OmegaConf.load(SITE["config"])
+    cfg = (cfg[SITE["key"]] if SITE["key"] else cfg).label_studio
+    if "url" not in cfg:
+        cfg.url = OmegaConf.load(GULF_CONFIG).label_studio.url
+    return cfg
 
 
 def load_cfg():
     os.environ["LABEL_STUDIO_API_KEY"] = get_api_key()
-    return OmegaConf.load(CONFIG_PATH).label_studio
+    return site_cfg()
 
 
 def find_project(url: str, title: str):
@@ -122,9 +142,9 @@ def pull(args):
     MANIFEST_DIR.mkdir(exist_ok=True)
     path = MANIFEST_DIR / f"{stamp}.json"
     path.write_text(json.dumps(manifest, indent=1))
-    subprocess.run([sys.executable, str(BACKUP_SCRIPT)], check=True)
+    subprocess.run([sys.executable, str(BACKUP_SCRIPT), "--site", "arctic" if SITE is SITES["arctic"] else "gulf"], check=True)
     print(f"\nmanifest: {path}")
-    print("Next: review, commit + push annotations_backup/, then delete.")
+    print(f"Next: review, commit + push {BACKUP_PREFIX}/, then delete.")
 
 
 def taxonomy_names() -> set[str]:
@@ -207,7 +227,7 @@ def delete(args):
     if unpushed:
         print("Refusing to delete: these CSVs are not byte-identical on any pushed origin/* branch:")
         print("\n".join(f"  {p}" for p in unpushed))
-        sys.exit("Commit annotations_backup/ and push, then rerun.")
+        sys.exit(f"Commit {BACKUP_PREFIX}/ and push, then rerun.")
     print("All pulled CSVs are backed up on GitHub.")
 
     cfg = load_cfg()
@@ -239,8 +259,10 @@ def delete(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--site", choices=list(SITES), default="gulf",
+                        help="gulf (boem_conf/annotation/label_studio.yaml) or arctic (boem_conf/arctic_config.yaml)")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    all_instances = list(OmegaConf.load(CONFIG_PATH).label_studio.instances)
+    all_instances = list(site_cfg().instances)
     for name, fn in [("status", status), ("pull", pull)]:
         p = sub.add_parser(name)
         p.add_argument("--instances", nargs="+", default=all_instances)

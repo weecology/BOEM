@@ -14,6 +14,7 @@ loudly because it means an existing annotation was rewritten in place.
 Usage:
     uv run python scripts/backup_annotations.py           # sync, then commit the result
     uv run python scripts/backup_annotations.py --check   # report drift, write nothing
+    uv run python scripts/backup_annotations.py --site arctic   # NOAA Bowhead CSVs -> annotations_backup_arctic/
 """
 
 import filecmp
@@ -21,9 +22,10 @@ import shutil
 import sys
 from pathlib import Path
 
-SOURCE = Path("/blue/ewhite/b.weinstein/BOEM/annotations")
-DEST = Path(__file__).resolve().parents[1] / "annotations_backup"
-SPLITS = ("train", "validation", "review", "dolphin_review")
+ARCTIC = "--site" in sys.argv and sys.argv[sys.argv.index("--site") + 1] == "arctic"
+SOURCE = Path("/blue/ewhite/b.weinstein/BOEM/arctic/annotations" if ARCTIC else "/blue/ewhite/b.weinstein/BOEM/annotations")
+DEST = Path(__file__).resolve().parents[1] / ("annotations_backup_arctic" if ARCTIC else "annotations_backup")
+SPLITS = ("train", "validation", "review", "test") if ARCTIC else ("train", "validation", "review", "dolphin_review")
 
 
 def relative_csvs(split: str) -> set[Path]:

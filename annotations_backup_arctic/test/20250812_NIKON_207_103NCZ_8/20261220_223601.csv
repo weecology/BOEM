@@ -1,0 +1,2 @@
+image_path,xmin,ymin,xmax,ymax,label,annotator,flight_name,task_id,lead_time,annotated_at,model_det_score,model_label,model_cls_score
+20250812_NIKON_207_103NCZ_8_KBB_9639.JPG,0.0,0.0,0.0,0.0,0,"Brier Klossing b.klossing@ufl.edu, 20",20250812_NIKON_207_103NCZ_8,72786,27.297,2026-12-18T16:56:23.050053Z,,,

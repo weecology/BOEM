@@ -1,0 +1,4 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name,task_id,lead_time,annotated_at
+0.0,0.0,0.0,0.0,0,,,,20250809_NIKON_206_103NCZ_8_KBB_7780.JPG," sanacleto@ufl.edu, 24",20250809_NIKON_206_103NCZ_8,73408,14.052,2026-12-16T17:25:50.506819Z
+0.0,0.0,0.0,0.0,0,,,,20250809_NIKON_206_103NCZ_8_KBB_6967.JPG," sanacleto@ufl.edu, 24",20250809_NIKON_206_103NCZ_8,73409,48.498,2026-12-16T17:25:16.509772Z
+0.0,0.0,0.0,0.0,0,,,,20250809_NIKON_206_103NCZ_8_KBB_6751.JPG," sanacleto@ufl.edu, 24",20250809_NIKON_206_103NCZ_8,73410,37.301,2026-12-16T17:24:23.202162Z

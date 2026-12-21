@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name,task_id,lead_time,annotated_at
+0.0,0.0,0.0,0.0,0,,,,bowheads_2025_fl103_R_20250803_205936.943921_rgb.jpg," benweinstein2010@gmail.com, 2",20250803_KAMERA_fl103_R,73365,33.212,2026-12-14T20:36:34.446246Z

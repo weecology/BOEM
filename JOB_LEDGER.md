@@ -4773,6 +4773,10 @@ Next: check logs; build report with Josephson/scripts/build_report.py.
 Session: boem-00
 Why: rerun of 56484600 (seal) + 56486543 (KAMERA) after the venv fix; see 56484600 for data and script.
 Next: check logs; build report with Josephson/scripts/build_report.py.
+Result (56494787_1, KAMERA), checked 2026-12-22: COMPLETED 1h09m, exit 0:0, no Traceback. 1,526 frames; 1,498 boxes >= 0.30,
+  276 >= 0.65. Score quantiles 0.1/0.5/0.9/max = 0.32/0.44/0.75/0.98. Top labels >= 0.65: Ardea alba 50, Chelonioidea sp 36,
+  Morus bassanus 31, Megaptera novaeangliae 28, Branta canadensis 23, Halichoerus grypus 20, Phalacrocorax auritus 14.
+  Great egret / Canada goose off New England in September are implausible (known egret attractor); not yet eyeballed.
 Result (56494787_0): cancelled ~3 min in — _collect_images also globs *.tif, so 689 IR frames were in the seal pool (1,377
   images). Rerun on symlink dir /blue/ewhite/b.weinstein/BOEM/Josephson/gray_seal_rgb_only (688 rgb.jpg) as 56495251_0. Task 1 (KAMERA, 1,526) continues.
 

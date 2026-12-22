@@ -4773,3 +4773,10 @@ Next: check logs; build report with Josephson/scripts/build_report.py.
 Session: boem-00
 Why: rerun of 56484600 (seal) + 56486543 (KAMERA) after the venv fix; see 56484600 for data and script.
 Next: check logs; build report with Josephson/scripts/build_report.py.
+Result (56494787_0): cancelled ~3 min in — _collect_images also globs *.tif, so 689 IR frames were in the seal pool (1,377
+  images). Rerun on symlink dir /blue/ewhite/b.weinstein/BOEM/Josephson/gray_seal_rgb_only (688 rgb.jpg) as 56495251_0. Task 1 (KAMERA, 1,526) continues.
+
+## 56495251 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 0 (seal, RGB only, .venv) — SUBMITTED
+Session: boem-00
+Why: rerun of the seal task without IR tifs; see 56484600 / 56494787.
+Next: check logs; build report with Josephson/scripts/build_report.py.

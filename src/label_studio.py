@@ -74,7 +74,7 @@ def upload_to_label_studio(
         '    <Label value="Object" background="#D4380D"/>\n'
         '    <Label value="FalsePositive" background="#FFA39E"/>\n'
         '  </RectangleLabels>\n'
-        '  <HyperText name="location" value="$location_link"/>\n'
+        '  <HyperText name="location" value="$location_link" clickableLinks="true"/>\n'
         '  <Text name="text" value="Select Taxonomy for Classification"/>\n'
         '  <Taxonomy name="taxonomy" perRegion="true" minWidth="600px" toName="image" '
         'apiUrl="https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json" />\n'
@@ -472,7 +472,8 @@ def import_image_tasks(
             data_dict['lat'] = meta['lat']
             data_dict['lon'] = meta['lon']
             data_dict['location_link'] = (
-                f'<a href="https://www.google.com/maps?q={meta["lat"]},{meta["lon"]}" '
+                # place/@...,7z keeps the pin at regional zoom; ?q= ignores z and opens at street level.
+                f'<a href="https://www.google.com/maps/place/{meta["lat"]},{meta["lon"]}/@{meta["lat"]},{meta["lon"]},7z" '
                 f'target="_blank">\U0001F4CD {meta["lat"]:.6f}, {meta["lon"]:.6f}</a>'
             )
         else:

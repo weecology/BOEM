@@ -4759,9 +4759,17 @@ Script: copy of scripts/predict_new_camera.py with the per-image overlay loop re
 Output: /blue/ewhite/b.weinstein/BOEM/Josephson/predictions/{gray_seal,kamera_narw}/predictions.csv
 Caveat: seals hauled out on rocks/land are out of distribution (training is mostly open-water birds/mammals).
 Next: check logs, then build the PDF report (overlays drawn on CPU).
+Result (56484600), checked 2026-12-22: FAILED 50s — ModuleNotFoundError deepforest.models.dinov3; .venv-classification lacks the
+  #1473 DeepForest pin. Resubmitted both tasks on .venv as 56494787.
 
 ## 56486543 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 1 (hpg-b200, 1 GPU, 128GB, 24h) — SUBMITTED
 Session: boem-00
 Why: KAMERA half of 56484600 (see that entry): 1,526 left_view rgb.jpg from right whale flight fl022, 2026-09-12.
 Output: /blue/ewhite/b.weinstein/BOEM/Josephson/predictions/kamera_narw/predictions.csv
+Result (56486543): cancelled while pending (same venv bug); resubmitted as 56494787_1.
+Next: check logs; build report with Josephson/scripts/build_report.py.
+
+## 56494787 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 0-1 on .venv (hpg-b200, 1 GPU, 128GB, 24h) — SUBMITTED
+Session: boem-00
+Why: rerun of 56484600 (seal) + 56486543 (KAMERA) after the venv fix; see 56484600 for data and script.
 Next: check logs; build report with Josephson/scripts/build_report.py.

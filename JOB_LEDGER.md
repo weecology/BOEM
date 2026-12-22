@@ -4745,3 +4745,17 @@ Result: COMPLETED 2026-12-20. Fine-tunes 29-34 min (16,687,661 trainable params)
   Caveats: one seed; frozen arms used the full fine-tune's lr 0.002 (head-only often wants more); recall rests on 4 frames.
 Next: keep full fine-tuning for these arms. Grow positives (LS 226 + re-check the 14 arm-A "FP" frames, several look like animals,
   see artifact RTa9yFpq2DFv619d7WpAjh) before choosing a deletion screen.
+
+## 56484600 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 0 (hpg-b200, 1 GPU, 128GB, 24h) — SUBMITTED
+Session: boem-00
+Why: Beth Josephson (NOAA NEFSC) shared two Google Drive folders on 2026-12-15; Ben wants the production detector (arm 3
+e2bc547c/epoch14, floor 0.65) + flat classifier + H-CAST run on them and a plain-language PDF for her.
+Data, pulled with rclone into /blue/ewhite/b.weinstein/BOEM/Josephson/:
+  gray_seal_2026_fl003_center/ — 2026 gray seal survey, flight fl003, center camera: 688 rgb.jpg (+689 ir.tif, 689 meta.json).
+  kamera_narw_2026/ — KAMERA belly camera, opportunistic frames from right whale flight fl022 (2026-09-12): 1,526 rgb.jpg in
+  left_view only (12768x9564 Phase One iXM-GS120, ~300 m), meta.json for all three views. Array task 1 (KAMERA) submitted once its download finishes.
+Script: copy of scripts/predict_new_camera.py with the per-image overlay loop removed (CPU-only, would idle the GPU); detector
+  run down to 0.30, `in_pipeline` = score >= 0.65. No metadata lookup (zero-filled), no LS/Comet/cache writes.
+Output: /blue/ewhite/b.weinstein/BOEM/Josephson/predictions/{gray_seal,kamera_narw}/predictions.csv
+Caveat: seals hauled out on rocks/land are out of distribution (training is mostly open-water birds/mammals).
+Next: check logs, then build the PDF report (overlays drawn on CPU).

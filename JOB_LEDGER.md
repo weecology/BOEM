@@ -4759,3 +4759,9 @@ Script: copy of scripts/predict_new_camera.py with the per-image overlay loop re
 Output: /blue/ewhite/b.weinstein/BOEM/Josephson/predictions/{gray_seal,kamera_narw}/predictions.csv
 Caveat: seals hauled out on rocks/land are out of distribution (training is mostly open-water birds/mammals).
 Next: check logs, then build the PDF report (overlays drawn on CPU).
+
+## 56486543 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 1 (hpg-b200, 1 GPU, 128GB, 24h) — SUBMITTED
+Session: boem-00
+Why: KAMERA half of 56484600 (see that entry): 1,526 left_view rgb.jpg from right whale flight fl022, 2026-09-12.
+Output: /blue/ewhite/b.weinstein/BOEM/Josephson/predictions/kamera_narw/predictions.csv
+Next: check logs; build report with Josephson/scripts/build_report.py.

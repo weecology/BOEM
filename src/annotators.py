@@ -148,6 +148,7 @@ class LabelStudioAnnotator(BaseAnnotator):
             folder_name=self.cfg.annotation.label_studio.folder_name,
             preannotations=preannotations,
             species_to_genus=species_to_genus,
+            metadata_dir=self.cfg.report.metadata_dir,
         )
 
     def check_for_new_annotations(self, instance_name: str, image_dir: str) -> Optional[pd.DataFrame]:

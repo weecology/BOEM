@@ -302,6 +302,7 @@ def main() -> None:
             images_to_annotate_dir=flight_dir,
             folder_name=ls_cfg.folder_name,
             preannotations=preannotations,
+            metadata_dir=cfg.report.metadata_dir,
         )
         total_uploaded += len(image_paths)
         print(f"[{flight_name}] uploaded {len(image_paths)} images to '{review_project_name}'")

@@ -10,7 +10,7 @@ from PIL import Image
 from deepforest.utilities import read_file
 
 from src.active_learning import format_ensemble_suggestion_line
-from src.spatiotemporal_metadata import metadata_for_image
+from src.spatiotemporal_metadata import _image_stem, _TILE_SUFFIX_RE, build_capture_index
 
 
 def get_taxonomy_leaf_paths(taxonomy_path):
@@ -433,13 +433,20 @@ def import_image_tasks(
         local_image_dir (str): The local directory where the images are stored.
         predictions (dict, optional): Dictionary of predictions with image basename as keys. Defaults to None.
         metadata_dir (str, optional): Directory of flight `*_captures.csv` files. When set,
-            each task's data is annotated with lat/lon and a Google Maps link.
+            each task's data is annotated with lat/lon and a Google Maps link, matched on
+            the frame Basename (tile suffix stripped for crops).
 
     Returns:
         None
     """
     tasks = []
-    flight_metadata_cache = {}
+    # Index by frame Basename across all captures CSVs: crop/tile tasks have no flight
+    # parent dir, so a per-flight CSV lookup leaves them "Location unavailable".
+    stems = {_image_stem(i) for i in image_names}
+    capture_index = (
+        build_capture_index(metadata_dir, stems | {_TILE_SUFFIX_RE.sub("", s) for s in stems})
+        if metadata_dir is not None else {}
+    )
     for image_name in image_names:
         print(f"Importing {image_name} into Label Studio")
         basename = os.path.basename(image_name)
@@ -459,10 +466,8 @@ def import_image_tasks(
             'image_relative_path': relative_path,
         }
 
-        meta = (
-            metadata_for_image(image_name, metadata_dir, flight_name, cache=flight_metadata_cache)
-            if metadata_dir is not None else None
-        )
+        stem = _image_stem(image_name)
+        meta = capture_index.get(stem) or capture_index.get(_TILE_SUFFIX_RE.sub("", stem))
         if meta is not None:
             data_dict['lat'] = meta['lat']
             data_dict['lon'] = meta['lon']

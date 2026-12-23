@@ -4793,3 +4793,9 @@ Result (56495251_0): cancelled at 1h53m. Stuck ~40 min at 0% GPU in H-CAST: hier
 Session: boem-00
 Why: rerun of 56495251 without H-CAST; see 56484600.
 Next: check logs; build report with Josephson/scripts/build_report.py.
+Result (56507350_0): cancelled while pending — hpg-b200 queue estimated start 2026-12-24 09:00. Moved to hpg-rtx6000 (64GB, 8h) as 56527671_0.
+
+## 56527671 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 0 (seal, RGB only, --no-hcast, hpg-rtx6000 64GB 8h) — SUBMITTED
+Session: boem-00
+Why: same as 56507350, on the partition that starts first (est. 2026-12-23 10:09). See 56484600.
+Next: check logs; eyeball seal boxes per score band; finish report (Josephson/scripts/build_report.py, cut 0.40, species in appendix).

@@ -4846,6 +4846,12 @@ Why: [arctic] Round 1 picks frames with each arm's own round-0 model (Ben 2026-1
   56602586 (CPU) scripts/arctic_arms.py --round 1 (arctic-bowhead 1e665d1) -> arms/round_1/selection.csv + B_random_frames.csv;
   56602587 B n50 detector on B's 50 frames (pre-fill only).
 Next: check the selection (A should no longer be top-confidence ice), then `arctic_arms.py --round 1 --upload` to LS 227.
+Status 2026-12-23 23:50 UTC: BLOCKED, ewhite /blue group quota full (58T/58T; was 51.7T on 12-22; b.weinstein 26.36T, rest other members).
+  13 of 46 COMPLETED; 56602441/42/43/46/47 (A: fl103_C/L/R, fl104_C/L) FAILED 4-6 h in with OSError 122 Disk quota exceeded (~16:00-17:22 UTC).
+  Their partial CSVs are clean (whole 200-frame chunks: fl103_C 7600/9646, fl103_L 7600/9645, fl103_R 9600/9646, fl104_C 8600/10092,
+  fl104_L 6400/10092) and resume. All 35 pending Arctic jobs HELD (scontrol hold): 56602451-79, 56602586/87, 56605456-59.
+  56602586 (afterok) can never run now: on release, resubmit the 5 A flights, cancel 56602586/87 and resubmit select + B chain.
+  56605455 union control COMPLETED (56 min); its LS 226 detect 56605457 held.
 
 ## 56605455-56605459 — 2026-12-23 — Arctic union A+B+C control + joint full-Gulf + Arctic reference run, LS 226 scoring
 Session: boem-91

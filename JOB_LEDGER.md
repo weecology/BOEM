@@ -4817,6 +4817,26 @@ Why: [arctic] LS 227 round 0 finished (150/150 frames; pull 2026-12-23, manifest
   56602194 scores all nine models on merged LS 226 (/blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_merged_20261223.json:
   681 frames, 6 with animals, 283 boxes; the 167 new frames add one 3-beluga frame) -> test_ls226/ls226_20261223_scores.csv.
 Next: compare n50 vs partial per arm (FP/frame, flagged empties, KAMERA frames kept); recall still rests on ~5 KAMERA frames.
+Result: COMPLETED 2026-12-23 11:29. Tiling 15 min; fine-tunes 40-47 min; detect n50 23 min, older models on 167 new frames 7 min; score 25 s.
+  ckpts arms/round_0/<arm>/checkpoints/arm-{A,B,C}-human-r0-n50_*.ckpt. Scores test_ls226/ls226_20261223_scores.csv.
+  ZERO-SHOT-STYLE HUMAN TEST, LS 226 681 frames (675 empty; 283 GT: 18 KAMERA in 5 frames + 265-bird Nikon flock that no model finds), IoU 0.3.
+  "KAMERA frames" = of the 5 KAMERA animal frames, those with >= 1 TP (computed separately from the det CSVs, not in the score CSV).
+                      gate 0.65                                   gate 0.30
+    model          TP  FP/frame  empties flagged  KAMERA frames   TP  FP/frame  empties flagged  KAMERA frames
+    e2bc547c       11   1.253        39.1%            5/5          14   7.783        78.7%            5/5
+    arm D r2        9   0.176        14.2%            4/5          12   0.436        21.2%            5/5
+    arm E           9   0.125         7.4%            4/5          12   0.615        21.3%            4/5
+    A partial       6   0.032         3.0%            3/5           9   0.273        11.0%            4/5
+    A n50           9   0.048         3.9%            4/5          11   0.345        14.4%            4/5
+    B partial       9   0.182        10.8%            3/5          12   1.041        32.7%            4/5
+    B n50           8   0.141         8.9%            3/5          12   0.941        30.4%            4/5
+    C partial       7   0.128         7.3%            3/5          12   0.836        23.4%            4/5
+    C n50           7   0.063         4.0%            3/5          11   0.408        13.3%            4/5
+  Read: completing round 0 helped A most (its last 30 frames held a tern flock: 2 -> 489 animal boxes): +3 TP and the 4-animal frame
+  fl102_C 201350 back at 0.65, for +0.9 points of flagged empties. A n50 @0.65 is now the best screen: 96% of empty frames deletable
+  at 4/5 KAMERA frames, same frame recall as arm E (93% deletable) and D r2 (86%). C n50 halves C's FPs at equal recall; B barely
+  moves (its only animal frame is in val, so B trained on no animals). Every fine-tune still misses fl102_C 230542 (1 animal, base 0.77).
+  Caveats: one seed each; recall rests on 5 KAMERA frames (one frame = 20 points) and the Nikon flock is 0 TP for every model.
 
 ## 56602434-56602479 + 56602586/87 — 2026-12-23 — Arctic arms round 1 selection: A and C n50 detectors over all held-in flights
 Session: boem-91

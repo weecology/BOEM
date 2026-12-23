@@ -4799,3 +4799,26 @@ Result (56507350_0): cancelled while pending — hpg-b200 queue estimated start 
 Session: boem-00
 Why: same as 56507350, on the partition that starts first (est. 2026-12-23 10:09). See 56484600.
 Next: check logs; eyeball seal boxes per score band; finish report (Josephson/scripts/build_report.py, cut 0.40, species in appendix).
+
+## 56602182-56602194 — 2026-12-23 — Arctic human arms A/B/C round 0 COMPLETE (50 frames each) + LS 226 rescoring of all models (681 frames)
+Session: boem-91
+Why: [arctic] LS 227 round 0 finished (150/150 frames; pull 2026-12-23, manifest /blue/ewhite/b.weinstein/BOEM/arctic/annotations/pulls/20261223_095746.json,
+  backup arctic-bowhead 15ab0f5, raw JSON arctic_experiments/ls_snapshots/ls22{6,7}_20261223_095746.json). 12-20 arms trained on 20/32/28 frames.
+  Labels (scripts/arctic_arms_labels.py on merged snapshot /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/round_0/ls227_merged_20261223.json):
+  A 489 animals / 428 FP (30 new A frames include a big tern flock: 349 Sterna paradisaea + 92 Aves in the pull), B 3 / 415, C 2 / 615.
+  12-20 partial labels/tiles moved to arms/round_0/partial_20261220/<arm>/ (their checkpoints stay in <arm>/checkpoints/).
+  56602182 tiling (CPU); 56602183/85/87 fine-tune A/B/C (slurm/arctic_finetune_detector.sh, tags arm-{A,B,C}-human-r0-n50, same recipe as 12-20);
+  56602184/86/88 detect n50 models on LS 226. 56602189-93: 12-20 partial A/B/C, arm D r2, arm E on the 167 new LS 226 frames only (resume from
+  ls226_20261220.csv copies). Baseline e2bc547c from zero-shot caches: test_ls226/det_e2bc547c_cache_20261223.csv (identical to the 12-20 file on the 514 shared frames).
+  56602194 scores all nine models on merged LS 226 (/blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_merged_20261223.json:
+  681 frames, 6 with animals, 283 boxes; the 167 new frames add one 3-beluga frame) -> test_ls226/ls226_20261223_scores.csv.
+Next: compare n50 vs partial per arm (FP/frame, flagged empties, KAMERA frames kept); recall still rests on ~5 KAMERA frames.
+
+## 56602434-56602479 + 56602586/87 — 2026-12-23 — Arctic arms round 1 selection: A and C n50 detectors over all held-in flights
+Session: boem-91
+Why: [arctic] Round 1 picks frames with each arm's own round-0 model (Ben 2026-12-23: all 106,826 held-in frames, not a subsample; pre-fill from
+  each arm's own model at >= 0.65). 56602434-56 arm A, 56602457-79 arm C: scripts/arctic_detect.py --flight, one job per held-in flight (23 each),
+  afterok on the A / C fine-tune -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/round_1/heldin_det/<arm>/<flight>.csv.
+  56602586 (CPU) scripts/arctic_arms.py --round 1 (arctic-bowhead 1e665d1) -> arms/round_1/selection.csv + B_random_frames.csv;
+  56602587 B n50 detector on B's 50 frames (pre-fill only).
+Next: check the selection (A should no longer be top-confidence ice), then `arctic_arms.py --round 1 --upload` to LS 227.

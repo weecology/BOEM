@@ -94,6 +94,55 @@ GLOBUS_SOURCE_COLLECTION_ID=your_source_collection_id
 GLOBUS_DEST_COLLECTION_ID=your_dest_collection_id  # Optional, defaults to UMESC-UF Pipeline
 ```
 
+### Batched imagery ingest from Globus (Arctic / NOAA)
+
+Partner deliveries (NOAA bowhead, many TB per season) do not fit on /blue all at once, and we delete
+predicted-empty frames after screening. A folder-level Globus sync would re-send every deleted frame, so
+**never sync a delivery folder**. Instead, every file we have ever received is recorded in an ingest ledger,
+and each transfer is an explicit file list of what the ledger has not seen.
+
+Collections:
+- Destination: guest collection **"UF - Alaska Fisheries Science Center"** (on UFRC HiPerGator, owner
+  b.weinstein@ufl.edu). Its root on /blue: confirm with `globus collection show <DST_ID>` (NOAA deliveries
+  so far are under `/blue/ewhite/b.weinstein/BOEM/NOAA/`).
+- Source: NOAA's collection, which must be shared read-only with us so that *we* pull. If NOAA pushes into
+  the guest collection themselves, the ledger cannot stop re-sends; in that case have them push only new
+  dated folders.
+
+Ledger: `/blue/ewhite/b.weinstein/BOEM/arctic/ingest_ledger.csv`, one row per remote file:
+`remote_path, basename, bytes, batch_id, status, detector_ckpt, threshold, max_score, n_boxes, decided_at`.
+`status` is `listed -> transferred -> screened -> kept | deleted | audit_kept`. The 2025 delivery already
+on disk is batch 0. The key is `remote_path` + `bytes`; `basename` + `bytes` is the fallback that catches
+renamed or moved folders. Nikon basenames (`KBB_####`) repeat across cards, so basename alone is not a key.
+A file with a known name and a different size is a conflict, held for a person to look at.
+
+One batch:
+1. **List** the source: `globus ls -r --format json <SRC_ID>:<path>`.
+2. **Diff** against the ledger; take new files up to the space budget (about 1-1.5 TB per batch; check
+   `df -h /blue/ewhite`). Decide per batch whether `_ir.tif` / `_meta.json` come along (the pipeline
+   currently uses RGB only).
+3. **Transfer** with `globus transfer --batch <list> <SRC_ID> <DST_ID>`, then `globus task wait`. The
+   transfer runs on Globus's servers: submit it from a CPU job or a login node, never from a GPU job
+   (the idle-GPU watchdog cancels those).
+4. **Screen** with the current Arctic detector (`scripts/arctic_detect.py`, cache floor 0.30).
+5. **Decide**: keep frames with a box at or above the threshold; keep a random audit sample of the empties;
+   delete the rest. Write the checkpoint and threshold into every row, so every deletion can be traced to
+   the model that made it.
+6. **Record** the outcome in the ledger, commit it, and log the batch in `JOB_LEDGER.md`.
+
+What survives deletion: the manifest row (GPS, time, altitude), the raw boxes down to 0.30 (so the threshold
+can be raised later without a re-pull), and the audit frames (to estimate the miss rate and supply ice
+negatives). NOAA keeps the originals, so a deletion can be undone: a re-pull is just another batch list
+built from `status == deleted` rows.
+
+Auth (interactive, once; the refresh tokens in `~/.globus/` then serve SLURM jobs):
+```bash
+module load globus/3.18.0
+globus login --no-local-server     # paste the code back from the browser
+globus whoami
+globus ls <DST_ID>:/               # if this asks for consent, run the `globus session consent ...` it prints
+```
+
 ## Installation (uv)
 
 1. Clone the repository and sync dependencies:

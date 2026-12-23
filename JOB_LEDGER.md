@@ -4784,3 +4784,12 @@ Result (56494787_0): cancelled ~3 min in — _collect_images also globs *.tif, s
 Session: boem-00
 Why: rerun of the seal task without IR tifs; see 56484600 / 56494787.
 Next: check logs; build report with Josephson/scripts/build_report.py.
+Result (56495251_0): cancelled at 1h53m. Stuck ~40 min at 0% GPU in H-CAST: hierarchical.InferenceCropDataset.__getitem__
+  re-decodes the full frame for EVERY box (4 workers at 100% CPU), and seal frames have many boxes -> idle-GPU watchdog risk.
+  Pre-existing inefficiency, worth fixing (group crops by image). Rerun with H-CAST off (--no-hcast) as 56507350_0; the report uses
+  only the flat classifier label.
+
+## 56507350 — 2026-12-22 — Josephson/scripts/submit_predict.sh array 0 (seal, RGB only, --no-hcast) — SUBMITTED
+Session: boem-00
+Why: rerun of 56495251 without H-CAST; see 56484600.
+Next: check logs; build report with Josephson/scripts/build_report.py.

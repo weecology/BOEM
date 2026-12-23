@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name,task_id,lead_time,annotated_at
+0.0,0.0,0.0,0.0,0,,,,20250802_NIKON_203_101NCZ_8_KBB_7134.JPG," benweinstein2010@gmail.com, 2",20250802_NIKON_203_101NCZ_8,73317,31.239,2026-12-22T23:41:31.592283Z

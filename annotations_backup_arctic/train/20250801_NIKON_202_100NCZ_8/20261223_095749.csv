@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name,task_id,lead_time,annotated_at
+3006.0,4054.9999999999995,3185.9999999999995,4227.999999999999,FalsePositive,0.66796875,Object,0.16927177,20250801_NIKON_202_100NCZ_8_KBB_2157.JPG," gapte3@gmail.com, 38",20250801_NIKON_202_100NCZ_8,73309,7.991,2026-12-22T18:50:16.213498Z

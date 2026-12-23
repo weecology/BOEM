@@ -4826,3 +4826,18 @@ Why: [arctic] Round 1 picks frames with each arm's own round-0 model (Ben 2026-1
   56602586 (CPU) scripts/arctic_arms.py --round 1 (arctic-bowhead 1e665d1) -> arms/round_1/selection.csv + B_random_frames.csv;
   56602587 B n50 detector on B's 50 frames (pre-fill only).
 Next: check the selection (A should no longer be top-confidence ice), then `arctic_arms.py --round 1 --upload` to LS 227.
+
+## 56605455-56605459 — 2026-12-23 — Arctic union A+B+C control + joint full-Gulf + Arctic reference run, LS 226 scoring
+Session: boem-91
+Why: [arctic] Ben 2026-12-23: try all the old (Gulf) imagery plus the new Arctic labels. Today's arm recipe (8 epochs from e2bc547c, lr 0.002,
+  2,000 random Gulf tiles/epoch, Arctic positives x10) sees ~7% of the 240,635 Gulf training tiles; Arctic is 12-42% of each epoch.
+  Data: /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/round_0/union_ABC (all three human arms' round-0 tiles, symlinked):
+  train 1,422 tiles (101 with animals, 826 boxes), val 249 (2 with animals, 4 boxes).
+  56605455 union control: same recipe as the arms (tag union-ABC-r0), separates "more Arctic labels" from "more Gulf".
+  56605456 joint (tag joint-gulf-ABC-r0, arctic-bowhead 8372532): --gulf-per-epoch -1 (all 240,635 Gulf tiles) --arctic-share 0.25
+  (80,212 Arctic draws per epoch, with replacement, ~56x per tile) --epochs 3, from e2bc547c; checkpoint saved every epoch;
+  48 h, afterany on the round-1 held-in detection (56602434-79) so it does not delay the round-1 upload. Est. ~21 h at ~0.08 s/tile.
+  56605457/58 detect on the 681 LS 226 frames; 56605459 scores e2bc547c, the three n50 arms, union and joint ->
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261223_scores_union_joint.csv.
+Next: judge joint by Gulf AP (not recall@0.65: replay alone shifts scores, 55717840) and LS 226 flagged empties / KAMERA frames kept.
+  Heavy oversampling of 1,422 tiles may overfit; compare per-epoch history in the checkpoint .json.

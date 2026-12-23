@@ -4799,6 +4799,10 @@ Result (56507350_0): cancelled while pending — hpg-b200 queue estimated start 
 Session: boem-00
 Why: same as 56507350, on the partition that starts first (est. 2026-12-23 10:09). See 56484600.
 Next: check logs; eyeball seal boxes per score band; finish report (Josephson/scripts/build_report.py, cut 0.40, species in appendix).
+Result (56527671_0), checked 2026-12-23: COMPLETED 1h31m (started at once on hpg-rtx6000), exit 0:0, no Traceback. 688 frames;
+  boxes >=0.30/0.40/0.50/0.65/0.80 = 12,318 / 7,745 / 5,278 / 3,214 / 1,498. Eyeball of 30 random boxes per band:
+  >=0.65 ~3/4 real (hauled-out gray seals incl. white pups, a few birds on water); 0.50-0.65 ~1/2 real; 0.40-0.50 ~1/10 real
+  (snow patches and white rocks look like pups); 0.30-0.40 almost none. So 0.40 roughly doubles the seal-set count with snow FPs.
 
 ## 56602182-56602194 — 2026-12-23 — Arctic human arms A/B/C round 0 COMPLETE (50 frames each) + LS 226 rescoring of all models (681 frames)
 Session: boem-91

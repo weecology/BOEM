@@ -105,7 +105,8 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=8)
     p.add_argument("--lr", type=float, default=0.002)
     p.add_argument("--batch", type=int, default=8)
-    p.add_argument("--gulf-per-epoch", type=int, default=2000, help="Gulf train tiles mixed into each epoch")
+    p.add_argument("--gulf-per-epoch", type=int, default=2000, help="Gulf train tiles mixed into each epoch; -1 = all of them")
+    p.add_argument("--arctic-share", type=float, help="Arctic share of each epoch, drawn with replacement (default: each tile once, positives x pos-repeat)")
     p.add_argument("--gulf-val", type=int, default=2000, help="fixed Gulf validation tiles for forgetting")
     p.add_argument("--seed", type=int, default=20261212, help="shuffling, Gulf replay sample and flips; vary for replicates")
     p.add_argument("--pos-repeat", type=int, default=10, help="times each Arctic tile with labels appears per epoch")
@@ -138,12 +139,16 @@ def main() -> None:
     print(f"trainable parameters: {sum(q.numel() for q in params):,}", flush=True)
     opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=1e-4)
     arctic_epoch = arctic_train + [t for t in arctic_train if len(t[1])] * (args.pos_repeat - 1)
-    steps = args.epochs * math.ceil((len(arctic_epoch) + args.gulf_per_epoch) / args.batch)
+    n_gulf = len(gulf_train) if args.gulf_per_epoch < 0 else args.gulf_per_epoch
+    n_arctic = round(args.arctic_share / (1 - args.arctic_share) * n_gulf) if args.arctic_share else len(arctic_epoch)
+    print(f"per epoch: {n_arctic:,} Arctic tile views ({len(arctic_train):,} tiles), {n_gulf:,} Gulf tiles", flush=True)
+    steps = args.epochs * math.ceil((n_arctic + n_gulf) / args.batch)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * s / steps)))
     step = 0
     for epoch in range(1, args.epochs + 1):
         model.train()
-        pool = arctic_epoch + random.sample(gulf_train, args.gulf_per_epoch)
+        arctic = random.choices(arctic_epoch, k=n_arctic) if args.arctic_share else arctic_epoch
+        pool = arctic + random.sample(gulf_train, n_gulf)
         random.shuffle(pool)
         for i in range(0, len(pool), args.batch):
             images, targets = [], []
@@ -163,7 +168,10 @@ def main() -> None:
             if step % 20 == 0:
                 exp.log_metrics({f"train_{k}": v.item() for k, v in losses.items()} | {"lr": sched.get_last_lr()[0]}, step=step)
         history[f"epoch{epoch}"] = evaluate(model, sets, device, exp, epoch)
+        save(m, args, exp, history)  # every epoch, so a long run killed mid-way keeps its last finished epoch
 
+
+def save(m, args, exp, history: dict) -> None:
     saved = torch.load(args.init, map_location="cpu", weights_only=False)
     saved["state_dict"] = m.state_dict()
     saved["finetune"] = {"tag": args.tag, "data": str(args.data), "comet": exp.get_key()} | vars(args) | {"data": str(args.data)}
@@ -172,7 +180,7 @@ def main() -> None:
     torch.save(saved, out)
     (out.with_suffix(".json")).write_text(json.dumps(history, indent=1))
     exp.log_other("checkpoint", str(out))
-    print("saved", out)
+    print("saved", out, "after", list(history)[-1], flush=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+# Batched ingest survey config: scripts/ingest.py --survey neaq
+survey: neaq
+src: 835dc0aa-3194-4951-8d5e-c79f494734cd      # "UBFAI - Miscellaneous Imagery" (USGS guest collection)
+src_path: /neaq
+local_root: /blue/ewhite/b.weinstein/BOEM/neaq  # mirrors src_path
+budget_gb: 200                                  # per chunk; a chunk is whole leaf folders
+ls_project: NEAQ                                # one Label Studio project for the whole survey
+n_annotate: 20                                  # frames per chunk sent to Label Studio, top max detection score
+gate: 0.65                                      # detection score: AL eligibility and the keep/delete screen
+audit_frac: 0.01                                # share of predicted-empty frames kept whole per chunk
+detector: /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/e2bc547c610a4154b8dfd19cda35de5f/epoch14-val_cls0.0677.ckpt
+classifier: /blue/ewhite/b.weinstein/BOEM/training/classification/checkpoints/buffer_30/0139af8cad264f569519cd06074acd66.ckpt

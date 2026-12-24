@@ -5032,3 +5032,6 @@ Why: projects refactor PR B (stacked on #46): Globus is now just a source. Stage
   Batch /blue/ewhite/b.weinstein/BOEM/neaq/batches/20261224_121643; ledger /blue/ewhite/b.weinstein/BOEM/neaq/ledger.csv.
   Ingest scrontab (batched-ingest ingest_next.sh) commented out the same day: that loop is retired.
 Next: check 3 frames transferred + ledger rows, cache has predicted_frames.txt, retain manifest in neaq/deletions/.
+Result: 56777299 FAILED in 3 s — scripts/stage_batch.py could not import src (no sys.path insert); 56777300 cancelled.
+  Fixed (stage_batch inserts the repo root). Local re-check staged 3 frames by Globus into neaq/batches/e2e_local_check
+  (3 x ~10.5 MB, sizes verified, 3 ledger rows). Resubmitted the whole chain below.

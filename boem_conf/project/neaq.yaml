@@ -5,6 +5,7 @@
 # Use with:  slurm/run_batch.sh neaq <remote folder> [n]
 project:
   name: neaq
+  label_studio: NEAQ   # Label Studio projects "NEAQ - Train", "NEAQ - Test", "NEAQ - Review"
   root: /blue/ewhite/b.weinstein/BOEM/neaq
   source: globus
   globus:
@@ -36,27 +37,3 @@ classification_model:
 
 report:
   metadata_dir: ${project.root}/metadata
-
-annotation:
-  label_studio:
-    instances:
-      train:
-        csv_dir: ${project.root}/annotations/train
-        project_name: "NEAQ - Training"
-      validation:
-        csv_dir: ${project.root}/annotations/validation
-        project_name: "NEAQ - Validation"
-      review:
-        csv_dir: ${project.root}/annotations/review
-        project_name: "NEAQ - Review"
-      dolphin_review:
-        csv_dir: ${project.root}/annotations/unused_dolphin_review
-        project_name: "NEAQ - unused"
-  sagemaker:
-    instances:
-      train:
-        csv_dir: ${project.root}/annotations/sagemaker/train
-      validation:
-        csv_dir: ${project.root}/annotations/sagemaker/validation
-      review:
-        csv_dir: ${project.root}/annotations/sagemaker/review

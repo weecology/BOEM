@@ -27,11 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from omegaconf import OmegaConf
-
-from src.label_studio import connect_to_label_studio, get_api_key
-
-CONFIG_PATH = Path(__file__).resolve().parent.parent / "boem_conf" / "annotation" / "label_studio.yaml"
+from src.label_studio import connect_to_label_studio, load_project_config, get_api_key
 
 
 def main():
@@ -39,12 +35,13 @@ def main():
     parser.add_argument("--flights", nargs="+", required=True,
                         help="flight_name values to retire, matched case-insensitively")
     parser.add_argument("--instances", nargs="+", default=["train", "validation", "review"])
+    parser.add_argument("--project", default="gulf", help="boem_conf/project/<project>.yaml")
     parser.add_argument("--dry-run", action="store_true", help="Report what would be deleted.")
     args = parser.parse_args()
 
     targets = {f.lower() for f in args.flights}
     os.environ["LABEL_STUDIO_API_KEY"] = get_api_key()
-    cfg = OmegaConf.load(CONFIG_PATH).label_studio
+    cfg = load_project_config(args.project).annotation.label_studio
 
     for instance_name in args.instances:
         instance = cfg.instances[instance_name]

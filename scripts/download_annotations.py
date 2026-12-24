@@ -20,20 +20,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from omegaconf import OmegaConf
-
-from src.label_studio import connect_to_label_studio, download_completed_tasks, get_api_key
-
-CONFIG_PATH = Path(__file__).resolve().parent.parent / "boem_conf" / "annotation" / "label_studio.yaml"
+from src.label_studio import connect_to_label_studio, load_project_config, download_completed_tasks, get_api_key
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instances", nargs="+", default=["train", "validation", "review"])
+    parser.add_argument("--project", default="gulf", help="boem_conf/project/<project>.yaml")
     args = parser.parse_args()
 
     os.environ["LABEL_STUDIO_API_KEY"] = get_api_key()
-    cfg = OmegaConf.load(CONFIG_PATH).label_studio
+    cfg = load_project_config(args.project).annotation.label_studio
 
     for instance_name in args.instances:
         instance = cfg.instances[instance_name]

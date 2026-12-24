@@ -3,18 +3,17 @@ annotation_tool: label_studio
 label_studio:
   url: "https://labelstudio.naturecast.org/"
   folder_name: "/media/T/lab-white-ernest/label_studio_data/BOEM"
-  # Taxonomy dropdown for new projects (arctic_config points at arctic_taxonomy.json).
+  # Taxonomy dropdown for new projects (project/arctic.yaml points at arctic_taxonomy.json).
   taxonomy_url: "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
+  # One Label Studio project per instance per project: "<project.label_studio> - Train", "- Test", "- Review".
+  # validation is the pipeline's held-out test set (active_testing uploads there).
   instances:
     train:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/train
-      project_name: "Bureau of Ocean Energy Management - Training"
+      csv_dir: ${project.root}/annotations/train
+      project_name: "${project.label_studio} - Train"
     validation:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/validation
-      project_name: "Bureau of Ocean Energy Management - Validation"
+      csv_dir: ${project.root}/annotations/validation
+      project_name: "${project.label_studio} - Test"
     review:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/review
-      project_name: "Bureau of Ocean Energy Management - Review"
-    dolphin_review:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/dolphin_review
-      project_name: "BOEM - Dolphin Species Review"
+      csv_dir: ${project.root}/annotations/review
+      project_name: "${project.label_studio} - Review"

@@ -11,11 +11,11 @@ sagemaker:
 
   instances:
     train:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/train
+      csv_dir: ${project.root}/annotations/train
     validation:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/validation
+      csv_dir: ${project.root}/annotations/validation
     review:
-      csv_dir: /blue/ewhite/b.weinstein/BOEM/annotations/review
+      csv_dir: ${project.root}/annotations/review
 
   # Example defaults for daily export
   output_dir: outputs

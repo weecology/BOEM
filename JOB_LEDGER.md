@@ -4867,3 +4867,21 @@ Why: [arctic] Ben 2026-12-23: try all the old (Gulf) imagery plus the new Arctic
   /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261223_scores_union_joint.csv.
 Next: judge joint by Gulf AP (not recall@0.65: replay alone shifts scores, 55717840) and LS 226 flagged empties / KAMERA frames kept.
   Heavy oversampling of 1,422 tiles may overfit; compare per-epoch history in the checkpoint .json.
+
+## 56668556-56669260 — 2026-12-24 — Arctic Phase 5 screen: arm A n50 over every Arctic frame (incl. new KAMERA fl105-fl113) + screen table
+Session: boem-91
+Why: [arctic] Ben 2026-12-24 (after deleting BOEM/Josephson; quota 57.91/58 T): get what the empty-frame analysis needs. Screening model =
+  arm-A-human-r0-n50 (best LS 226 screen: 3.9% of empties flagged @0.65, 4/5 KAMERA animal frames). Its held-in pass is the round-1 A pass.
+  56602451-56 released; 56668556/58-61 resume the 5 A flights that died of quota (fl103 C/L/R, fl104 C/L); 56668562-69 the 8 test flights
+  (-> experiments/screen_armA_n50/test_flights; the 1,500 test-sample frames stay exempt, the rest are screened).
+  NEW: KAMERA fl105-fl113 imagery (175,919 KAMERA jpg on disk vs 83,500 in the 12-12 manifest; arrived after the 12-12 survey) was never in
+  the manifest. 56668683 re-ran scripts/arctic_manifest.py (old manifest kept as arctic/manifest_20261212_fl101-104.csv): 226,628 frames,
+  5.68 TB RGB (KAMERA 175,919 / 4.45 TB, Nikon 50,709 / 1.23 TB); 24 new KAMERA flight dirs (fl110 has no imagery). No zero-shot pass on them.
+  56669197-56669232 arm A over the 24 new dirs -> experiments/screen_armA_n50/new_flights.
+  56669260 (afterok all 43) scripts/arctic_empty_screen.py (arctic-bowhead b63d353) -> experiments/screen_armA_n50/screen_table_56669260.txt:
+  per camera x gate (0.30/0.40/0.50/0.65) frames flagged, exempt (test sample, arm selections, arm D, arm E), deletable frames + TB. Deletes nothing.
+  Delivery has NO IR .tif any more (0 found); each KAMERA frame = rgb.jpg + few-KB meta.json (kept).
+  56602586/87 (round-1 select + B pre-fill) CANCELLED: afterok on the failed flights could never run. Resubmit after the C pass (still held).
+Caveats found: arm A has NO box >= 0.30 on the LS 226 Nikon flock frame (KBB_0372, 265 birds; e2bc547c max 0.46), so a screen with arm A
+  deletes the only Nikon test frame with animals at any gate. Round-1 frames must be drawn before deletion (B random from all frames).
+Next: read the table; Ben picks camera scope + gate; then --manifest GATE -> commit manifest to annotations_backup_arctic/ before any delete.

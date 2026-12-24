@@ -4912,3 +4912,46 @@ Next: before any delete — (1) round-1 selections for A, B (random from ALL fra
 Update 2026-12-24: 56672035 went DependencyNeverSatisfied: 56602453 (20250813_NIKON_208_105NCZ_8) had FAILED on 12-23 19:36 after 44 s with
   ImportError (kornia HardNet, mid-load .venv change; imports clean on re-test). Resubmitted as 56672620; 56672035 dependency swapped to it.
   4 detect jobs running (56602451/52/54/55); ewhite cap is 10 GPUs, hpg-b200 has ~2,200 jobs pending.
+
+## 56673101-56673127 + 56673161 — 2026-12-24 — Arctic Phase 5 DELETE: per-flight detect->delete for new KAMERA (fl105-fl113) + test fl102 C/L/R @0.65
+Session: boem-95
+Why: [arctic] Ben 2026-12-24 approved one-step detect+delete for flights no round-1 selection draws from: the 24 new KAMERA dirs and the
+  KAMERA test flight fl102 C/L/R (1,500 test-sample frames exempt; all 681 LS 226 frames verified inside test_sample.csv). Nikon test
+  flights excluded (KAMERA-only decision). Held-in flights keep the two-step path (round-1 A/B/C selections first).
+  scripts/arctic_flight_delete.py (arctic-bowhead 96f43ec), one CPU job per flight, afterok on that flight's arm-A n50 detect job:
+  screen at 0.65 via arctic_empty_screen.frames() (asserts full coverage; exempt = test sample, arm selections, arm D, arm E) ->
+  manifest annotations_backup_arctic/deletions/<flight>_gate0.65.csv -> git commit + push arctic-bowhead (flock) -> unlink RGB original
+  + imagery/ symlink (meta.json kept). Refuses with nothing deleted on: Nikon, no box in the pass, >99% of the flight, original outside
+  NOAA/2025_bowhead or not _rgb.jpg, failed push. Dry run on fl101_C matched the interim (4,219 of 4,681).
+  delete job <- detect job flight:
+  56673101 <- 56668562 20250801_KAMERA_fl102_C
+  56673102 <- 56668563 20250801_KAMERA_fl102_L
+  56673103 <- 56668564 20250801_KAMERA_fl102_R
+  56673104 <- 56669197 20250811_KAMERA_fl105_C
+  56673105 <- 56669198 20250811_KAMERA_fl105_L
+  56673106 <- 56669200 20250811_KAMERA_fl105_R
+  56673107 <- 56669201 20250812_KAMERA_fl106_C
+  56673108 <- 56669202 20250812_KAMERA_fl106_L
+  56673109 <- 56669203 20250812_KAMERA_fl106_R
+  56673110 <- 56669204 20250813_KAMERA_fl107_C
+  56673111 <- 56669205 20250813_KAMERA_fl107_L
+  56673112 <- 56669206 20250813_KAMERA_fl107_R
+  56673113 <- 56669207 20250815_KAMERA_fl108_C
+  56673114 <- 56669208 20250815_KAMERA_fl108_L
+  56673115 <- 56669209 20250815_KAMERA_fl108_R
+  56673116 <- 56669210 20250817_KAMERA_fl109_C
+  56673117 <- 56669211 20250817_KAMERA_fl109_L
+  56673118 <- 56669212 20250817_KAMERA_fl109_R
+  56673119 <- 56669213 20250819_KAMERA_fl111_C
+  56673120 <- 56669214 20250819_KAMERA_fl111_L
+  56673121 <- 56669217 20250819_KAMERA_fl111_R
+  56673122 <- 56669218 20250822_KAMERA_fl112_C
+  56673123 <- 56669221 20250822_KAMERA_fl112_L
+  56673124 <- 56669222 20250822_KAMERA_fl112_R
+  56673125 <- 56669225 20250822_KAMERA_fl113_C
+  56673126 <- 56669228 20250822_KAMERA_fl113_L
+  56673127 <- 56669232 20250822_KAMERA_fl113_R
+  56672035 CANCELLED (would fail its completeness assert on deleted flights) -> 56673161: held-in only, afterok on the 12 held-in detect
+  jobs, table + --manifest 0.65 --kamera-only -> screen_armA_n50/screen_table_heldin_56673161.txt, manifest_kamera_0.65_heldin_56673161.csv.
+Next: on each delete job, check log for frames/TB deleted and that the manifest commit is on origin/arctic-bowhead; total TB freed.
+  A rerun of a delete job after it deleted will fail the coverage assert by design (manifest already in git).

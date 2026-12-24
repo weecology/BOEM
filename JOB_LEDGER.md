@@ -4867,6 +4867,10 @@ Why: [arctic] Ben 2026-12-23: try all the old (Gulf) imagery plus the new Arctic
   /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/test_ls226/ls226_20261223_scores_union_joint.csv.
 Next: judge joint by Gulf AP (not recall@0.65: replay alone shifts scores, 55717840) and LS 226 flagged empties / KAMERA frames kept.
   Heavy oversampling of 1,422 tiles may overfit; compare per-epoch history in the checkpoint .json.
+Result (56605455 union control): COMPLETED 2026-12-23 11:34 (56 min). ckpt arms/round_0/union_ABC/checkpoints/union-ABC-r0_24e58be3.ckpt.
+  VALIDATION (union val, 249 tiles, only 4 GT), pooled @0.65 IoU 0.3, epoch 0 -> 8: FP per empty Arctic tile 0.113 -> 0.000, recall 1/4 -> 1/4;
+  Gulf val recall 0.708 -> 0.744, precision 0.987 -> 0.981 (replay score shift, not evidence; AP not measured).
+  LS 226 test detect 56605457 + score 56605459 and joint 56605456/58 HELD since 2026-12-23 23:50 (quota); joint needs checkpoint space (~1.3 GB).
 
 ## 56668556-56669260 — 2026-12-24 — Arctic Phase 5 screen: arm A n50 over every Arctic frame (incl. new KAMERA fl105-fl113) + screen table
 Session: boem-91

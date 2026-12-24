@@ -854,8 +854,7 @@ class Pipeline:
         # Stamp the SCALE of the cropmodel_score column. The pipeline itself only reads the
         # detection `score` out of this cache (it re-runs classification on the narrowed
         # pool, so its own scores are always current), but several scripts read
-        # cropmodel_score straight off pool_predictions.csv -- collect_screened_images.py,
-        # find_tursiops_flythrough_targets.py, upload_mola_sample_to_review.py. Post
+        # cropmodel_score straight off pool_predictions.csv (e.g. find_tursiops_flythrough_targets.py). Post
         # temperature scaling those numbers mean something different than they did in every
         # cache written before 2026-08-20, and nothing in the file said so. An unstamped
         # cache is raw max-softmax.

@@ -7,8 +7,15 @@ and every remote file gets one row in a ledger, so a deleted frame is never pull
     <ingest_root>/<survey>/chunks.csv   one row per chunk: its stage, its SLURM jobs, its detector
     <ingest_root>/<survey>/chunks/<id>.csv, <id>_detect/, <id>_upload.csv   per-chunk files
 
-Stages of a chunk (the annotate stage waits on people, for days):
-    transfer -> detect -> upload -> annotate -> pull -> train -> rescreen -> delete -> done
+Stages of a chunk (annotate waits on people, for days):
+    transfer  Globus batch transfer of the chunk's files, sizes checked                  (CPU job)
+    detect    the chunk's detector over every frame, boxes down to 0.30                  (GPU job per folder)
+    upload    top n_annotate frames by max score -> the survey's Label Studio project     (GPU job: classifier pre-fill)
+    annotate  wait until every uploaded frame is annotated; then pull: CSV + raw JSON -> git (pushed) -> delete tasks
+    train     fine-tune detector + classifier on all of the survey's annotations          (GPU job, scripts/ingest_train.py)
+    rescreen  the new detector over every frame of the chunk                             (GPU job per folder)
+    done      after delete: frames with no box >= gate go, except annotated and an audit sample; manifest -> git first
+The next chunk starts from the models the previous chunk trained.
 
 `next` is the only command needed day to day. It looks at the oldest unfinished chunk, and either advances it
 (submitting the next SLURM job) or says what it is waiting on. It is safe to run any time, from cron or by hand.
@@ -37,8 +44,9 @@ ANNOTATIONS = Path("/blue/ewhite/b.weinstein/BOEM/annotations")
 HIPERGATOR = "5dbaf795-8a7e-4dca-91aa-6e10d610c2b3"  # UFRC HiPerGator mapped collection (needs data_access consent)
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 LEDGER_COLS = ["remote_path", "bytes", "remote_modified", "status", "chunk", "updated"]
-CHUNK_COLS = ["chunk", "stage", "jobs", "detector", "folders", "files", "GB", "n_uploaded", "updated", "note"]
-STAGES = ["transfer", "detect", "upload", "annotate", "pull", "train", "rescreen", "delete", "done"]
+CHUNK_COLS = ["chunk", "stage", "jobs", "folders", "files", "GB", "n_uploaded", "detector", "classifier",
+              "detector_out", "classifier_out", "updated", "note"]
+STAGES = ["transfer", "detect", "upload", "annotate", "train", "rescreen", "done"]
 
 
 def now() -> str:
@@ -125,15 +133,17 @@ def load_chunks(cfg) -> pd.DataFrame:
 def save_chunk(cfg, row: dict) -> None:
     chunks = load_chunks(cfg)
     chunks = pd.concat([chunks[chunks.chunk != row["chunk"]], pd.DataFrame([row])], ignore_index=True)
-    chunks[CHUNK_COLS].sort_values("chunk").to_csv(survey_dir(cfg) / "chunks.csv", index=False)
+    chunks.reindex(columns=CHUNK_COLS).fillna("").sort_values("chunk").to_csv(survey_dir(cfg) / "chunks.csv", index=False)
 
 
 def chunk_frames(cfg, chunk_id: str) -> pd.DataFrame:
     return pd.read_csv(survey_dir(cfg) / "chunks" / f"{chunk_id}.csv")
 
 
-def plan_chunk(cfg) -> dict | None:
-    """Next chunk = whole leaf folders of `new` files, in path order, until the byte budget is reached."""
+def plan_chunk(cfg, chunks: pd.DataFrame) -> dict | None:
+    """Next chunk = whole leaf folders of `new` files, in path order, until the byte budget is reached. It starts
+    from the models the last finished chunk trained, or the survey config's for the first chunk."""
+    done = chunks[chunks.stage == "done"].sort_values("chunk")
     ledger = load_ledger(cfg)
     new = ledger[ledger.status == "new"].copy()
     if new.empty:
@@ -148,11 +158,13 @@ def plan_chunk(cfg) -> dict | None:
     out.parent.mkdir(parents=True, exist_ok=True)
     frames.to_csv(out, index=False)
     return {"chunk": chunk_id, "stage": "transfer", "folders": str(len(picked)), "files": str(len(frames)),
-            "GB": f"{frames.bytes.sum() / 1e9:.1f}", "detector": cfg.detector, "updated": now()}
+            "GB": f"{frames.bytes.sum() / 1e9:.1f}", "updated": now(),
+            "detector": done.detector_out.iloc[-1] if len(done) else cfg.detector,
+            "classifier": done.classifier_out.iloc[-1] if len(done) else cfg.classifier}
 
 
-def sbatch(script: str, *args: str, after: str | None = None) -> str:
-    cmd = ["sbatch", "--parsable", *(["--dependency", f"afterok:{after}"] if after else []), str(REPO / "slurm" / script), *args]
+def sbatch(script: str, *args: str) -> str:
+    cmd = ["sbatch", "--parsable", str(REPO / "slurm" / script), *args]
     return subprocess.run(cmd, check=True, capture_output=True, text=True, cwd=REPO).stdout.strip().split(";")[0]
 
 
@@ -161,69 +173,91 @@ def job_states(jobs: str) -> set[str]:
     return {s.split()[0] for s in out.split()} or {"PENDING"}
 
 
+def chunk_file(cfg, cid: str, suffix: str) -> Path:
+    return survey_dir(cfg) / "chunks" / f"{cid}{suffix}"
+
+
+def submit(cfg, row: dict, stage: str) -> str:
+    """Submit the SLURM job(s) of a job stage; returns comma-separated job ids."""
+    cid = row["chunk"]
+    if stage == "transfer":
+        return sbatch("ingest_cpu.sh", cfg.survey, "transfer", "--chunk", cid)
+    if stage in {"detect", "rescreen"}:
+        ckpt = row["detector"] if stage == "detect" else row["detector_out"]
+        folders = sorted({str(Path(p).parent) for p in chunk_frames(cfg, cid).local_path})
+        return ",".join(sbatch("ingest_detect.sh", "--ckpt", ckpt, "--frames", str(chunk_file(cfg, cid, ".csv")),
+                               "--folder", f, "--out", str(chunk_file(cfg, cid, f"_{stage}"))) for f in folders)
+    if stage == "upload":
+        return sbatch("ingest_gpu.sh", "scripts/ingest.py", "--survey", cfg.survey, "upload", "--chunk", cid)
+    if stage == "train":
+        return sbatch("ingest_gpu.sh", "scripts/ingest_train.py", "--survey", cfg.survey, "--chunk", cid,
+                      "--detector", row["detector"], "--classifier", row["classifier"])
+    raise ValueError(f"{stage} has no job")
+
+
+JOB_STAGES = {"transfer", "detect", "upload", "train", "rescreen"}
+
+
 def cmd_next(cfg, a):
     """Advance the oldest unfinished chunk by one stage, or report what it is waiting on."""
     chunks = load_chunks(cfg)
     open_ = chunks[chunks.stage != "done"]
     if open_.empty:
-        row = plan_chunk(cfg)
+        row = plan_chunk(cfg, chunks)
         if row is None:
             print(f"{cfg.survey}: nothing new to pull; survey complete")
             return
-        row["jobs"] = sbatch("ingest_cpu.sh", cfg.survey, "transfer", "--chunk", row["chunk"])
+        row["jobs"] = submit(cfg, row, "transfer")
         save_chunk(cfg, row)
         print(f"chunk {row['chunk']}: {row['folders']} folders, {row['files']} files, {row['GB']} GB -> transfer job {row['jobs']}")
         return
 
     row = open_.iloc[0].to_dict()
     cid, stage = row["chunk"], row["stage"]
-    if stage in {"transfer", "detect", "upload"} and row.get("jobs"):
+    if stage in JOB_STAGES:
         states = job_states(row["jobs"])
         if states - {"COMPLETED"}:
             print(f"chunk {cid} {stage}: jobs {row['jobs']} {sorted(states)}")
             if states & {"FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL"}:
-                print("  a job failed: fix it, then resubmit that stage with `rerun`")
+                print("  a job failed: fix it, then resubmit the stage with `rerun`")
             return
 
-    if stage == "transfer":
-        frames = chunk_frames(cfg, cid)
-        folders = sorted({str(Path(p).parent) for p in frames.local_path})
-        jobs = [sbatch("ingest_detect.sh", "--ckpt", row["detector"], "--frames", str(survey_dir(cfg) / "chunks" / f"{cid}.csv"),
-                       "--folder", f, "--out", str(survey_dir(cfg) / "chunks" / f"{cid}_detect")) for f in folders]
-        row.update(stage="detect", jobs=",".join(jobs))
-    elif stage == "detect":
-        row.update(stage="upload", jobs=sbatch("ingest_cpu.sh", cfg.survey, "upload", "--chunk", cid))
-    elif stage == "upload":
-        row.update(stage="annotate", jobs="", n_uploaded=str(len(pd.read_csv(survey_dir(cfg) / "chunks" / f"{cid}_upload.csv"))))
-    elif stage == "annotate":
+    if stage == "annotate":
         done, total = annotation_progress(cfg, cid)
         print(f"chunk {cid} annotate: {done}/{total} frames annotated in Label Studio project '{cfg.ls_project}'")
         if done < total:
             return
-        row.update(stage="pull", jobs="")
+        pull(cfg, cid)
+        following = "train"
+    elif stage == "upload":
+        row["n_uploaded"] = str(len(pd.read_csv(chunk_file(cfg, cid, "_upload.csv"))))
+        following = "annotate"
+    elif stage == "train":
+        out = survey_dir(cfg) / "models" / cid
+        assert (out / "detector.ckpt").exists() and (out / "classifier.ckpt").exists(), f"train job left no models in {out}"
+        row.update(detector_out=str(out / "detector.ckpt"), classifier_out=str(out / "classifier.ckpt"))
+        following = "rescreen"
+    elif stage == "rescreen":
+        delete(cfg, row)
+        following = "done"
     else:
-        print(f"chunk {cid} {stage}: this stage is not built yet")
-        return
-    row["updated"] = now()
+        following = STAGES[STAGES.index(stage) + 1]
+    row.update(stage=following, jobs=submit(cfg, row, following) if following in JOB_STAGES else "", updated=now())
     save_chunk(cfg, row)
-    print(f"chunk {cid}: {stage} complete -> {row['stage']} {row['jobs']}")
+    print(f"chunk {cid}: {stage} complete -> {following} {row['jobs']}")
 
 
 def cmd_rerun(cfg, a):
     """Resubmit the open chunk's current stage after a failed job."""
     chunks = load_chunks(cfg)
     row = chunks[chunks.stage != "done"].iloc[0].to_dict()
-    if row["stage"] == "transfer":
-        row["jobs"] = sbatch("ingest_cpu.sh", cfg.survey, "transfer", "--chunk", row["chunk"])
-        save_chunk(cfg, row)
-        print(f"chunk {row['chunk']} transfer: resubmitted {row['jobs']}")
-        return
-    prev = {"detect": "transfer", "upload": "detect"}[row["stage"]]
-    save_chunk(cfg, {**row, "stage": prev, "jobs": ""})  # no job to wait on, so `next` resubmits the stage
-    cmd_next(cfg, a)
+    assert row["stage"] in JOB_STAGES, f"{row['stage']} has no job to rerun"
+    row.update(jobs=submit(cfg, row, row["stage"]), updated=now())
+    save_chunk(cfg, row)
+    print(f"chunk {row['chunk']} {row['stage']}: resubmitted {row['jobs']}")
 
 
-# ---------------------------------------------------------------- stage work (run inside SLURM jobs)
+# ---------------------------------------------------------------- stage work
 
 def cmd_transfer(cfg, a):
     """Submit the chunk as one Globus batch transfer, wait, verify sizes on disk, mark `transferred`."""
@@ -249,54 +283,164 @@ def annotated_basenames() -> set[str]:
     """Every frame that already carries a human annotation anywhere in BOEM, so AL never sends it again."""
     names = set()
     for csv in glob.glob(str(ANNOTATIONS / "**" / "*.csv"), recursive=True):
-        cols = pd.read_csv(csv, nrows=0).columns
-        if "image_path" in cols:
-            names |= {Path(p).name for p in pd.read_csv(csv, usecols=["image_path"]).image_path.dropna()}
+        if "image_path" in pd.read_csv(csv, nrows=0).columns:
+            names |= {Path(str(p)).name for p in pd.read_csv(csv, usecols=["image_path"]).image_path.dropna()}
     return names
 
 
+def detections(cfg, cid: str, stage: str) -> pd.DataFrame:
+    """One detect/rescreen pass over the chunk; asserts it covers every frame."""
+    det = pd.concat([pd.read_csv(f) for f in glob.glob(str(chunk_file(cfg, cid, f"_{stage}") / "*.csv"))])
+    missing = set(chunk_frames(cfg, cid).local_path) - set(det.frame)
+    assert not missing, f"{stage} pass is missing {len(missing)} frames of chunk {cid}"
+    return det
+
+
+def classify(checkpoint: str, temperature: float | None, boxes: pd.DataFrame) -> pd.DataFrame:
+    """Species label + score for each box with the chunk's classifier (same crops as the pipeline: DeepForest's
+    crop-model wrapper)."""
+    from deepforest import predict as df_predict
+    from deepforest.model import CropModel
+    from src import classification
+
+    model = CropModel.load_from_checkpoint(checkpoint)
+    classification.apply_temperature(model, temperature)
+    model.create_trainer()
+    out = []
+    for folder, g in boxes.groupby(boxes.frame.map(lambda f: str(Path(f).parent))):
+        g = g.reset_index(drop=True)
+        g.root_dir = folder
+        out.append(df_predict._crop_models_wrapper_(model, model.trainer, g))
+    return pd.concat(out, ignore_index=True)
+
+
 def cmd_upload(cfg, a):
-    """Top n_annotate frames of the chunk by max detection score (>= gate) go to the survey's Label Studio project,
-    pre-filled with the detector's boxes."""
+    """Top n_annotate frames of the chunk by max detection score (>= gate), skipping frames with human labels, go to
+    the survey's Label Studio project, pre-filled with the detector's boxes and the classifier's species."""
     from src import label_studio as ls
     from src.annotators import _sftp_client_kwargs
 
-    det = pd.concat([pd.read_csv(f) for f in glob.glob(str(survey_dir(cfg) / "chunks" / f"{a.chunk}_detect" / "*.csv"))])
-    frames = chunk_frames(cfg, a.chunk)
-    assert set(det.frame) == set(frames.local_path), "detection did not cover every frame of the chunk"
-    boxes = det[det.score >= cfg.gate]
+    chunks = load_chunks(cfg)
+    row = chunks[chunks.chunk == a.chunk].iloc[0]
+    boxes = detections(cfg, a.chunk, "detect")
+    boxes = boxes[boxes.score >= cfg.gate]
     seen = annotated_basenames()
     best = boxes[~boxes.image_path.isin(seen)].groupby("frame").score.max().sort_values(ascending=False)
     chosen = best.head(cfg.n_annotate)
-    pd.DataFrame({"frame": chosen.index, "max_score": chosen.values}).to_csv(
-        survey_dir(cfg) / "chunks" / f"{a.chunk}_upload.csv", index=False)
-    print(f"chunk {a.chunk}: {len(best)} eligible frames, uploading {len(chosen)} (scores {chosen.min():.2f}-{chosen.max():.2f})")
+    print(f"chunk {a.chunk}: {len(best)} eligible frames, uploading {len(chosen)} (scores {chosen.min():.2f}-{chosen.max():.2f})", flush=True)
+
+    temperature = cfg.classifier_temperature if row["classifier"] == cfg.classifier else None
+    pre = classify(row["classifier"], temperature, boxes[boxes.frame.isin(chosen.index)])
+    pre = pre.assign(label="Object", comet_id=Path(row["detector"]).parent.name)
 
     ls_cfg = OmegaConf.load(REPO / "boem_conf" / "annotation" / "label_studio.yaml").label_studio
     server = OmegaConf.load(REPO / "boem_conf" / "server" / "serenity.yaml")
     os.environ["LABEL_STUDIO_API_KEY"] = ls.get_api_key()
     sftp = ls.create_sftp_client(**_sftp_client_kwargs(server))
-    detector_id = Path(cfg.detector).parent.name
-    pre = boxes[boxes.frame.isin(chosen.index)].assign(label="Object", comet_id=detector_id)
     for folder, group in pre.groupby(pre.frame.map(lambda f: str(Path(f).parent))):
-        images = sorted(group.frame.unique())
         ls.upload_to_label_studio(
-            images=images, sftp_client=sftp, url=ls_cfg.url, project_name=cfg.ls_project,
+            images=sorted(group.frame.unique()), sftp_client=sftp, url=ls_cfg.url, project_name=cfg.ls_project,
             images_to_annotate_dir=folder, folder_name=ls_cfg.folder_name,
             preannotations={Path(f).name: g for f, g in group.groupby("frame")})
+    # Written last: its existence means the upload finished.
+    pd.DataFrame({"frame": chosen.index, "max_score": chosen.values}).to_csv(chunk_file(cfg, a.chunk, "_upload.csv"), index=False)
     print(f"chunk {a.chunk}: {len(chosen)} tasks in Label Studio project '{cfg.ls_project}'")
 
 
-def annotation_progress(cfg, chunk_id: str) -> tuple[int, int]:
-    """(annotated, uploaded) for the chunk's frames: a frame counts once its task has an annotation, or its task is
-    gone from the server (pulled and deleted)."""
+def ls_project(cfg):
     from src import label_studio as ls
     ls_cfg = OmegaConf.load(REPO / "boem_conf" / "annotation" / "label_studio.yaml").label_studio
     os.environ["LABEL_STUDIO_API_KEY"] = ls.get_api_key()
-    project = ls.connect_to_label_studio(url=ls_cfg.url, project_name=cfg.ls_project)
-    uploaded = {Path(f).name for f in pd.read_csv(survey_dir(cfg) / "chunks" / f"{chunk_id}_upload.csv").frame}
-    open_tasks = {Path(t["data"]["image"]).name for t in project.get_tasks() if not t.get("annotations")}
+    return ls.connect_to_label_studio(url=ls_cfg.url, project_name=cfg.ls_project)
+
+
+def uploaded_names(cfg, cid: str) -> set[str]:
+    return {Path(f).name for f in pd.read_csv(chunk_file(cfg, cid, "_upload.csv")).frame}
+
+
+def annotation_progress(cfg, cid: str) -> tuple[int, int]:
+    """(annotated, uploaded) for the chunk: a frame counts once its task has an annotation, or once its task is
+    gone from the server (pulled and deleted)."""
+    uploaded = uploaded_names(cfg, cid)
+    open_tasks = {Path(t["data"]["image"]).name for t in ls_project(cfg).get_tasks() if not t.get("annotations")}
     return len(uploaded - open_tasks), len(uploaded)
+
+
+def git_backup(paths: list[Path], message: str) -> None:
+    """Commit files under the repo and push the current branch; raises (so nothing is deleted) if the push fails."""
+    git = ["git", "-C", str(REPO)]
+    subprocess.run([*git, "add", *map(str, paths)], check=True)
+    if subprocess.run([*git, "diff", "--cached", "--quiet"]).returncode:
+        subprocess.run([*git, "commit", "-q", "-m", message], check=True)
+    subprocess.run([*git, "push", "-q", "origin", "HEAD"], check=True)
+
+
+def pull(cfg, cid: str) -> None:
+    """Download the chunk's annotated tasks to CSV, back the CSVs and the raw task JSON up to git (pushed), and only
+    then delete those tasks from Label Studio. Safe to repeat: a chunk whose tasks are gone was pulled already."""
+    from src import label_studio as ls
+    project = ls_project(cfg)
+    uploaded = uploaded_names(cfg, cid)
+    tasks = [t for t in ls.get_annotated_tasks(project) if Path(t["data"]["image"]).name in uploaded]
+    csv_dir = ANNOTATIONS / cfg.survey / cid
+    if not tasks:
+        assert list(csv_dir.rglob("*.csv")), f"chunk {cid}: no annotated tasks on the server and no pulled CSVs"
+        return
+    stamp = f"{datetime.now():%Y%m%d_%H%M%S}"
+    ls.download_completed_tasks(project, csv_dir=str(csv_dir), tasks=tasks)
+    backup = REPO / "annotations_backup" / cfg.survey / cid
+    backup.mkdir(parents=True, exist_ok=True)
+    (backup / f"tasks_{stamp}.json").write_text(json.dumps(tasks, indent=1, default=str))  # raw: the CSV drops boxes with no species
+    for csv in csv_dir.rglob("*.csv"):
+        dst = backup / csv.relative_to(csv_dir)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(csv.read_bytes())
+    git_backup([backup], f"Back up {cfg.survey} chunk {cid} annotations ({len(tasks)} tasks)")
+    for t in tasks:
+        project.delete_task(t["id"])
+    print(f"chunk {cid}: pulled {len(tasks)} tasks -> {csv_dir}, backed up to {backup}, deleted from Label Studio")
+
+
+MAX_DELETE_FRAC = 0.99
+
+
+def delete(cfg, row: dict) -> None:
+    """Delete the chunk's frames with no box >= gate in the rescreen pass, except annotated frames and a random
+    audit sample. Manifest -> git (pushed) -> unlink -> ledger. Refuses, deleting nothing, if the pass has no box at all
+    (a broken model would delete everything) or more than MAX_DELETE_FRAC of the chunk would go."""
+    cid = row["chunk"]
+    det = detections(cfg, cid, "rescreen")
+    assert (det.score >= cfg.gate).any(), f"chunk {cid}: rescreen has no box >= {cfg.gate}; refusing to delete"
+    best = det.groupby("frame").score.max().reindex(chunk_frames(cfg, cid).local_path).fillna(0)
+    annotated = uploaded_names(cfg, cid) | annotated_basenames()
+    is_annotated = best.index.map(lambda f: Path(f).name in annotated)
+    empty = best[(best < cfg.gate) & ~is_annotated].index
+    audit = pd.Series(empty).sample(frac=cfg.audit_frac, random_state=int(cid.replace("_", "")) % 2**32)
+    doomed = sorted(set(empty) - set(audit))
+    assert len(doomed) <= MAX_DELETE_FRAC * len(best), f"chunk {cid}: would delete {len(doomed)}/{len(best)}; refusing"
+
+    decision = pd.Series("kept", index=best.index)
+    decision[list(audit)] = "audit_kept"
+    decision[doomed] = "deleted"
+    manifest = pd.DataFrame({"frame": best.index, "max_score": best.values, "decision": decision.values,
+                             "detector": row["detector_out"], "gate": cfg.gate})
+    backup = REPO / "annotations_backup" / cfg.survey / "deletions" / f"{cid}.csv"
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    manifest.to_csv(backup, index=False)
+    manifest.to_csv(chunk_file(cfg, cid, "_deletions.csv"), index=False)
+    git_backup([backup], f"{cfg.survey} chunk {cid}: delete manifest ({len(doomed)} of {len(best)} frames)")
+
+    freed = sum(Path(f).stat().st_size for f in doomed)
+    for f in doomed:
+        Path(f).unlink()
+    ledger = load_ledger(cfg)
+    by_local = dict(zip(manifest.frame, manifest.decision))
+    status = ledger.remote_path.map(lambda p: by_local.get(str(local_path(cfg, p))))
+    ledger.loc[status.notna(), "status"] = status[status.notna()]
+    ledger.loc[status.notna(), "updated"] = now()
+    save_ledger(cfg, ledger)
+    print(f"chunk {cid}: deleted {len(doomed)} of {len(best)} frames ({freed / 1e9:.1f} GB); "
+          f"kept {(decision == 'kept').sum()}, audit {len(audit)}; manifest {backup}")
 
 
 def cmd_status(cfg, a):
@@ -306,6 +450,8 @@ def cmd_status(cfg, a):
     if len(chunks):
         print()
         print(chunks[["chunk", "stage", "jobs", "folders", "files", "GB", "n_uploaded", "updated"]].to_string(index=False))
+        for r in chunks.itertuples():
+            print(f"  {r.chunk}: detector {r.detector} -> {r.detector_out or '-'}")
 
 
 def main():

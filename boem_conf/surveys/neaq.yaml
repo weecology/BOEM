@@ -10,3 +10,4 @@ gate: 0.65                                      # detection score: AL eligibilit
 audit_frac: 0.01                                # share of predicted-empty frames kept whole per chunk
 detector: /blue/ewhite/b.weinstein/BOEM/training/checkpoints/small_objects/anchors_birdinit/e2bc547c610a4154b8dfd19cda35de5f/epoch14-val_cls0.0677.ckpt
 classifier: /blue/ewhite/b.weinstein/BOEM/training/classification/checkpoints/buffer_30/0139af8cad264f569519cd06074acd66.ckpt
+classifier_temperature: 4.4675                  # fitted for the classifier above only (boem_conf/classification_model/finetune.yaml); retrained ones get none

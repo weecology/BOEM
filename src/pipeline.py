@@ -17,7 +17,7 @@ from deepforest.model import CropModel
 from src import sagemaker_gt
 from src.annotators import get_annotator, LabelStudioAnnotator, SageMakerAnnotator
 from src import label_studio as ls_mod
-from src import detection
+from src import detection, sources
 from src import classification
 from src import hierarchical
 from src.usgs_annotations import load_usgs_annotated_image_paths
@@ -862,6 +862,16 @@ class Pipeline:
         with open(os.path.join(cache_dir, "classifier.txt"), "w") as f:
             f.write("".join(f"{k}={v}\n" for k, v in self._classifier_stamp().items()))
         flightline_predictions.to_csv(os.path.join(cache_dir, "pool_predictions.csv"), index=False)
+        # Which frames the cache speaks for, so retain() never deletes a frame that was not predicted. A reused cache
+        # keeps its file (same checkpoint); a partial run (debug, pool_limit) removes it, as it no longer holds.
+        coverage = os.path.join(cache_dir, "predicted_frames.txt")
+        if not use_cached_pool and not self.config.debug and (pool_limit is None or pool_limit >= len(prediction_pool)):
+            with open(coverage, "w") as f:
+                f.write("\n".join(prediction_pool))
+        elif not use_cached_pool and os.path.exists(coverage):
+            os.remove(coverage)
+        sources.retain(self.config.project, self.config.image_dir, self.config.predict.min_score,
+                       annotated=set(self.existing_images), audit_frac=self.config.project.get("audit_frac", 0.0))
         if self.config.cache_only:
             print(f"cache_only: wrote {cache_dir}; stopping before the CPU-only report stages")
             return None

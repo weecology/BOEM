@@ -1,0 +1,62 @@
+# @package _global_
+# New England Aquarium aerial imagery, read from Globus ("UBFAI - Miscellaneous Imagery"; originals stay there).
+# A batch is chosen from a Globus listing, only the chosen frames are transferred, and after prediction frames with
+# no box at the gate are deleted (annotated frames and audit_frac of the empties are kept; manifest first).
+# Use with:  slurm/run_batch.sh neaq <remote folder> [n]
+project:
+  name: neaq
+  root: /blue/ewhite/b.weinstein/BOEM/neaq
+  source: globus
+  globus:
+    endpoint: 835dc0aa-3194-4951-8d5e-c79f494734cd
+    path: /neaq
+  retention: delete_empties
+  audit_frac: 0.01
+
+hydra:
+  run:
+    dir: /blue/ewhite/b.weinstein/BOEM/neaq/hydra_runs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: /blue/ewhite/b.weinstein/BOEM/neaq/hydra_multirun
+
+comet:
+  project: boem-neaq
+
+image_dir: ${project.root}/batches
+
+detection_model:
+  checkpoint_dir: ${project.root}/detection/checkpoints
+  crop_image_dir: ${project.root}/detection/crops/
+
+classification_model:
+  checkpoint_train_dir: ${project.root}/classification/crops/train
+  checkpoint_dir: ${project.root}/classification/checkpoints
+  train_crop_image_dir: ${project.root}/classification/crops/train
+  val_crop_image_dir: ${project.root}/classification/crops/val
+
+report:
+  metadata_dir: ${project.root}/metadata
+
+annotation:
+  label_studio:
+    instances:
+      train:
+        csv_dir: ${project.root}/annotations/train
+        project_name: "NEAQ - Training"
+      validation:
+        csv_dir: ${project.root}/annotations/validation
+        project_name: "NEAQ - Validation"
+      review:
+        csv_dir: ${project.root}/annotations/review
+        project_name: "NEAQ - Review"
+      dolphin_review:
+        csv_dir: ${project.root}/annotations/unused_dolphin_review
+        project_name: "NEAQ - unused"
+  sagemaker:
+    instances:
+      train:
+        csv_dir: ${project.root}/annotations/sagemaker/train
+      validation:
+        csv_dir: ${project.root}/annotations/sagemaker/validation
+      review:
+        csv_dir: ${project.root}/annotations/sagemaker/review

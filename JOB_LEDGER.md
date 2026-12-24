@@ -4891,3 +4891,21 @@ Caveats found: arm A has NO box >= 0.30 on the LS 226 Nikon flock frame (KBB_037
 Next: read the table; Ben picks camera scope + gate; then --manifest GATE -> commit manifest to annotations_backup_arctic/ before any delete.
 Decision (Ben 2026-12-24): KAMERA only. Nikon frames are not deleted; they stay for another round of active learning.
   Manifest step: --manifest GATE --kamera-only (arctic-bowhead 47c71fc). Gate still to pick from the table.
+
+## 56672034 + 56672035 — 2026-12-24 — Arctic Phase 5: gate 0.65 confirmed; fl104_R resume + screen/manifest job (replaces 56669260); interim manifest
+Session: boem-95
+Why: [arctic] Ben 2026-12-24 confirmed gate 0.65 (A n50 on LS 226: 3.9% of empties flagged, 4/5 KAMERA animal frames; 0.30 keeps no extra
+  frame). Run the manifest on what is done, queue the rest. KAMERA only (Nikon stays, per the 12-24 decision).
+  Found: 56602448 (fl104_R) COMPLETED on 5,367 frames, but the 12-24 manifest re-run grew 20250808_KAMERA_fl104_R to 10,092 symlinks, and nothing
+  was queued to finish it (56669260's completeness assert would have failed). 56672034 resumes it (arctic_detect.py skips frames already written).
+  Also screen_armA_n50/ did not exist (56669260's -o target); created.
+  56669260 CANCELLED -> 56672035: afterok on the same 43 detect jobs + 56672034; table + `--manifest 0.65 --kamera-only`
+  -> /blue/ewhite/b.weinstein/BOEM/arctic/experiments/screen_armA_n50/screen_table_56672035.txt and manifest_kamera_0.65_56672035.csv.
+  Detect jobs queued on Priority (est. start 12-24 02:25 for 56602451, 12-26 06:07 for the rest).
+  Interim (login node, the 11 flights complete now: fl101 C/L/R + 8 Nikon dirs) ->
+  screen_armA_n50/screen_table_interim_20261224.txt, manifest_kamera_0.65_interim_20261224.csv:
+  @0.65 KAMERA center 4,219/4,681 deletable (90.1%), oblique 8,238/9,362 (88.0%); manifest 12,457 frames, 0.22 TB (fl101 only).
+  Deletes nothing.
+Next: before any delete — (1) round-1 selections for A, B (random from ALL frames), C must exist, since exempt() reads round_*/selection.csv and
+  round 1 has none yet (56602586/87 cancelled; C pass 56602457-79 held); re-run the manifest after that; (2) commit the final manifest to
+  annotations_backup_arctic/; (3) separate delete step reads that manifest.

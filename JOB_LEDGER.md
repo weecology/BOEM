@@ -4957,6 +4957,13 @@ Next: on each delete job, check log for frames/TB deleted and that the manifest 
   A rerun of a delete job after it deleted will fail the coverage assert by design (manifest already in git).
 Decision (Ben 2026-12-24, session boem-91 follow-up): offered a hold on 56673101-27 because NOAA retention of the originals (incl. fl105-fl113,
   delivered after the 12-12 decision) is unverified and /blue has no image backup (git keeps only the filename manifests). Ben: no hold, keep going.
+Result fl102 (2026-12-23 local): test-flight detects 56668562/63/64 COMPLETED (2:52-2:59 h); deletes 56673101/02/03 COMPLETED:
+  fl102_C 4,314 frames 0.095 TB, fl102_L 4,524 / 0.103 TB, fl102_R 4,536 / 0.101 TB (13,374 frames, 0.30 TB); manifests 7d5bdd3, 0f0e2cb, 2ecafe7
+  on arctic-bowhead. /blue/ewhite then at 48T/58T (most of the ~10 T drop is not from these deletes).
+  LS 226 re-scored (read-only export ls226_live_20261223_205602.json merged -> test_ls226/ls226_merged_20261224.json: 908 frames, 7 animal, 286 boxes),
+  A n50 from screen_armA_n50/test_flights: @0.65 KAMERA empties deleted 94.5%, KAMERA animal frames 5/6, boxes 11/21. Misses at every gate:
+  fl102_C 230542 (1 beluga) and Nikon KBB_0372 flock. New animal frame fl102_L 221027 (beluga + calf + bird) kept to 0.80.
+  Artifact (private): https://claude.ai/artifact/6zbPQWYM5unT8pqr6CSdFc
 
 ## 56691835 — 2026-12-23 — NEAQ batched ingest chunk 20261223_222226: Globus transfer (slurm/ingest_cpu.sh, branch batched-ingest 344ca67)
 Session: boem-9b

@@ -4891,6 +4891,11 @@ Caveats found: arm A has NO box >= 0.30 on the LS 226 Nikon flock frame (KBB_037
 Next: read the table; Ben picks camera scope + gate; then --manifest GATE -> commit manifest to annotations_backup_arctic/ before any delete.
 Decision (Ben 2026-12-24): KAMERA only. Nikon frames are not deleted; they stay for another round of active learning.
   Manifest step: --manifest GATE --kamera-only (arctic-bowhead 47c71fc). Gate still to pick from the table.
+Status 2026-12-24 08:10 UTC (check-in): 40 of 43 arm-A jobs COMPLETED. 56602453 FAILED in 44 s (ImportError kornia HardNet; file intact,
+  import fine on retest: transient FS error), which cancelled table 56669260. fl104_R was short (6,367 of 10,092 frames): the manifest rebuild
+  added the rest of the right view while it ran. Resumed as 56725399 (A, fl104_R). fl113 C/L/R (56669225/28/32) still RUNNING.
+  Table re-chained as 56725400 -> experiments/screen_armA_n50/screen_table_56725400.txt.
+  Round 1: released arm C 56602457-79; 56725401 arctic_arms.py --round 1 (afterok C + 56725399); 56725402 B n50 pre-fill on B's 50 frames.
 
 ## 56672034 + 56672035 — 2026-12-24 — Arctic Phase 5: gate 0.65 confirmed; fl104_R resume + screen/manifest job (replaces 56669260); interim manifest
 Session: boem-95

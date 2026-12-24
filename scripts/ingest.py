@@ -17,8 +17,8 @@ Stages of a chunk (annotate waits on people, for days):
     done      after delete: frames with no box >= gate go, except annotated and an audit sample; manifest -> git first
 The next chunk starts from the models the previous chunk trained.
 
-`next` is the only command needed day to day. It looks at the oldest unfinished chunk, and either advances it
-(submitting the next SLURM job) or says what it is waiting on. It is safe to run any time, from cron or by hand.
+`next` is the only command needed day to day. It advances the oldest unfinished chunk stage after stage (submitting
+SLURM jobs) until it must wait, and says what it is waiting on. It is safe to run any time, from cron or by hand.
 
     uv run python scripts/ingest.py --survey neaq next
     uv run python scripts/ingest.py --survey neaq status
@@ -200,21 +200,27 @@ JOB_STAGES = {"transfer", "detect", "upload", "train", "rescreen"}
 
 
 def cmd_next(cfg, a):
-    """Advance the oldest unfinished chunk by one stage, or report what it is waiting on. Holds a lock, so the hourly
-    scrontab run and a manual run never advance the same chunk twice."""
+    """Advance chunks stage after stage until something must be waited on (a running job, annotators). Holds a lock,
+    so the daily scrontab run and a manual run never advance the same chunk twice."""
     lock = open(survey_dir(cfg) / ".next.lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
+    while advance(cfg):
+        pass
+
+
+def advance(cfg) -> bool:
+    """One stage of the oldest unfinished chunk; False when it is waiting (or the survey is complete)."""
     chunks = load_chunks(cfg)
     open_ = chunks[chunks.stage != "done"]
     if open_.empty:
         row = plan_chunk(cfg, chunks)
         if row is None:
             print(f"{cfg.survey}: nothing new to pull; survey complete")
-            return
+            return False
         row["jobs"] = submit(cfg, row, "transfer")
         save_chunk(cfg, row)
         print(f"chunk {row['chunk']}: {row['folders']} folders, {row['files']} files, {row['GB']} GB -> transfer job {row['jobs']}")
-        return
+        return True
 
     row = open_.iloc[0].to_dict()
     cid, stage = row["chunk"], row["stage"]
@@ -224,13 +230,13 @@ def cmd_next(cfg, a):
             print(f"chunk {cid} {stage}: jobs {row['jobs']} {sorted(states)}")
             if states & {"FAILED", "CANCELLED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL"}:
                 print("  a job failed: fix it, then resubmit the stage with `rerun`")
-            return
+            return False
 
     if stage == "annotate":
         done, total = annotation_progress(cfg, cid)
         print(f"chunk {cid} annotate: {done}/{total} frames annotated in Label Studio project '{cfg.ls_project}'")
         if done < total:
-            return
+            return False
         pull(cfg, cid)
         following = "train"
     elif stage == "upload":
@@ -249,6 +255,7 @@ def cmd_next(cfg, a):
     row.update(stage=following, jobs=submit(cfg, row, following) if following in JOB_STAGES else "", updated=now())
     save_chunk(cfg, row)
     print(f"chunk {cid}: {stage} complete -> {following} {row['jobs']}")
+    return True
 
 
 def cmd_rerun(cfg, a):

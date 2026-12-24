@@ -1,7 +1,7 @@
 #!/bin/bash
-# Advance every batched-ingest survey listed below by one stage (scripts/ingest.py next). Run hourly from scrontab:
+# Advance every batched-ingest survey listed below by one stage (scripts/ingest.py next). Run daily from scrontab:
 #   #SCRON --account=ewhite --time=00:30:00 --mem=8G --cpus-per-task=1 --job-name=ingest_next
-#   17 * * * * /blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/batched-ingest/slurm/ingest_next.sh
+#   17 5 * * * /blue/ewhite/b.weinstein/src/BOEM/.claude/worktrees/batched-ingest/slurm/ingest_next.sh
 # Each run appends to ~/logs/ingest_next.log. `next` is idempotent, so overlapping or missed runs are harmless.
 set -uo pipefail
 cd "$(dirname "$0")/.."

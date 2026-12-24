@@ -4909,3 +4909,6 @@ Why: [arctic] Ben 2026-12-24 confirmed gate 0.65 (A n50 on LS 226: 3.9% of empti
 Next: before any delete — (1) round-1 selections for A, B (random from ALL frames), C must exist, since exempt() reads round_*/selection.csv and
   round 1 has none yet (56602586/87 cancelled; C pass 56602457-79 held); re-run the manifest after that; (2) commit the final manifest to
   annotations_backup_arctic/; (3) separate delete step reads that manifest.
+Update 2026-12-24: 56672035 went DependencyNeverSatisfied: 56602453 (20250813_NIKON_208_105NCZ_8) had FAILED on 12-23 19:36 after 44 s with
+  ImportError (kornia HardNet, mid-load .venv change; imports clean on re-test). Resubmitted as 56672620; 56672035 dependency swapped to it.
+  4 detect jobs running (56602451/52/54/55); ewhite cap is 10 GPUs, hpg-b200 has ~2,200 jobs pending.

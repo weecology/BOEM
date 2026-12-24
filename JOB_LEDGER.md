@@ -5035,3 +5035,10 @@ Next: check 3 frames transferred + ledger rows, cache has predicted_frames.txt, 
 Result: 56777299 FAILED in 3 s — scripts/stage_batch.py could not import src (no sys.path insert); 56777300 cancelled.
   Fixed (stage_batch inserts the repo root). Local re-check staged 3 frames by Globus into neaq/batches/e2e_local_check
   (3 x ~10.5 MB, sizes verified, 3 ledger rows). Resubmitted the whole chain below.
+
+## 56777597-56777598 — 2026-12-24 — NEAQ unified-source e2e, resubmitted (slurm/run_batch.sh, branch project-sources 06850dc)
+Session: boem-d3
+Why: rerun of 56777299-300 after the import fix. Same settings: 3 frames of /neaq/2022.02.06 (the ledger now excludes the 3
+  staged locally, so these must be 3 different frames), main.py project=neaq, no LS upload, cache_only=True, retain() after the cache.
+  Batch /blue/ewhite/b.weinstein/BOEM/neaq/batches/20261224_122005.
+Next: 3 new frames + ledger rows; .prediction_cache/predicted_frames.txt; manifest in neaq/deletions/; empties gone from the batch.

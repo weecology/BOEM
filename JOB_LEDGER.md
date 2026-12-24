@@ -4966,6 +4966,14 @@ Why: [arctic] Ben 2026-12-24 approved one-step detect+delete for flights no roun
   jobs, table + --manifest 0.65 --kamera-only -> screen_armA_n50/screen_table_heldin_56673161.txt, manifest_kamera_0.65_heldin_56673161.csv.
 Next: on each delete job, check log for frames/TB deleted and that the manifest commit is on origin/arctic-bowhead; total TB freed.
   A rerun of a delete job after it deleted will fail the coverage assert by design (manifest already in git).
+Result: 23/27 COMPLETED 2026-12-23 22:44 - 12-24 05:27 (4-21 s each). 91,122 frames / 2.389 TB deleted; 23 manifests on
+  origin/arctic-bowhead annotations_backup_arctic/deletions/; 0 of the manifest originals remain on disk. /blue/ewhite 46T/58T after.
+  Deleted per flight 86-98%: fl102 86.4/90.8/90.8 (C/L/R; 1,000 test-sample frames exempt), fl105 94-96, fl106 98, fl107 L/R 98.7/98.8,
+  fl108 93-94, fl109 95 (150 frames), fl111 94-95, fl113 95-97.
+  REFUSED (nothing deleted, by design): 56673110 fl107_C 99.1% > 99% cap (6,447 of 6,503, 152.6 GB; siblings L/R deleted at 98.7-98.8%,
+  so consistent, not a broken pass); 56673122-24 fl112 C/L/R: 11 frames each, 0 boxes (tiny flight, ~1 GB total). Left for Ben.
+  56673161 COMPLETED: held-in KAMERA @0.65 would delete 68,537 frames / 1.69 TB, but it predates round_1/selection.csv, so it is STALE
+  for deletion; re-run after boem-91's 56725401 writes the round-1 selection. 56725400 (boem-91's screen) failed on thinned fl102_C, superseded.
 Decision (Ben 2026-12-24, session boem-91 follow-up): offered a hold on 56673101-27 because NOAA retention of the originals (incl. fl105-fl113,
   delivered after the 12-12 decision) is unverified and /blue has no image backup (git keeps only the filename manifests). Ben: no hold, keep going.
 Result fl102 (2026-12-23 local): test-flight detects 56668562/63/64 COMPLETED (2:52-2:59 h); deletes 56673101/02/03 COMPLETED:

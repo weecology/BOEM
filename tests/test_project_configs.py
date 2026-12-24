@@ -50,9 +50,21 @@ def test_paths_stay_under_project_root(project):
     assert not leaked, leaked
 
 
+@pytest.mark.parametrize("project", PROJECTS)
+def test_label_studio_projects_are_train_test_review(project):
+    """Every project has the pipeline's three instances, named "<label> - Train / Test / Review"."""
+    cfg = _compose(project)
+    names = {k: v.project_name for k, v in cfg.annotation.label_studio.instances.items()}
+    label = cfg.project.label_studio
+    assert names == {"train": f"{label} - Train", "validation": f"{label} - Test", "review": f"{label} - Review"}
+
+
+def test_label_studio_projects_are_unique_across_projects():
+    names = [i.project_name for p in PROJECTS for i in _compose(p).annotation.label_studio.instances.values()]
+    assert len(names) == len(set(names))
+
+
 def test_arctic_is_isolated_from_gulf_services():
     cfg = _compose("arctic")
     assert cfg.comet.project == "boem-arctic"
-    instances = cfg.annotation.label_studio.instances
-    assert all(i.project_name.startswith("NOAA Bowhead 2025") for i in instances.values())
     assert cfg.annotation.label_studio.taxonomy_url.endswith("/arctic_taxonomy.json")

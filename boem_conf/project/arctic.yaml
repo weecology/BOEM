@@ -6,6 +6,7 @@
 # tests/test_project_configs.py checks that every resolved path stays under project.root.
 project:
   name: arctic
+  label_studio: Arctic   # Label Studio projects "Arctic - Train", "Arctic - Test", "Arctic - Review"
   root: /blue/ewhite/b.weinstein/BOEM/arctic
   source: disk
   retention: keep
@@ -38,31 +39,9 @@ report:
 
 annotation:
   label_studio:
-    # Same server image folder as the Gulf: projects and on-disk CSVs are separate, and
-    # Arctic basenames (bowheads_2025_*, <flight>_KBB_*) cannot collide with Gulf ones.
+    # Arctic basenames (bowheads_2025_*, <flight>_KBB_*) cannot collide with Gulf ones on the shared server folder.
     # Full species from the start: the Gulf tree plus Arctic taxa (scripts/arctic_taxonomy.py).
     taxonomy_url: "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/arctic_taxonomy.json"
     instances:
-      train:
-        csv_dir: ${project.root}/annotations/train
-        project_name: "NOAA Bowhead 2025 - Training"
       validation:
-        csv_dir: ${project.root}/annotations/validation
-        project_name: "NOAA Bowhead 2025 - Validation"
-      review:
-        csv_dir: ${project.root}/annotations/review
-        project_name: "NOAA Bowhead 2025 - Review"
-      test:
-        csv_dir: ${project.root}/annotations/test
-        project_name: "NOAA Bowhead 2025 - Test"
-      dolphin_review:
-        csv_dir: ${project.root}/annotations/unused_dolphin_review
-        project_name: "NOAA Bowhead 2025 - unused"
-  sagemaker:
-    instances:
-      train:
-        csv_dir: ${project.root}/annotations/sagemaker/train
-      validation:
-        csv_dir: ${project.root}/annotations/sagemaker/validation
-      review:
-        csv_dir: ${project.root}/annotations/sagemaker/review
+        csv_dir: ${project.root}/annotations/test   # Arctic's test CSVs were pulled here before the shared naming

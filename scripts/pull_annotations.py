@@ -16,7 +16,7 @@ Between pull and delete: review, commit annotations_backup/, and push.
 Unlabeled tasks are never touched — they are the pending annotation queue.
 
 Usage:
-    uv run python scripts/pull_annotations.py status
+    uv run python scripts/pull_annotations.py status                 # Gulf; --project arctic before the verb for others
     uv run python scripts/pull_annotations.py pull [--instances review]
     uv run python scripts/pull_annotations.py review <manifest.json>
     uv run python scripts/pull_annotations.py delete <manifest.json> [--dry-run]
@@ -34,7 +34,6 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from omegaconf import OmegaConf
 
 from label_studio_sdk import Client
 
@@ -42,20 +41,19 @@ from src.label_studio import (
     download_completed_tasks,
     get_annotated_tasks,
     get_api_key,
+    load_project_config,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = REPO_ROOT / "boem_conf" / "annotation" / "label_studio.yaml"
 BACKUP_SCRIPT = REPO_ROOT / "scripts" / "backup_annotations.py"
 TAXONOMY_PATH = REPO_ROOT / "transformed_taxonomy.json"
 SOURCE = Path("/blue/ewhite/b.weinstein/BOEM/annotations")
-MANIFEST_DIR = SOURCE / "pulls"
 BACKUP_PREFIX = "annotations_backup"
 
 
-def load_cfg():
+def load_cfg(project: str):
     os.environ["LABEL_STUDIO_API_KEY"] = get_api_key()
-    return OmegaConf.load(CONFIG_PATH).label_studio
+    return load_project_config(project).annotation.label_studio
 
 
 def find_project(url: str, title: str):
@@ -78,7 +76,7 @@ def git(*args: str) -> str:
 
 
 def status(args):
-    cfg = load_cfg()
+    cfg = load_cfg(args.project)
     for name in args.instances:
         inst = cfg.instances[name]
         project = find_project(cfg.url, inst.project_name)
@@ -90,9 +88,9 @@ def status(args):
 
 
 def pull(args):
-    cfg = load_cfg()
+    cfg = load_cfg(args.project)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    manifest = {"created": stamp, "deleted_at": None, "instances": {}}
+    manifest = {"created": stamp, "deleted_at": None, "project": args.project, "instances": {}}
 
     for name in args.instances:
         inst = cfg.instances[name]
@@ -119,10 +117,12 @@ def pull(args):
         print("\nNothing to pull.")
         return
 
-    MANIFEST_DIR.mkdir(exist_ok=True)
-    path = MANIFEST_DIR / f"{stamp}.json"
+    manifest_dir = Path(load_project_config(args.project).project.root) / "annotations" / "pulls"
+    manifest_dir.mkdir(exist_ok=True)
+    path = manifest_dir / f"{stamp}.json"
     path.write_text(json.dumps(manifest, indent=1))
-    subprocess.run([sys.executable, str(BACKUP_SCRIPT)], check=True)
+    if args.project == "gulf":
+        subprocess.run([sys.executable, str(BACKUP_SCRIPT)], check=True)
     print(f"\nmanifest: {path}")
     print("Next: review, commit + push annotations_backup/, then delete.")
 
@@ -196,6 +196,10 @@ def delete(args):
     manifest = json.loads(manifest_path.read_text())
     if manifest["deleted_at"]:
         sys.exit(f"Already deleted at {manifest['deleted_at']}.")
+    project = manifest.get("project", "gulf")
+    if project != "gulf":
+        sys.exit(f"Refusing to delete {project} tasks: only Gulf labels have a backup to check against "
+                 "(annotations_backup/). Other projects wait for the label store.")
 
     blobs = pushed_blobs()
     unpushed = []
@@ -210,7 +214,7 @@ def delete(args):
         sys.exit("Commit annotations_backup/ and push, then rerun.")
     print("All pulled CSVs are backed up on GitHub.")
 
-    cfg = load_cfg()
+    cfg = load_cfg(project)
     report = {}
     for name, entry in manifest["instances"].items():
         project = find_project(cfg.url, entry["project_name"])
@@ -239,8 +243,9 @@ def delete(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--project", default="gulf", help="boem_conf/project/<project>.yaml")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    all_instances = list(OmegaConf.load(CONFIG_PATH).label_studio.instances)
+    all_instances = ["train", "validation", "review"]
     for name, fn in [("status", status), ("pull", pull)]:
         p = sub.add_parser(name)
         p.add_argument("--instances", nargs="+", default=all_instances)

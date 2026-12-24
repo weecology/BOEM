@@ -1,6 +1,7 @@
 import json
 import paramiko
 import os
+from pathlib import Path
 import datetime
 import pandas as pd
 from label_studio_sdk import Client
@@ -366,6 +367,15 @@ def gather_data(annotation_dir, image_dir):
     df_most_recent = read_file(df_most_recent)
 
     return df_most_recent
+
+def load_project_config(project: str = "gulf"):
+    """boem_config resolved for one project (boem_conf/project/<project>.yaml), for scripts run outside main.py.
+    Label Studio names and CSV folders come from it: cfg.annotation.label_studio, cfg.project.root."""
+    from hydra import compose, initialize_config_dir
+    conf = Path(__file__).resolve().parents[1] / "boem_conf"
+    with initialize_config_dir(config_dir=str(conf), version_base=None):
+        return compose(config_name="boem_config", overrides=[f"project={project}"])
+
 
 def get_api_key():
     """Get Label Studio API key from config file"""

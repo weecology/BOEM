@@ -1,6 +1,6 @@
 #!/bin/bash
 # Arctic (NOAA 2025 bowhead) full zero-shot pass: one B200 job per flight dir under arctic/imagery, production v1.1.0
-# under arctic_config. Cache floor 0.30 on all gates; the report is regenerated at the Arctic gate later with
+# under project=arctic. Cache floor 0.30 on all gates; the report is regenerated at the Arctic gate later with
 # report_only=True (cache is reused because min_score.txt 0.30 <= the gate). No Label Studio upload (all n=0).
 # cache_only=True: the job ends once .prediction_cache is written. HiPerGator cancels a GPU job at 0% utilization
 # for 1 h (docs.rc.ufl.edu/scheduler/idle_gpu_policy); the CPU-only crop export and report after the cache ran past
@@ -35,7 +35,7 @@ for dir in "$ARCTIC"/imagery/${1:-*}/; do
 ulimit -c 0
 cd $REPO
 t0=\$SECONDS
-uv run python main.py --config-name arctic_config image_dir=${dir%/} \
+uv run python main.py project=arctic image_dir=${dir%/} \
   check_annotations=False active_learning.pool_limit=null predict.batch_size=1 predict.workers=7 debug=False \
   active_learning.n_images=0 active_testing.n_images=0 human_review.n=0 flythrough_video.enabled=False cache_only=True \
   predict.min_score=0.30 active_learning.min_detection_score=0.30 human_review.min_detection_score=0.30 active_testing.min_score=0.30

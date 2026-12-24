@@ -4,6 +4,8 @@ defaults:
   - classification_model: finetune.yaml
   - hierarchical: hierarchical.yaml
   - annotation: label_studio
+  # Last, so a project's overrides win. Pick one with project=<name>; see boem_conf/project/.
+  - project: gulf
 
 hydra:
   run:

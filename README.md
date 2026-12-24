@@ -125,6 +125,15 @@ python main.py
 
 Hydra configs live under `boem_conf/`. The top-level defaults are in `boem_conf/boem_config.yaml`.
 
+Each survey is a project, `boem_conf/project/<name>.yaml`: its data root, where frames come from, and every
+path it writes, so projects never share annotations, crops, checkpoints, Comet or Label Studio projects.
+`gulf` is the default and changes nothing in `boem_config.yaml`.
+
+```bash
+uv run python main.py image_dir=/blue/ewhite/b.weinstein/BOEM/imagery/<flight>                        # Gulf
+uv run python main.py project=arctic image_dir=/blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>  # Arctic
+```
+
 - Switch classification backend:
   - DeepForest (default):
     - `classification_model.backend: deepforest`

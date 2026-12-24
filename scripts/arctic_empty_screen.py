@@ -7,7 +7,9 @@ exempt whatever its score: the LS 226 test sample, every human-arm round selecti
 (the delivery has no IR .tif; the few-KB meta.json beside each KAMERA frame is not counted and stays).
 
     uv run python scripts/arctic_empty_screen.py DET_DIR [DET_DIR ...]                    # table per camera x gate
-    uv run python scripts/arctic_empty_screen.py DET_DIR ... --manifest 0.65 --out CSV    # deletion manifest at one gate
+    uv run python scripts/arctic_empty_screen.py DET_DIR ... --manifest 0.65 --kamera-only --out CSV  # deletion manifest at one gate
+
+Nikon frames stay out of any deletion for now (Ben 2026-12-24): the screen finds no box on the LS 226 Nikon bird flock.
 
 Deletes nothing. The manifest (frame, original path, max score, bytes) is what a later, separate delete step reads.
 """
@@ -75,12 +77,15 @@ def main() -> None:
     p.add_argument("det_dirs", type=Path, nargs="+")
     p.add_argument("--manifest", type=float, help="gate for the deletion manifest")
     p.add_argument("--out", type=Path)
+    p.add_argument("--kamera-only", action="store_true", help="leave every Nikon frame out of the manifest")
     args = p.parse_args()
     df = frames(args.det_dirs)
     print(df.groupby("exempt").size().to_string(), "\n")
     print(table(df).to_string(index=False))
     if args.manifest is not None:
         m = df[(df.max_score < args.manifest) & df.exempt.isna()]
+        if args.kamera_only:
+            m = m[m.camera != "Nikon"]
         m[["flight", "frame", "original", "max_score", "bytes"]].to_csv(args.out, index=False)
         print(f"\n{len(m):,} frames, {m.bytes.sum() / 1e12:.2f} TB below {args.manifest} -> {args.out}")
 

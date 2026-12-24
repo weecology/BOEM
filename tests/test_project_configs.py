@@ -39,7 +39,9 @@ def test_gulf_is_the_default_and_overrides_nothing():
 def test_paths_stay_under_project_root(project):
     cfg = _compose(project)
     assert cfg.project.name == project
-    assert cfg.project.source == "disk" and cfg.project.retention == "keep", "only disk/keep are implemented"
+    assert cfg.project.source in {"disk", "globus"} and cfg.project.retention in {"keep", "delete_empties"}
+    if cfg.project.source == "globus":
+        assert cfg.project.globus.endpoint and cfg.project.globus.path
     root = cfg.project.root.rstrip("/") + "/"
     leaves = dict(_leaves(OmegaConf.to_container(cfg, resolve=True)))
     leaked = {k: v for k, v in leaves.items()

@@ -1,0 +1,8 @@
+# @package _global_
+# The BOEM Gulf/Atlantic survey. Every path in boem_config.yaml is already this project's,
+# so this file sets only the project block: Gulf runs resolve exactly as they did before projects.
+project:
+  name: gulf
+  root: /blue/ewhite/b.weinstein/BOEM
+  source: disk      # frames are folders on /blue; image_dir picks the flight
+  retention: keep   # nothing is deleted after prediction

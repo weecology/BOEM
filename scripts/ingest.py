@@ -27,6 +27,7 @@ One-time setup of a survey:
     uv run python scripts/ingest.py --survey neaq adopt --kept --deleted M   # frames already on disk / deleted
 """
 import argparse
+import fcntl
 import glob
 import json
 import os
@@ -199,7 +200,10 @@ JOB_STAGES = {"transfer", "detect", "upload", "train", "rescreen"}
 
 
 def cmd_next(cfg, a):
-    """Advance the oldest unfinished chunk by one stage, or report what it is waiting on."""
+    """Advance the oldest unfinished chunk by one stage, or report what it is waiting on. Holds a lock, so the hourly
+    scrontab run and a manual run never advance the same chunk twice."""
+    lock = open(survey_dir(cfg) / ".next.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
     chunks = load_chunks(cfg)
     open_ = chunks[chunks.stage != "done"]
     if open_.empty:

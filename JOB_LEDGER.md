@@ -4896,6 +4896,12 @@ Status 2026-12-24 08:10 UTC (check-in): 40 of 43 arm-A jobs COMPLETED. 56602453 
   added the rest of the right view while it ran. Resumed as 56725399 (A, fl104_R). fl113 C/L/R (56669225/28/32) still RUNNING.
   Table re-chained as 56725400 -> experiments/screen_armA_n50/screen_table_56725400.txt.
   Round 1: released arm C 56602457-79; 56725401 arctic_arms.py --round 1 (afterok C + 56725399); 56725402 B n50 pre-fill on B's 50 frames.
+Result 2026-12-24 12:20 UTC: all 43 arm-A screen jobs COMPLETED (56602453 rerun by boem-95 as 56672620; fl104_R finished by boem-95 56672034,
+  so my 56725399 ran 0 frames). My table 56725400 FAILED in 6 s by design: boem-95's per-flight deletes (56673101-27, gate 0.65 confirmed by
+  Ben, KAMERA only) had already thinned fl102 C/L/R (fl102_C 679 links left), so its coverage assert refused. SUPERSEDED by boem-95's entries
+  56672034+56672035 and 56673101-56673127+56673161 (held-in table/manifest: screen_armA_n50/screen_table_heldin_56673161.txt). Not resubmitted.
+  Round 1 still mine: C pass 14/23 done at 12:11 UTC, then 56725401 select, 56725402 B pre-fill, then upload to LS 227. Held-in deletion must
+  re-run its manifest after round_1/selection.csv exists.
 
 ## 56672034 + 56672035 — 2026-12-24 — Arctic Phase 5: gate 0.65 confirmed; fl104_R resume + screen/manifest job (replaces 56669260); interim manifest
 Session: boem-95

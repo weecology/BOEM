@@ -4957,3 +4957,16 @@ Next: on each delete job, check log for frames/TB deleted and that the manifest 
   A rerun of a delete job after it deleted will fail the coverage assert by design (manifest already in git).
 Decision (Ben 2026-12-24, session boem-91 follow-up): offered a hold on 56673101-27 because NOAA retention of the originals (incl. fl105-fl113,
   delivered after the 12-12 decision) is unverified and /blue has no image backup (git keeps only the filename manifests). Ben: no hold, keep going.
+
+## 56691835 — 2026-12-23 — NEAQ batched ingest chunk 20261223_222226: Globus transfer (slurm/ingest_cpu.sh, branch batched-ingest 344ca67)
+Session: boem-9b
+Why: first real run of the batched ingest loop (scripts/ingest.py, Ben 2026-12-23): pull a survey from Globus in chunks, top-20
+  frames per chunk by max detection score to ONE Label Studio project per survey ("NEAQ"), retrain detector + classifier, re-predict
+  the chunk, delete predicted empties, next chunk. Ledger of every remote file means deleted frames are never re-pulled.
+  The local NEAQ copy was deleted first (Ben: originals live at USGS "UBFAI - Miscellaneous Imagery", 835dc0aa…; all 74,404 JPGs
+  verified there by name+size): 25,197 files / 468.5 GB, manifest /blue/ewhite/b.weinstein/BOEM/ingest/neaq/history/local_copy_deleted_20261223.tsv
+  (old Aug-2026 deletion list + pre-reset ledger archived in the same history/ dir). slurm/submit_neaq.sh + neaq_flights.txt now point at missing dirs.
+  Chunk 1 = first 10 leaf folders in path order (2022.02.06 … 2022.03.26 whale), 10,892 frames, 174.0 GB.
+  State: /blue/ewhite/b.weinstein/BOEM/ingest/neaq/{ledger.csv,chunks.csv}; advance with `uv run python scripts/ingest.py --survey neaq next`
+  from the batched-ingest worktree (detect = one GPU job per folder, then CPU upload job).
+Next: next -> detect jobs (e2bc547c, floor 0.30) -> upload 20 frames to LS "NEAQ". pull/train/rescreen/delete stages still to build.

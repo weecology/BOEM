@@ -5,6 +5,30 @@ Hydra configs and trained checkpoints, a **MAJOR** bump means a config key, outp
 default-checkpoint change that breaks existing runs; **MINOR** adds capability without breaking them;
 **PATCH** is fixes only. Job-level history lives in `JOB_LEDGER.md`.
 
+## 1.2.0 - 2026-12-24
+
+Existing Gulf runs are unchanged: their resolved config is identical to 1.1.0. No models changed.
+
+**Projects**
+- Each survey is a project, `boem_conf/project/<name>.yaml`, chosen with `project=<name>`: `gulf` (default),
+  `arctic` (replaces `arctic_config.yaml`; use `project=arctic`) and `neaq`. Every path a project writes is under
+  its `project.root`, which `tests/test_project_configs.py` checks (#46). Arctic (NOAA 2025 bowhead) support: taxonomy, manifest, `cache_only` and H-CAST decode fixes (#44).
+- Frames come from disk or Globus through one path (`src/sources.py`): list, choose a folder, n frames or all,
+  then stage them as one folder. Globus frames are transferred only after they are chosen, and
+  `<root>/ledger.csv` keeps any frame from being pulled twice. `scripts/stage_batch.py` and
+  `slurm/run_batch.sh` run a batch. This replaces the separate batched-ingest loop (#48).
+- `project.retention: delete_empties` deletes frames with no box at the gate after prediction, writing a manifest
+  first and keeping annotated frames and an audit sample. It refuses unless the new
+  `.prediction_cache/predicted_frames.txt` shows every frame was predicted.
+- Every project has three Label Studio projects, `<project.label_studio> - Train`, `- Test` (active testing's
+  held-out set, the `validation` instance) and `- Review`, with CSVs under `<root>/annotations/`. Gulf's become
+  `Gulf - Train/Test/Review`; the live projects are renamed on the server at release so tasks carry over. The
+  `dolphin_review` instance is retired. The label scripts take `--project` (#50).
+
+**Cleanup**
+- 58 one-off scripts, `src/data_ingestion.py`, `src/propagate.py` and the NEAQ and seal submit scripts removed (#47).
+- README rewritten for projects, sources, labels, models and the remaining scripts.
+
 ## 1.1.0 - 2026-12-07
 
 No config keys or output schemas changed. Existing runs pick up the new models from `boem_conf/`, and

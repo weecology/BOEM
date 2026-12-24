@@ -45,10 +45,9 @@ def camera(flight: str) -> str:
     return "KAMERA center" if flight.endswith("_C") else "KAMERA oblique"
 
 
-def frames(det_dirs: list[Path]) -> pd.DataFrame:
+def frames(csvs: list[Path]) -> pd.DataFrame:
     """One row per frame: flight, max score (0 if no box), original path, bytes, exempt reason."""
-    det = pd.concat([pd.read_csv(f, usecols=["frame", "score"]).assign(flight=f.stem)
-                     for d in det_dirs for f in sorted(d.glob("*.csv"))], ignore_index=True)
+    det = pd.concat([pd.read_csv(f, usecols=["frame", "score"]).assign(flight=f.stem) for f in csvs], ignore_index=True)
     df = det.groupby(["flight", "frame"]).score.max().fillna(0.0).rename("max_score").reset_index()
     for flight, g in df.groupby("flight"):  # a partial flight pass would silently shrink the screen
         n = sum(1 for p in (ARCTIC / "imagery" / flight).iterdir() if p.is_symlink())
@@ -79,7 +78,7 @@ def main() -> None:
     p.add_argument("--out", type=Path)
     p.add_argument("--kamera-only", action="store_true", help="leave every Nikon frame out of the manifest")
     args = p.parse_args()
-    df = frames(args.det_dirs)
+    df = frames([f for d in args.det_dirs for f in sorted(d.glob("*.csv"))])
     print(df.groupby("exempt").size().to_string(), "\n")
     print(table(df).to_string(index=False))
     if args.manifest is not None:

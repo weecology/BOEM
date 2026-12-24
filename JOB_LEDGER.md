@@ -4988,3 +4988,4 @@ Why: exercise ingest_train.py end to end before real annotations exist, on 1,548
   not used by the loop. Found while building: production classifier 0139af8c has no Eubalaena glacialis class (NEAQ's main species);
   ingest_train adds missing species as new classes (old head rows kept).
 Next: check it writes detector.ckpt + classifier.ckpt + summary.json; then delete models/smoke_test and smoke_annotations.
+Update 2026-12-23 (boem-9b): ingest runner changed to DAILY at 05:17 (Ben); `next` now advances stage after stage until it must wait (batched-ingest).

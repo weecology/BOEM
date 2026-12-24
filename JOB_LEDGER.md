@@ -4885,3 +4885,5 @@ Why: [arctic] Ben 2026-12-24 (after deleting BOEM/Josephson; quota 57.91/58 T): 
 Caveats found: arm A has NO box >= 0.30 on the LS 226 Nikon flock frame (KBB_0372, 265 birds; e2bc547c max 0.46), so a screen with arm A
   deletes the only Nikon test frame with animals at any gate. Round-1 frames must be drawn before deletion (B random from all frames).
 Next: read the table; Ben picks camera scope + gate; then --manifest GATE -> commit manifest to annotations_backup_arctic/ before any delete.
+Decision (Ben 2026-12-24): KAMERA only. Nikon frames are not deleted; they stay for another round of active learning.
+  Manifest step: --manifest GATE --kamera-only (arctic-bowhead 47c71fc). Gate still to pick from the table.

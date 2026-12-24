@@ -94,6 +94,56 @@ GLOBUS_SOURCE_COLLECTION_ID=your_source_collection_id
 GLOBUS_DEST_COLLECTION_ID=your_dest_collection_id  # Optional, defaults to UMESC-UF Pipeline
 ```
 
+### Batched survey ingest (Globus, chunk by chunk)
+
+Surveys too big to hold on /blue at once (NEAQ, NOAA Arctic, ...) are processed a chunk at a time with
+`scripts/ingest.py`. Each survey has a config, `boem_conf/surveys/<survey>.yaml`: the source collection and path,
+the folder it lands in on /blue, a chunk budget in GB, its single Label Studio project, frames per chunk, and the
+detection gate.
+
+**Never sync a survey folder with Globus.** Deleted frames would come back. Instead, every remote file has one
+row in a ledger, and each transfer is an explicit list of files the ledger has never received.
+
+```
+/blue/ewhite/b.weinstein/BOEM/ingest/<survey>/ledger.csv   one row per remote file: new -> transferred -> kept | deleted | audit_kept
+/blue/ewhite/b.weinstein/BOEM/ingest/<survey>/chunks.csv   one row per chunk: stage, SLURM jobs, detector
+```
+
+A chunk is whole leaf folders, up to the budget. It moves through these stages:
+
+```
+transfer -> detect -> upload -> annotate -> pull -> train -> rescreen -> delete -> done
+                                  ^ waits on annotators (days)
+```
+
+- **transfer**: `globus transfer --batch`, then sizes checked on disk (CPU job).
+- **detect**: the current detector over every frame, boxes kept down to 0.30 (one GPU job per folder).
+- **upload**: the top `n_annotate` frames by max detection score (>= gate), skipping frames that already have human
+  labels, go to the survey's single Label Studio project, pre-filled with the detector's boxes.
+- **annotate**: done when every uploaded frame has an annotation.
+- **pull / train / rescreen / delete**: pull and back up the labels, retrain the detector and classifier, re-predict
+  the chunk with the new models, delete frames with no box at the gate (keeping annotated frames and an audit
+  sample), and record every deletion in the ledger. *(Not built yet.)*
+
+To see where a survey is and move it on, run this from the repo root; it is safe to run any time:
+
+```bash
+uv run python scripts/ingest.py --survey neaq status   # ledger counts + chunk table
+uv run python scripts/ingest.py --survey neaq next     # advance the oldest open chunk one stage, or say what it waits on
+uv run python scripts/ingest.py --survey neaq rerun    # resubmit the current stage after a failed job
+```
+
+Setting up a new survey: write its yaml, then `ingest.py --survey X list` (recursive remote listing into the ledger).
+If part of the survey is already on disk or was deleted earlier, run `adopt --kept --deleted <manifest>`.
+
+Globus auth, once per account, on HiPerGator (the tokens in `~/.globus/` then serve SLURM jobs):
+
+```bash
+module load globus/3.18.0
+globus login --no-local-server
+globus session consent --no-local-server 'urn:globus:auth:scope:transfer.api.globus.org:all[*https://auth.globus.org/scopes/5dbaf795-8a7e-4dca-91aa-6e10d610c2b3/data_access]'
+```
+
 ## Installation (uv)
 
 1. Clone the repository and sync dependencies:

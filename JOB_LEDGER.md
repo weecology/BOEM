@@ -4955,3 +4955,5 @@ Why: [arctic] Ben 2026-12-24 approved one-step detect+delete for flights no roun
   jobs, table + --manifest 0.65 --kamera-only -> screen_armA_n50/screen_table_heldin_56673161.txt, manifest_kamera_0.65_heldin_56673161.csv.
 Next: on each delete job, check log for frames/TB deleted and that the manifest commit is on origin/arctic-bowhead; total TB freed.
   A rerun of a delete job after it deleted will fail the coverage assert by design (manifest already in git).
+Decision (Ben 2026-12-24, session boem-91 follow-up): offered a hold on 56673101-27 because NOAA retention of the originals (incl. fl105-fl113,
+  delivered after the 12-12 decision) is unverified and /blue has no image backup (git keeps only the filename manifests). Ben: no hold, keep going.

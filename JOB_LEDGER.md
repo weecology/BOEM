@@ -4853,6 +4853,14 @@ Status 2026-12-23 23:50 UTC: BLOCKED, ewhite /blue group quota full (58T/58T; wa
   56602586 (afterok) can never run now: on release, resubmit the 5 A flights, cancel 56602586/87 and resubmit select + B chain.
   56605455 union control COMPLETED (56 min); its LS 226 detect 56605457 held.
 
+Result 2026-12-24 16:55 UTC: arm C pass 56602457-79 all COMPLETED; select 56725401 + B pre-fill 56725402 COMPLETED.
+  /blue/ewhite/b.weinstein/BOEM/arctic/experiments/arms/round_1/selection.csv (committed arctic-bowhead b683221 as arctic_experiments/round_1_selection.csv).
+  A: 50 frames, 46 from fl103 C/L/R (round 0's tern-flock flight), max 0.988-1.000, 263 boxes >= 0.65 (median 25 px, up to 68 per frame).
+  C: 50 frames over 16 dirs, median max 0.51, 69 boxes. B: 50 frames over 18 dirs, 14 boxes from B's own model.
+  Uploaded to LS 227 with `arctic_arms.py --round 1 --upload`: verified live, 150 new unique tasks (50/arm), pre-fill per box
+  model_version round_0/<arm>; LS 227 now 220 tasks (the 70 round-0 tasks pulled 12-23 are still on the server, not deleted).
+  All 150 frames exist on disk and are now exempt from Phase 5 (exempt() reads round_*/selection.csv); boem-95 told to re-run the held-in manifest.
+
 ## 56605455-56605459 — 2026-12-23 — Arctic union A+B+C control + joint full-Gulf + Arctic reference run, LS 226 scoring
 Session: boem-91
 Why: [arctic] Ben 2026-12-23: try all the old (Gulf) imagery plus the new Arctic labels. Today's arm recipe (8 epochs from e2bc547c, lr 0.002,

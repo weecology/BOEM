@@ -4970,3 +4970,21 @@ Why: first real run of the batched ingest loop (scripts/ingest.py, Ben 2026-12-2
   State: /blue/ewhite/b.weinstein/BOEM/ingest/neaq/{ledger.csv,chunks.csv}; advance with `uv run python scripts/ingest.py --survey neaq next`
   from the batched-ingest worktree (detect = one GPU job per folder, then CPU upload job).
 Next: next -> detect jobs (e2bc547c, floor 0.30) -> upload 20 frames to LS "NEAQ". pull/train/rescreen/delete stages still to build.
+Result 56691835: COMPLETED in 5 min — 10,892 files / 174 GB transferred and size-verified (Globus task 6c7aadf5-ff49-11f1-ac47-0effe8d0743d).
+
+## 56692663-56692672 — 2026-12-23 — NEAQ ingest chunk 20261223_222226: detect (slurm/ingest_detect.sh, one job per folder, e2bc547c floor 0.30)
+Session: boem-9b
+Why: detect stage of the batched ingest loop (branch batched-ingest c47a9a1); outputs /blue/ewhite/b.weinstein/BOEM/ingest/neaq/chunks/20261223_222226_detect/.
+  Submitted by `scripts/ingest.py --survey neaq next`. All stages are now built: upload (GPU, classifier pre-fill, top 20 frames
+  to LS "NEAQ") -> annotate -> pull (CSV + raw JSON pushed to git, then tasks deleted) -> train (scripts/ingest_train.py) ->
+  rescreen -> delete (frames with no box >= 0.65 go, annotated + 1% audit kept, manifest pushed first) -> next chunk.
+  Automation: scrontab, hourly at :17, slurm/ingest_next.sh -> ~/logs/ingest_next.log (advances one stage per run; lock-protected).
+Next: hourly runner submits the upload GPU job when all ten finish.
+
+## 56693776 — 2026-12-23 — NEAQ ingest train-stage SMOKE (slurm/ingest_gpu.sh scripts/ingest_train.py, 1 epoch, 200 Gulf tiles, 1 classifier epoch)
+Session: boem-9b
+Why: exercise ingest_train.py end to end before real annotations exist, on 1,548 OLD human labels for 220 chunk-1 frames
+  (/blue/ewhite/b.weinstein/BOEM/ingest/neaq/smoke_annotations/old_neaq_labels.csv). Out ingest/neaq/models/smoke_test/ — throwaway,
+  not used by the loop. Found while building: production classifier 0139af8c has no Eubalaena glacialis class (NEAQ's main species);
+  ingest_train adds missing species as new classes (old head rows kept).
+Next: check it writes detector.ckpt + classifier.ckpt + summary.json; then delete models/smoke_test and smoke_annotations.

@@ -1,4 +1,4 @@
-"""Select one round of frames for the human Arctic arms and upload them to "NOAA Bowhead 2025 - Training".
+"""Select one round of frames for the human Arctic arms and upload them to "Arctic - Train" (LS 227; "NOAA Bowhead 2025 - Training" before 2026-12-24).
 
 Arms (Ben, 2026-12-13), 50 frames each per round, disjoint, from held-in flights only (test flights excluded):
     A_top_confidence   the 50 frames with the highest max detection score (ties: higher mean box score)

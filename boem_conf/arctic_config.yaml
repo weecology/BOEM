@@ -42,19 +42,19 @@ annotation:
     instances:
       train:
         csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/train
-        project_name: "NOAA Bowhead 2025 - Training"
+        project_name: "Arctic - Train"
       validation:
         csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/validation
-        project_name: "NOAA Bowhead 2025 - Validation"
+        project_name: "Arctic - Validation"
       review:
         csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/review
-        project_name: "NOAA Bowhead 2025 - Review"
+        project_name: "Arctic - Review"
       test:
         csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/test
-        project_name: "NOAA Bowhead 2025 - Test"
+        project_name: "Arctic - Test"
       dolphin_review:
         csv_dir: /blue/ewhite/b.weinstein/BOEM/arctic/annotations/unused_dolphin_review
-        project_name: "NOAA Bowhead 2025 - unused"
+        project_name: "Arctic - unused"
   sagemaker:
     instances:
       train:

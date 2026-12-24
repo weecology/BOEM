@@ -388,6 +388,7 @@ class Pipeline:
             folder_name=ls_cfg.folder_name,
             preannotations=preannotations,
             metadata_dir=self.config.report.metadata_dir,
+            taxonomy_url=ls_cfg.taxonomy_url,
         )
 
         self.comet_logger.experiment.log_parameter("full_flight_project", project_name)
@@ -861,6 +862,9 @@ class Pipeline:
         with open(os.path.join(cache_dir, "classifier.txt"), "w") as f:
             f.write("".join(f"{k}={v}\n" for k, v in self._classifier_stamp().items()))
         flightline_predictions.to_csv(os.path.join(cache_dir, "pool_predictions.csv"), index=False)
+        if self.config.cache_only:
+            print(f"cache_only: wrote {cache_dir}; stopping before the CPU-only report stages")
+            return None
 
         flightline_predictions["comet_id"] = self.comet_logger.experiment.id
 

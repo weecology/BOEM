@@ -5023,3 +5023,12 @@ Why: exercise ingest_train.py end to end before real annotations exist, on 1,548
   ingest_train adds missing species as new classes (old head rows kept).
 Next: check it writes detector.ckpt + classifier.ckpt + summary.json; then delete models/smoke_test and smoke_annotations.
 Update 2026-12-23 (boem-9b): ingest runner changed to DAILY at 05:17 (Ben); `next` now advances stage after stage until it must wait (batched-ingest).
+
+## 56777299-56777300 — 2026-12-24 — NEAQ end-to-end test of the unified source (slurm/run_batch.sh, branch project-sources)
+Session: boem-d3
+Why: projects refactor PR B (stacked on #46): Globus is now just a source. Stage 3 frames of /neaq/2022.02.06 chosen from a
+  Globus listing (56777299, CPU), then main.py project=neaq on them (56777300, GPU, afterok) with retention delete_empties.
+  No LS upload (n_images/human_review.n = 0), cache_only=True; retain() runs right after the cache is written.
+  Batch /blue/ewhite/b.weinstein/BOEM/neaq/batches/20261224_121643; ledger /blue/ewhite/b.weinstein/BOEM/neaq/ledger.csv.
+  Ingest scrontab (batched-ingest ingest_next.sh) commented out the same day: that loop is retired.
+Next: check 3 frames transferred + ledger rows, cache has predicted_frames.txt, retain manifest in neaq/deletions/.

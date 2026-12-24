@@ -5042,3 +5042,9 @@ Why: rerun of 56777299-300 after the import fix. Same settings: 3 frames of /nea
   staged locally, so these must be 3 different frames), main.py project=neaq, no LS upload, cache_only=True, retain() after the cache.
   Batch /blue/ewhite/b.weinstein/BOEM/neaq/batches/20261224_122005.
 Next: 3 new frames + ledger rows; .prediction_cache/predicted_frames.txt; manifest in neaq/deletions/; empties gone from the batch.
+Result: both COMPLETED (stage 1m09s, run 1m35s). The folder holds only 4 frames, so the ledger left 1 new one
+  (NEAQ_20220206_0001.JPG): ledger exclusion works. Cache written with predicted_frames.txt; retain() ran and kept the frame
+  (max box 0.727 >= gate 0.65), manifest /blue/ewhite/b.weinstein/BOEM/neaq/deletions/20261224_122005_20261224_122614.csv.
+  Deletion itself is covered by tests/test_sources.py, not this run. Comet rejected its API key ("invalid on www.comet.com"),
+  as it has on every Arctic fine-tune since at least 56165775: nothing is logging to Comet; key needs replacing (Ben).
+Next: PRs for project-sources and release-1.2.

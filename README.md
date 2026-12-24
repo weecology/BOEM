@@ -1,250 +1,156 @@
-# BOEM Active Learning Pipeline
+# BOEM aerial wildlife pipeline
 
-A machine learning pipeline for detecting and annotating birds in aerial imagery.
+Detects and identifies birds and marine animals in aerial survey imagery, sends the frames worth checking to
+human annotators, and retrains on what they label. It runs on HiPerGator (SLURM) with
+[DeepForest](https://github.com/weecology/DeepForest) models, [Label Studio](https://labelstud.io) for
+annotation and [Comet](https://www.comet.com) for experiment tracking.
 
-## Project Structure
+## Install
 
-```
-BOEM/
-├── boem_conf/                         # Hydra configuration
-│   ├── boem_config.yaml               # Top-level defaults
-│   ├── classification_model/
-│   │   ├── finetune.yaml              # DeepForest classifier settings
-│   │   ├── hierarchical.yaml          # H-CAST classifier settings
-│   │   └── USGS.yaml                  # Legacy classification config
-│   ├── server/
-│   │   └── serenity.yaml              # Label Studio server creds
-│   ├── Detection/                     # (reserved)
-│   ├── Images/                        # (reserved)
-│   └── with/                          # (reserved)
-│
-├── src/                               # Pipeline source
-│   ├── active_learning.py             # Pool prediction, selection, human review
-│   ├── classification.py              # DeepForest crop classification train/ft
-│   ├── detection.py                   # DeepForest detection train/infer
-│   ├── hierarchical.py                # H-CAST wrapper + inference adapter
-│   ├── label_studio.py                # LS auth, SFTP upload, task import/export
-│   ├── pipeline.py                    # Orchestrates detection + classification
-│   ├── pipeline_evaluation.py         # Eval metrics and summaries
-│   ├── data_ingestion.py              # Data loading utilities
-│   ├── data_processing.py             # Crop writing and preprocessing
-│   ├── visualization.py               # Crop visualization, video helpers
-│   ├── sagemaker_gt.py                # Optional SageMaker Ground Truth pipeline
-│   ├── propagate.py                   # Result propagation utilities
-│   ├── cluster.py                     # Clustering helpers
-│   └── utils.py                       # Shared helpers
-│
-├── tamu_hcast/                        # H-CAST module (third-party)
-│   ├── cast_models/                   # CAST model definitions
-│   ├── deit/                          # Training/eval scripts and datasets
-│   ├── data/                          # Dataset metadata
-│   └── README.md
-│
-├── tests/                             # Pytest suite
-│   ├── test_active_learning.py
-│   ├── test_classification.py
-│   ├── test_data_ingestion.py
-│   ├── test_data_processing.py
-│   ├── test_detection.py
-│   ├── test_pipeline_evaluation.py
-│   ├── test_propagate.py
-│   ├── test_sagemaker.py
-│   └── test_visualization.py
-│
-├── main.py                            # Entry point (Hydra)
-├── pyproject.toml                     # uv project metadata and deps
-├── environment.yml                    # Legacy conda env (deprecated)
-├── README.md                          # This file
-└── scripts, utilities, and notebooks (various)
-```
-
-## Components
-
-### Source Code (`src/`)
-
-- **data_ingestion.py**: Handles data loading and initial preparation
-- **data_processing.py**: Implements data preprocessing and transformations
-- **model_training.py**: Contains model training logic
-- **pipeline_evaluation.py**: Evaluates pipeline performance and model metrics
-- **model_deployment.py**: Manages model deployment
-- **monitoring.py**: Provides monitoring and logging capabilities
-- **reporting.py**: Generates reports for pipeline results
-- **annotation/**: Contains annotation-related functionality
-  - **pipeline.py**: Implements the annotation pipeline
-
-### Tests (`tests/`)
-
-Contains test files corresponding to each component in `src/`. Uses pytest for testing.
-
-### Configuration (`conf/`)
-
-Contains YAML configuration files managed by Hydra:
-- **config.yaml**: Main configuration file defining pipeline parameters
-
-### Globus Authentication
-
-For non-interactive Globus uploads:
-
-1. Register a "Confidential" application at [Globus Developers Console](https://developers.globus.org)
-2. Add to your `.env` file:
-``` .env
-GLOBUS_CLIENT_ID=your_client_id_here
-GLOBUS_CLIENT_SECRET=your_client_secret_here
-GLOBUS_SOURCE_COLLECTION_ID=your_source_collection_id
-GLOBUS_DEST_COLLECTION_ID=your_dest_collection_id  # Optional, defaults to UMESC-UF Pipeline
-```
-
-## Installation (uv)
-
-1. Clone the repository and sync dependencies:
 ```bash
-git clone https://github.com/your-username/project-name.git
-cd project-name
+git clone https://github.com/weecology/BOEM.git
+cd BOEM
 uv sync
 ```
 
-This installs PyTorch 2.4 + CUDA 12.1 and DGL from the indexes defined in `pyproject.toml`.
+Credentials live in the repo root and are gitignored. A new git worktree needs them linked in.
 
-**DGL on Linux x86_64:** We use DGL from PyPI (the [data.dgl.ai](https://data.dgl.ai) wheel index often returns 403). The PyPI build of DGL 2.1 on Linux does not ship the optional GraphBolt C++ library. A small stub in `src/hcast/cast_models/graph_pool.py` pre-registers a dummy `dgl.graphbolt` so `import dgl` succeeds; the code only uses `dgl.geometry` (e.g. `farthest_point_sampler`), which works. Training and inference are unaffected. For GPU DGL when data.dgl.ai is available, you can switch the project to use that index and matching torch/CUDA versions.
+| File | Holds | Needed for |
+| --- | --- | --- |
+| `.label_studio.config` | `api_key=...` | every pipeline run (`main.py` stops without it) |
+| `.comet.config` | Comet API key | logging runs |
+| `.env` | `GLOBUS_CLIENT_ID`, `GLOBUS_CLIENT_SECRET` | SageMaker Ground Truth transfers (`src/sagemaker_gt.py`) |
 
-## Usage
+Globus sources also need the Globus CLI: `module load globus/3.18.0` and a one-time `globus login`.
 
-### Running the Pipeline
+## Projects
 
-Using the Serenity container:
-```bash
-./run_ml_workflow.sh your-branch-name
-```
+Each survey is a project, `boem_conf/project/<name>.yaml`. It names the project's data root, where its frames
+come from, what happens to them after prediction, and every path it writes, so projects never share
+annotations, crops, checkpoints, Comet projects or Label Studio projects. `tests/test_project_configs.py` checks
+that every path a project writes stays under its root.
 
-Or directly with Python:
-```bash
-python main.py
-```
+| Project | Frames come from | After prediction | Root |
+| --- | --- | --- | --- |
+| `gulf` (default) | folders on disk | keep | `/blue/ewhite/b.weinstein/BOEM` |
+| `arctic` | folders on disk (symlinked RGB frames) | keep | `/blue/ewhite/b.weinstein/BOEM/arctic` |
+| `neaq` | Globus, "UBFAI - Miscellaneous Imagery" | delete empties | `/blue/ewhite/b.weinstein/BOEM/neaq` |
 
-### Configuration with Hydra
+To add a project, copy `arctic.yaml` (disk) or `neaq.yaml` (Globus) and change `project.name`, `project.root`,
+`project.label_studio` and `comet.project`.
 
-Hydra configs live under `boem_conf/`. The top-level defaults are in `boem_conf/boem_config.yaml`.
+## Run
 
-Each survey is a project, `boem_conf/project/<name>.yaml`: its data root, where frames come from, and every
-path it writes, so projects never share annotations, crops, checkpoints, Comet or Label Studio projects.
-`gulf` is the default and changes nothing in `boem_config.yaml`.
-
-```bash
-uv run python main.py image_dir=/blue/ewhite/b.weinstein/BOEM/imagery/<flight>                        # Gulf
-uv run python main.py project=arctic image_dir=/blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>  # Arctic
-```
-
-- Switch classification backend:
-  - DeepForest (default):
-    - `classification_model.backend: deepforest`
-  - Hierarchical (H-CAST):
-    - `classification_model.backend: hierarchical`
-    - `classification_model.checkpoint: /path/to/best_checkpoint.pth` (optional; auto-discovers under `tamu_hcast/`)
-
-Override at runtime:
-```bash
-python main.py classification_model=hierarchical
-```
-
-### Label Studio Integration
-
-The pipeline can automatically upload images, import preannotations, and fetch completed annotations from Label Studio.
-
-Prereqs:
-- Get your Label Studio API key and save it to `.label_studio.config` at repo root in the format:
-  ```
-  api_key=YOUR_API_KEY
-  ```
-- Configure Label Studio in Hydra (`boem_conf/boem_config.yaml`):
-  - `label_studio.url`: server URL (e.g., `https://labelstudio.naturecast.org/`)
-  - `label_studio.folder_name`: remote folder path (server-side) where images are uploaded via SFTP
-  - `label_studio.instances.{train,validation,review}.project_name`: Label Studio project titles to target
-  - `label_studio.instances.{train,validation,review}.csv_dir`: where downloaded annotations CSVs are written
-  - SFTP credentials (`server` group) for uploads: `user`, `host`, `key_filename`
-
-Run:
-```bash
-python main.py
-```
-
-What happens:
-- The pipeline connects to Label Studio using `LABEL_STUDIO_API_KEY` (set automatically from `.label_studio.config`).
-- New predictions are uploaded via SFTP to `folder_name/input`, then imported as tasks with bounding box + taxonomy preannotations.
-- Completed tasks are downloaded to per-flight CSVs under the configured `csv_dir` folders, then removed from Label Studio to avoid duplication.
-- Images marked as completed are archived server-side.
-
-Manual overrides:
-- To disable checking Label Studio, set `check_annotations: false` in `boem_conf/boem_config.yaml`.
-
-### Running Tests
+A run works on one folder of frames, `image_dir`. Choosing which frames go in that folder works the same way for
+every source: a whole folder, n frames at random, or everything. Disk frames are used where they are; Globus
+frames are listed first and only the chosen ones are transferred.
 
 ```bash
-pytest tests/
+# One flight already on disk (Gulf is the default project)
+uv run python main.py image_dir=/blue/ewhite/b.weinstein/BOEM/imagery/<flight>
+uv run python main.py project=arctic image_dir=/blue/ewhite/b.weinstein/BOEM/arctic/imagery/<flight>
+
+# A batch: n frames from a folder, staged on a CPU job, then the pipeline on a GPU job
+slurm/run_batch.sh gulf <flight> 5000
+slurm/run_batch.sh neaq 2022.02.06 500
+
+# Stage only, and print the folder to pass as image_dir
+uv run python scripts/stage_batch.py neaq 2022.02.06 --n 500
 ```
 
-## Configuration
+A run then:
 
-The pipeline uses Hydra for configuration management. Main configuration options are defined in `conf/config.yaml`.
+1. Predicts every frame with the project's detector and classifier and writes `<image_dir>/.prediction_cache/`.
+   The cache is stamped with the models and score floor and is reused when they match.
+2. Applies the project's retention. `delete_empties` writes a manifest to `<root>/deletions/`, then deletes frames
+   with no box at the gate (`predict.min_score`), keeping annotated frames and `project.audit_frac` of the empties.
+   It refuses unless the cache covers every frame, so a batch run sets `active_learning.pool_limit=null`.
+   Globus projects record every frame in `<root>/ledger.csv` and never pull one twice.
+3. Selects frames for annotators. `active_learning.strategy` is one of `random`, `taxonomy`, `target-labels`,
+   `rarest`, `most-detections` or `model-disagreement`. The human review band (`human_review`) adds boxes the
+   classifier is unsure of or the two classifiers disagree on, and `active_testing` adds a random sample.
+4. Uploads them to the project's Label Studio projects with the model's boxes pre-filled.
+5. Writes the flight report from predictions plus human labels, and a flythrough video.
 
-Example configuration:
-```yaml
-data:
-  input_dir: "path/to/input"
-  output_dir: "path/to/output"
+GPU and CPU work are split on HiPerGator, which cancels a GPU job idle for an hour: run with `cache_only=True`
+on the GPU, then `report_only=True` on a CPU job to build the report from the cache.
 
-model:
-  type: "classification"
-  parameters:
-    learning_rate: 0.001
-    batch_size: 32
+`AGENTS.md` lists the small end-to-end run used to check a change (one flight, `active_learning.pool_limit=100`,
+one image each for active learning and active testing).
 
-pipeline:
-  steps:
-    - data_ingestion
-    - data_processing
-    - model_training
-    - evaluation
+## Labels
+
+Annotators work in Label Studio. Every project has three Label Studio projects, named from
+`project.label_studio` (for example `NEAQ - Train`, `NEAQ - Test`, `NEAQ - Review`):
+
+| Instance | Label Studio project | Filled by | CSVs |
+| --- | --- | --- | --- |
+| `train` | `<label> - Train` | active learning | `<root>/annotations/train/` |
+| `validation` | `<label> - Test` | active testing (held-out set) | `<root>/annotations/validation/` |
+| `review` | `<label> - Review` | the human review band | `<root>/annotations/review/` |
+
+Pulling labels downloads completed tasks to those CSV folders and backs them up; tasks are deleted from the server
+only after the backup is pushed, and for now only for Gulf. Unlabeled tasks are never touched. The label scripts
+take `--project` (default `gulf`).
+
+```bash
+uv run python scripts/pull_annotations.py status             # add --project arctic before the verb for other projects
+uv run python scripts/pull_annotations.py pull               # writes a manifest
+uv run python scripts/pull_annotations.py review <manifest>  # check what came down
+uv run python scripts/pull_annotations.py delete <manifest>  # only once the backup is pushed
+uv run python scripts/backup_annotations.py --check          # report labels not yet backed up
 ```
 
-## Contributing
+## Models
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+The default detector and classifier are set in `boem_conf/boem_config.yaml` (`detection_model.checkpoint`,
+`classification_model.checkpoint`, `hierarchical.checkpoint`), and a project can override them. A promotion is a
+PR that changes those lines, plus `scripts/tag_production.py`, which moves the Comet `production` tag the
+webapp reads. `CHANGELOG.md` records each release's models and their measured recall and precision.
 
-## License
+## Scripts
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+| Purpose | Scripts |
+| --- | --- |
+| Run batches | `stage_batch.py`; `slurm/run_batch.sh`, `slurm/submit_all_flights.sh`, `slurm/submit_arctic_zeroshot.sh` |
+| Training data and models | `prepare_USGS.py`, `USGS_classification.py`, `USGS_hierarchical.py`, `USGS_backbone.py`, `build_hcast_label_csv.py`, `taxonomy_hier.py` |
+| Thresholds | `threshold_sweep.py`, `review_load_by_threshold.py` |
+| Labels | `pull_annotations.py`, `download_annotations.py`, `delete_unlabeled_tasks.py`, `backup_annotations.py`, `upload_full_flight.py` |
+| Evaluation | `classifier_confusion.py`, `score_flights.py`, `survey_metrics.py` |
+| Land filter | `fit_land_filter.py`, `screen_land.py`, `mine_land_examples.py`, `upload_land_project.py`, `upload_land_validation.py` |
+| Video | `flight_flythrough_video.py`, `find_tursiops_flythrough_targets.py` |
+| Release | `tag_production.py`, `log_production_metrics.py`, `upload_detection_to_hf.py` |
 
-## Dependencies
+Each SLURM script in `slurm/` is submitted from the repo root (`sbatch slurm/<script>.sh`) and says at its top
+what it runs.
 
-Key dependencies include:
-- Hydra
-- PyTorch
-- NumPy
-- Pandas
-- Pytest
+## Layout
 
-See `requirements.txt` for a complete list.
+```
+boem_conf/          Hydra config: boem_config.yaml, project/, annotation/, classification_model/, hierarchical/, server/
+src/
+  pipeline.py       one run over image_dir: predict, retain, select, upload, report
+  sources.py        list, choose and stage frames from disk or Globus; retain after prediction
+  detection.py      DeepForest detector load, train, predict
+  classification.py DeepForest crop classifier; hierarchical.py and hcast/ for H-CAST
+  active_learning.py frame selection strategies and the human review band
+  label_studio.py   Label Studio upload, download and task deletion (annotators.py, sagemaker_gt.py for others)
+  report.py         flight reports; visualization.py, land_filter.py, spatiotemporal_metadata.py
+scripts/            the workflows in the table above
+slurm/              reusable SLURM submit scripts
+tests/              pytest suite
+JOB_LEDGER.md       every SLURM job run from this repo: why, result, next
+```
 
 ## Development
 
-### Code Organization
+```bash
+uv run pytest tests
+```
 
-- Each component is a separate module in the `src/` directory
-- Tests mirror the source code structure in the `tests/` directory
-- Configuration is managed through Hydra
-- Monitoring and logging are integrated throughout the pipeline using comet
+Work on a branch in its own worktree (the shared checkout stays on `main`), keep each PR to one change, and
+record every SLURM job in `JOB_LEDGER.md` before submitting it. Releases follow `CHANGELOG.md`.
 
-### Testing
+## License
 
-- Tests are written using pytest
-- Each component has its own test file
-- Run tests with `pytest tests/`
-
-### Adding New Components
-
-1. Create a new module in `src/`
-2. Add corresponding test file in `tests/`
-3. Update configuration in `conf/config.yaml`
-4. Update `main.py` to integrate the new component
-5. Create a branch and push your changes to the remote repository
-6. Create a pull request to merge your changes into the main branch
+MIT, see [LICENSE](LICENSE).

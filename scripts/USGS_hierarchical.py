@@ -3,7 +3,7 @@
 Uses the same data pipeline as USGS_classification.py (crop annotations, filter,
 balance, split by parent image) but trains the DeiT hierarchical transformer
 from src.hcast (family/genus/species heads) instead of CropModel. Labels are
-mapped via taxonomy.json to family, genus, and species IDs.
+mapped via transformed_taxonomy.json to family, genus, and species IDs.
 
 For direct comparability with CropModel (same test/val data), run USGS_classification
 first; it writes usgs_train_split.csv and usgs_val_split.csv under
@@ -13,7 +13,7 @@ checkpoint_dir/buffer_<N>/<comet_id>/. Then run this script with:
     --train-split-csv /path/to/.../usgs_train_split.csv \\
     --val-split-csv /path/to/.../usgs_val_split.csv \\
     --image-dir /path/to/crops \\
-    --taxonomy taxonomy.json \\
+    --taxonomy transformed_taxonomy.json \\
     --output-dir output/hier
 
 Val (test) set is always taken from the CropModel val CSV unchanged. Train set is
@@ -367,7 +367,7 @@ def _discover_labels(args):
 
 def main():
     parser = argparse.ArgumentParser(description="Train hierarchical (family, genus, species) ViT")
-    parser.add_argument("--taxonomy", default="taxonomy.json")
+    parser.add_argument("--taxonomy", default="transformed_taxonomy.json")
     parser.add_argument("--output-dir", default="output/hier")
     parser.add_argument("--train-crop-dir")
     parser.add_argument("--val-crop-dir")
@@ -418,7 +418,7 @@ def main():
     if TURTLE_CLASS in unique_labels and TURTLE_CLASS not in name_to_ids:
         # Sea turtles are annotated at family/order rank and collapsed by the
         # CropModel pipeline (src/classification.py) onto one synthetic
-        # two-word class that has no scientificName in taxonomy.json, so the
+        # two-word class that has no scientificName in transformed_taxonomy.json, so the
         # taxonomy walk above never sees it. Give it its own id at every
         # level rather than silently dropping every turtle crop.
         sid, gid, fid = nb_classes[0], nb_classes[1], nb_classes[2]
@@ -426,7 +426,7 @@ def main():
         nb_classes = [nb_classes[0] + 1, nb_classes[1] + 1, nb_classes[2] + 1]
         print(f"[hierarchical] added synthetic taxonomy entry for {TURTLE_CLASS!r} (species_id={sid})")
     if not name_to_ids:
-        print("No labels found in taxonomy; check taxonomy.json and data")
+        print("No labels found in taxonomy; check transformed_taxonomy.json and data")
         return 1
     print(f"Hierarchy sizes: species={nb_classes[0]} genus={nb_classes[1]} family={nb_classes[2]}")
 

@@ -274,7 +274,7 @@ def finetune_detector(init: str, gate: float, df: pd.DataFrame, test: pd.DataFra
 # ---------------------------------------------------------------- classifier
 
 def taxonomy_paths() -> dict[str, list[str]]:
-    """Every taxon -> its path from the root. The Arctic tree holds every Gulf taxon and more."""
+    """Every taxon -> its path from the root."""
     paths = {"Columba livia": ["Aves", "Columba livia"]}  # a production class the taxonomy lacks
 
     def visit(node: dict, parents: list[str]) -> None:
@@ -282,7 +282,7 @@ def taxonomy_paths() -> dict[str, list[str]]:
         for child in node["children"]:
             visit(child, paths[node["alias"]])
 
-    for item in json.loads((REPO / "arctic_taxonomy.json").read_text())["items"]:
+    for item in json.loads((REPO / "transformed_taxonomy.json").read_text())["items"]:
         visit(item, [])
     return paths
 

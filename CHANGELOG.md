@@ -7,6 +7,10 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
 
 ## Unreleased
 
+- One taxonomy for every project, `transformed_taxonomy.json`: the Gulf tree plus the Arctic taxa. It is both the
+  Label Studio dropdown and the H-CAST family/genus/species source. Removed `taxonomy.json`, `arctic_taxonomy.json`,
+  `scripts/arctic_taxonomy.py` and the `annotation.label_studio.taxonomy_url` key.
+
 **Combined training** (the manual reset that makes a new general detector)
 - `scripts/prepare_USGS.py` builds the training set from every project in `boem_conf/project/`, not only Gulf. It
   reports how many labelled frames of each project were used, and keeps the previous split files.

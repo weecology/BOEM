@@ -10,7 +10,7 @@ Usage:
     uv run python scripts/build_hcast_label_csv.py \
         --train-split-csv <dir>/usgs_train_split.csv \
         --val-split-csv   <dir>/usgs_val_split.csv \
-        --taxonomy taxonomy.json \
+        --taxonomy transformed_taxonomy.json \
         --out output/usgs_hier/species.csv
 """
 
@@ -30,7 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-split-csv", required=True)
     parser.add_argument("--val-split-csv", required=True)
-    parser.add_argument("--taxonomy", default="taxonomy.json")
+    parser.add_argument("--taxonomy", default="transformed_taxonomy.json")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 

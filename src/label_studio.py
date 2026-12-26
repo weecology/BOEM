@@ -38,11 +38,12 @@ def get_taxonomy_leaf_paths(taxonomy_path):
 
     return result
 
-GULF_TAXONOMY_URL = "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
+# One taxonomy for every project. Label Studio fetches it live from main, so the file must keep this path.
+TAXONOMY_URL = "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
 
 
-def label_config(taxonomy_url: str = GULF_TAXONOMY_URL) -> str:
-    """Label Studio config: Object / FalsePositive boxes with a per-region species Taxonomy from taxonomy_url."""
+def label_config() -> str:
+    """Label Studio config: Object / FalsePositive boxes with a per-region species Taxonomy."""
     return (
         '<View>\n'
         '  <Image name="image" value="$image"/>\n'
@@ -53,7 +54,7 @@ def label_config(taxonomy_url: str = GULF_TAXONOMY_URL) -> str:
         '  <HyperText name="location" value="$location_link"/>\n'
         '  <Text name="text" value="Select Taxonomy for Classification"/>\n'
         '  <Taxonomy name="taxonomy" perRegion="true" minWidth="600px" toName="image" '
-        f'apiUrl="{taxonomy_url}" />\n'
+        f'apiUrl="{TAXONOMY_URL}" />\n'
         '</View>'
     )
 
@@ -69,7 +70,6 @@ def upload_to_label_studio(
     species_to_genus=None,
     import_chunk_size=100,
     metadata_dir=None,
-    taxonomy_url=GULF_TAXONOMY_URL,
 ):
     """
     Upload images to Label Studio and import image tasks.
@@ -85,13 +85,11 @@ def upload_to_label_studio(
         metadata_dir (str, optional): Directory of flight `*_captures.csv` files (see
             cfg.report.metadata_dir). When set, each task's data is annotated with the
             image's lat/lon (from the captures CSV) and a clickable Google Maps link.
-        taxonomy_url (str): URL of the taxonomy JSON for the per-region Taxonomy dropdown. Read only
-            when the project is first created.
 
     Returns:
         None
     """
-    label_studio_project = connect_to_label_studio(url=url, project_name=project_name, label_config=label_config(taxonomy_url))
+    label_studio_project = connect_to_label_studio(url=url, project_name=project_name, label_config=label_config())
     upload_images(sftp_client=sftp_client, images=images, folder_name=folder_name)
     import_image_tasks(
         label_studio_project=label_studio_project,

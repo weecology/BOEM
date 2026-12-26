@@ -23,6 +23,10 @@ export NCCL_IB_DISABLE=1
 export NCCL_NVLS_ENABLE=0
 export NCCL_DEBUG=INFO
 
+# Logs to a local zip, because the Comet API key is rejected. Upload later with `comet upload <zip>`.
+export COMET_START_ONLINE=0 COMET_OFFLINE_DIRECTORY=/blue/ewhite/b.weinstein/BOEM/training/comet_offline
+mkdir -p $COMET_OFFLINE_DIRECTORY
+
 # Isolated env: classification needs the claude/friendly-beaver DeepForest branch (PR #1334, metadata_csv),
 # while detection trains against the shared .venv (tmp/hpc-balanced-empty-frames). Keep them separate so
 # this job's uv sync does not mutate the detection job's environment.

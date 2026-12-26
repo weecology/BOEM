@@ -31,9 +31,9 @@ CROPS = f"{ROOT}/training/crops"
 DEFAULT_ID = "a3dc30a085f5442393736ecd96b564c5"
 ABUNDANCE_CSV = OUTPUT / "corpus_abundance.csv"
 
-# Mirrors UBFAI_CROPS_EXCLUDE_* in scripts/USGS_classification.py.
+# Mirrors SPLIT_CSV_PREFIXES in scripts/USGS_classification.py.
 EXCLUDE_CSV = {"train.csv", "test.csv", "zero_shot.csv"}
-EXCLUDE_PREFIX = ("train_max_empty_", "NEAQ")
+EXCLUDE_PREFIX = ("train_max_empty_", "test_max_empty_")
 
 
 def build_abundance():

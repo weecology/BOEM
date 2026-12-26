@@ -5,6 +5,25 @@ Hydra configs and trained checkpoints, a **MAJOR** bump means a config key, outp
 default-checkpoint change that breaks existing runs; **MINOR** adds capability without breaking them;
 **PATCH** is fixes only. Job-level history lives in `JOB_LEDGER.md`.
 
+## Unreleased
+
+**Combined training** (the manual reset that makes a new general detector)
+- `scripts/prepare_USGS.py` builds the training set from every project in `boem_conf/project/`, not only Gulf. It
+  reports how many labelled frames of each project were used, and keeps the previous split files.
+- `project.holdout_flights` names each project's held-out flights; they replace `--zero-shot-flights`.
+- Frames downloaded more than once are tiled from the newest download, so boxes an annotator removed no longer train.
+- `scripts/USGS_backbone.py` is now the recipe of the production detector (DINOv3 ViT-L, 16 px anchors), submitted with
+  `slurm/submit_combined_detector.sh`. The ResNet-50 recipe and `submit_USGS_detection_combined.sh` are removed.
+- `scripts/USGS_classification.py` trains on NEAQ frames again. They were excluded when a scale difference made the
+  classifier call *Delphinus delphis* humpbacks; check that pair with `scripts/classifier_confusion.py` before promoting.
+- Both training jobs log to Comet offline and can be uploaded later with `comet upload`.
+- Fixed: tiling a frame with both empty and labelled tiles raised a type error in `process_image`.
+
+**Project training** (one actively learned project)
+- `scripts/project_finetune.py`, submitted with `slurm/submit_project_finetune.sh <project> <run>`, fine-tunes the shared
+  detector and classifier on a project's Train and Review labels and scores both on its Test frames and on Gulf data.
+  New species become classes, and the calibration temperature is refit.
+
 ## 1.2.0 - 2026-12-24
 
 Existing Gulf runs are unchanged: their resolved config is identical to 1.1.0. No models changed.

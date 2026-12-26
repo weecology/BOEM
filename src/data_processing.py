@@ -126,6 +126,14 @@ def nuisance_to_hard_negative(df: pd.DataFrame, source: str = "") -> pd.DataFram
 
     return pd.concat([keep, nuisance], ignore_index=True)
 
+def cap_empty_images(df: pd.DataFrame, max_empty_fraction: float) -> pd.DataFrame:
+    """Keep every image with a box and at most this share of empty ones (`empty_image` column), seeded."""
+    empty = df.groupby("image_path")["empty_image"].all()
+    n_empty = int((~empty).sum() * max_empty_fraction / (1 - max_empty_fraction))
+    kept = empty[empty].index.to_series().sample(min(n_empty, int(empty.sum())), random_state=42)
+    return df[df["image_path"].isin(empty.index[~empty]) | df["image_path"].isin(kept)]
+
+
 def undersample(train_df: pd.DataFrame, ratio: float) -> pd.DataFrame:
     """
     Undersample top classes by selecting most diverse images.
@@ -286,7 +294,8 @@ def process_image(
 
     # Update geometry for FalsePositives
     crop_annotation.drop(columns=["geometry"], inplace=True)
-    crop_annotation = pd.DataFrame(crop_annotation)
+    # Tiles with and without boxes mix as object columns, which shapely rejects.
+    crop_annotation = pd.DataFrame(crop_annotation).astype(dict.fromkeys(["xmin", "ymin", "xmax", "ymax"], float))
     crop_annotation = read_file(crop_annotation, root_dir=save_dir)
     
     # Remove duplicates

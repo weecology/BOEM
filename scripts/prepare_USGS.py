@@ -1,35 +1,21 @@
-"""Prepare USGS detection data for training.
+"""Build the combined training set: every project's labels in one set of tiles and split files.
 
-Three stages:
-1. Process pre-workflow annotations from the UBFAI cumulative CSV into crops
-2. Collect workflow annotations from detection/crops/ pipeline output
-3. Combine both sources and create train/test splits
+This feeds combined training, the manual reset that makes a new general detector (scripts/USGS_backbone.py)
+and classifier (scripts/USGS_classification.py). Projects are the configs in boem_conf/project/; a new project's
+labels flow in without changes here. Flights in a project's `holdout_flights` never enter train or test.
 
-Usage:
-  # Normal run: refresh detection crops (where annotation is newer), then copy into UBFAI
-  uv run python prepare_USGS.py
+Stages:
+0. Tile labelled frames whose annotations are newer than their tiles, for every project
+1. Collect the tiles of every project into training/crops
+2. Read all per-image tile CSVs there, including the pre-workflow UBFAI human annotations
+3. Combine them and write train.csv, test.csv, zero_shot.csv (Gulf holdout) and the empty-capped
+   train_max_empty_0_10.csv / test_max_empty_0_25.csv that training reads
 
-  # Skip detection crop generation (use existing detection/crops only)
-  uv run python prepare_USGS.py --no-generate-detection-crops
+The previous split files are copied to training/splits/<time>/ first. The run ends with a table of how many
+labelled frames of each project reached train, test or the holdout; frames that reached none are listed in
+training/splits/<time>/unused_frames.csv.
 
-  # Skip overwriting UBFAI from detection/crops (use existing UBFAI when dest exists)
-  uv run python prepare_USGS.py --no-update-labels
-
-We default to generating detection crops (only where annotation CSV is newer)
-and to updating labels (overwriting UBFAI from detection/crops). Use
---no-generate-detection-crops or --no-update-labels to skip either step.
-
-Stage 0 parallelizes split_raster across images when multiple CPUs are available
-(set SLURM_CPUS_PER_TASK in your sbatch script, or PREPARE_USGS_CROP_WORKERS).
-
-Why new Label Studio annotations might not appear in classification:
-- Stage 0 (generate detection crops): runs by default; only regenerates a crop
-  CSV when that image's annotation CSV is newer (or the crop is missing).
-- Stage 2 (collect_workflow_annotations): we copy detection/crops/*.csv into
-  UBFAI crops. By default we overwrite so labels stay current; use
-  --no-update-labels to keep existing UBFAI when the dest file already exists.
-- USGS_classification.py reads only from UBFAI crops and applies filters
-  (e.g. >25 images per class, two-word labels, split-by-image); see that script.
+Usage (one SLURM job, tiling runs in parallel): sbatch slurm/submit_prepare_annotations.sh
 """
 
 import sys
@@ -41,12 +27,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import argparse
-import functools
 import glob
 import os
 import random
 import re
 import shutil
+import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
@@ -56,17 +42,12 @@ import torch
 from deepforest.utilities import read_file
 from src.annotators import read_label_studio_csvs
 from src.classification import DOLPHIN_FAMILY_LABELS
-from src.data_processing import is_blacklisted_label
+from src.data_processing import cap_empty_images, is_blacklisted_label
+from src.project_labels import annotation_csvs, flight_of, frame_index, load_projects
 
 # --- Paths ---
 ANNOTATIONS_BASE = "/blue/ewhite/b.weinstein/BOEM/annotations"
-IMAGERY_BASE = "/blue/ewhite/b.weinstein/BOEM/imagery"
-SCREENED_IMAGES_BASE = "/blue/ewhite/b.weinstein/BOEM/screened_images"
 DETECTION_CROPS_BASE = "/blue/ewhite/b.weinstein/BOEM/detection/crops"
-# neaq imagery is nested <date>/<camera dir>/, and the camera dir name is what Label
-# Studio records as flight_name — so one flight_name ("Belly camera edited") spans many
-# date dirs and cannot be resolved to a single root_dir.
-NEAQ_BASE = "/blue/ewhite/b.weinstein/BOEM/neaq"
 # Read-only Globus source (annotations + raw imagery)
 AWS_ANNOTATIONS_DIR = "/blue/ewhite/b.weinstein/BOEM/UBFAI Data Collection/annotation_aws"
 AWS_IMAGERY_DIR = "/blue/ewhite/b.weinstein/BOEM/UBFAI Data Collection/imagery"
@@ -74,6 +55,8 @@ AWS_IMAGERY_DIR = "/blue/ewhite/b.weinstein/BOEM/UBFAI Data Collection/imagery"
 TRAINING_BASE = "/blue/ewhite/b.weinstein/BOEM/training"
 UBFAI_IMAGES = AWS_IMAGERY_DIR  # crops are split off the AWS imagery in place
 UBFAI_CROPS = os.path.join(TRAINING_BASE, "crops")
+# Tiles of the other projects. Not their own detection/crops, which the pipeline writes to.
+PROJECT_CROPS_BASE = os.path.join(TRAINING_BASE, "project_crops")
 PATCH_SIZE = 1000
 PATCH_OVERLAP = 0
 
@@ -109,18 +92,8 @@ def _detection_crop_worker(task: tuple) -> str:
     return image_path
 
 
-@functools.lru_cache(maxsize=None)
-def _neaq_image_index(flight_name: str) -> dict:
-    """Map basename -> absolute path for one neaq camera dir across every date dir.
-
-    Basenames carry the capture date (NEAQ_20220421_B_1427.JPG), so they are unique
-    across the whole tree; this is what lets a flat annotation CSV be resolved back
-    to the right date dir.
-    """
-    return {
-        os.path.basename(p): p
-        for p in glob.glob(os.path.join(NEAQ_BASE, "*", flight_name, "*.JPG"))
-    }
+def _crops_base(project: str) -> str:
+    return DETECTION_CROPS_BASE if project == "gulf" else os.path.join(PROJECT_CROPS_BASE, project)
 
 
 def parse_args():
@@ -143,19 +116,6 @@ def parse_args():
         type=int,
         default=42,
         help="Random seed for reproducibility (default: 42).",
-    )
-    parser.add_argument(
-        "--n-zeroshot-flights",
-        type=int,
-        default=2,
-        help="Number of flights to hold out for zero-shot evaluation (default: 2).",
-    )
-    parser.add_argument(
-        "--zero-shot-flights",
-        type=str,
-        default="JPG_20260202_141900,JPG_20260201_134000",
-        help="Comma-separated flight names to use as zero-shot holdout (overrides random selection). "
-        "Default is the pinned holdout used by scripts/threshold_sweep.py.",
     )
     parser.add_argument(
         "--max-test-images",
@@ -318,102 +278,39 @@ def _regenerate_ubfai_crops(df: pd.DataFrame):
 
 
 # ---------------------------------------------------------------------------
-# Stage 0 (optional): Generate detection crops from annotation directories
+# Stage 0: Tile labelled frames
 # ---------------------------------------------------------------------------
 
 
-def generate_detection_crops():
-    """Generate detection/crops/<flight>/ from existing annotation directories.
+def generate_detection_crops(project: str, cfg):
+    """Tile one project's labelled frames into <crops base>/<flight>/.
 
-    Discovers flights from train/validation/review annotation subdirs,
-    then preprocesses their images into crops via data_processing.
-
-    Only regenerates crop CSVs when the source annotation CSV for that image
-    is newer than the existing crop CSV (or the crop CSV is missing). Crops
-    whose annotations have not changed are left untouched.
+    A frame is tiled again when its annotation CSV is newer than its tiles, or when it was downloaded more than
+    once: older tile CSVs were built from the union of the downloads and can hold boxes the annotator removed.
+    Holdout flights of other projects are not tiled: they are scored on full frames
+    (scripts/project_finetune.py), and their many empty frames would take ~100 GB of tiles.
     """
-    flight_dirs = set()
-    for sub in ("train", "validation", "review"):
-        parent = os.path.join(ANNOTATIONS_BASE, sub)
-        if os.path.isdir(parent):
-            for name in os.listdir(parent):
-                if os.path.isdir(os.path.join(parent, name)):
-                    flight_dirs.add(name)
+    csvs_by_flight = {}
+    for f in annotation_csvs(cfg, "train", "validation", "review"):
+        csvs_by_flight.setdefault(flight_of(f), []).append(f)
+    if project != "gulf":
+        csvs_by_flight = {k: v for k, v in csvs_by_flight.items() if k not in set(cfg.project.holdout_flights)}
+    print(f"[{project}] Generating detection crops for {len(csvs_by_flight)} flights")
 
-    flights = sorted(flight_dirs)
-    print(
-        f"Generating detection crops for {len(flights)} flights "
-        "from existing annotations (only where annotation CSV is newer)."
-    )
-
-    for flight_name in flights:
-        # Try the primary imagery dir first; fall back to screened_images for
-        # older flights whose imagery was archived there but never copied into
-        # IMAGERY_BASE. Without this fallback ~40 flights' worth of annotations
-        # are silently dropped at stage 0.
-        primary = os.path.join(IMAGERY_BASE, flight_name)
-        fallback = os.path.join(SCREENED_IMAGES_BASE, flight_name)
-        neaq_index = {}
-        if os.path.isdir(primary):
-            root_dir = primary
-        elif os.path.isdir(fallback):
-            root_dir = fallback
-            print(f"  {flight_name}: using screened_images fallback")
-        else:
-            # Last resort: neaq, where this flight_name is a camera dir repeated under
-            # many date dirs. Resolve per image instead of picking one root_dir.
-            neaq_index = _neaq_image_index(flight_name)
-            if not neaq_index:
-                print(
-                    f"  Skip {flight_name}: imagery dir not found in "
-                    f"{IMAGERY_BASE}, {SCREENED_IMAGES_BASE} or {NEAQ_BASE}"
-                )
-                continue
-            root_dir = None
-            print(
-                f"  {flight_name}: using neaq fallback "
-                f"({len(neaq_index)} images indexed across date dirs)"
-            )
-        save_dir = os.path.join(DETECTION_CROPS_BASE, flight_name)
-
-        csvs = []
-        for sub in ("train", "validation", "review"):
-            csvs.extend(
-                glob.glob(os.path.join(ANNOTATIONS_BASE, sub, flight_name, "*.csv"))
-            )
-        if not csvs:
-            print(f"  Skip {flight_name}: no annotation CSVs")
-            continue
-
-        # Build combined and record each row's source CSV mtime
-        parts = []
-        for f in csvs:
-            df = pd.read_csv(f)
-            df["_source_mtime"] = os.path.getmtime(f)
-            parts.append(df)
-        combined = pd.concat(parts, ignore_index=True).drop_duplicates()
-        combined = _normalize_annotation_columns(combined)
-
-        # Resolve every annotation to an absolute image path, then keep only the ones
-        # that exist on disk. Splitting the resolved path into (dir, basename) lets one
-        # flight span several roots, which neaq requires and nested relative image_paths
-        # (see src/label_studio.py image_relative_path) also benefit from.
-        if neaq_index:
-            resolved = combined["image_path"].apply(
-                lambda p: neaq_index.get(os.path.basename(p))
-            )
-        else:
-            resolved = combined["image_path"].apply(
-                lambda p: os.path.join(root_dir, p)
-            )
-        combined["_path"] = resolved
-        combined = combined[
-            combined["_path"].notna() & combined["_path"].apply(
-                lambda p: isinstance(p, str) and os.path.exists(p)
-            )
-        ]
+    for flight_name, csvs in sorted(csvs_by_flight.items()):
+        index = frame_index(cfg.project.root, flight_name)
+        save_dir = os.path.join(_crops_base(project), flight_name)
+        downloads = pd.concat(
+            [pd.DataFrame({"image_path": pd.read_csv(f)["image_path"].astype(str).map(os.path.basename).unique(),
+                           "mtime": os.path.getmtime(f)}) for f in csvs]
+        ).groupby("image_path")["mtime"].agg(["max", "size"])
+        combined = _normalize_annotation_columns(read_label_studio_csvs(csvs))
+        combined["_path"] = combined["image_path"].map(index)
+        n_missing = combined.loc[combined["_path"].isna(), "image_path"].nunique()
+        if n_missing:
+            print(f"  {flight_name}: {n_missing} labelled frames have no imagery on disk")
+        combined = combined[combined["_path"].notna()]
         if combined.empty:
-            print(f"  Skip {flight_name}: no annotations with existing images")
             continue
 
         # Re-key onto (containing dir, basename) so each group has a valid root_dir
@@ -421,18 +318,13 @@ def generate_detection_crops():
         combined["image_path"] = combined["_path"].apply(os.path.basename)
         combined = combined.drop(columns=["_path"])
 
-        # Per image: max mtime of any annotation CSV that contains it
-        image_ann_mtime = combined.groupby("image_path")["_source_mtime"].max()
-        combined = combined.drop(columns=["_source_mtime"])
-
-        # Only refresh images whose annotation is newer than existing crop CSV (or missing)
         os.makedirs(save_dir, exist_ok=True)
         images_to_refresh = []
         for image_path in combined["image_path"].unique():
             image_stem = os.path.splitext(os.path.basename(image_path))[0]
             crop_csv = os.path.join(save_dir, f"{image_stem}.csv")
-            ann_mtime = image_ann_mtime.loc[image_path]
-            if not os.path.exists(crop_csv) or os.path.getmtime(crop_csv) < ann_mtime:
+            newest, n_downloads = downloads.loc[image_path]
+            if not os.path.exists(crop_csv) or n_downloads > 1 or os.path.getmtime(crop_csv) < newest:
                 images_to_refresh.append(image_path)
                 if os.path.exists(crop_csv):
                     os.remove(crop_csv)
@@ -483,7 +375,7 @@ def generate_detection_crops():
 
 
 # ---------------------------------------------------------------------------
-# Stage 1: Pre-workflow annotations (AWS human-curated)
+# Stage 2: Pre-workflow annotations (AWS human-curated)
 # ---------------------------------------------------------------------------
 
 
@@ -588,38 +480,32 @@ def process_preworkflow_annotations(
 
 
 # ---------------------------------------------------------------------------
-# Stage 2: Workflow annotations (detection/crops/ from active learning)
+# Stage 1: Workflow annotations (every project)
 # ---------------------------------------------------------------------------
 
 
-def collect_workflow_annotations(update_labels: bool = True) -> pd.DataFrame:
-    """Collect annotations produced by the active-learning workflow.
+def collect_workflow_annotations(projects: list[str], update_labels: bool = True) -> pd.DataFrame:
+    """Collect the tiles made from every project's Label Studio annotations.
 
-    Sweeps detection/crops/ for per-flight CSVs, copies them (and their
+    Sweeps each project's crops for per-flight CSVs, copies them (and their
     associated crop images) into UBFAI_CROPS so everything lives in one place.
     When update_labels is True (default), always overwrite dest so labels stay current.
 
     Returns:
-        Combined DataFrame of all workflow flight annotations.
+        Combined DataFrame of all workflow flight annotations, with `flight` and `project` columns.
     """
-    flight_annotations = []
-    png_pool = glob.glob(
-        os.path.join(DETECTION_CROPS_BASE, "**", "*.png"), recursive=True
-    )
-    png_lookup = {os.path.basename(x): x for x in png_pool}
+    # Keyed by tile CSV name, so a frame labelled in two projects is counted once, with the later project's labels.
+    flight_annotations = {}
+    # <crops base>/<flight>/<image>.csv. Top-level CSVs are strays from old runs and carry no flight.
+    crop_csvs = [(p, f) for p in projects for f in glob.glob(os.path.join(_crops_base(p), "*", "**", "*.csv"), recursive=True)]
+    png_lookup = {os.path.basename(x): x for p in projects
+                  for x in glob.glob(os.path.join(_crops_base(p), "**", "*.png"), recursive=True)}
 
-    for csv_file in glob.glob(
-        os.path.join(DETECTION_CROPS_BASE, "**", "*.csv"), recursive=True
-    ):
-        # Skip any CSV that lives at the top level of DETECTION_CROPS_BASE —
-        # those are strays from buggy older runs and don't carry a real flight.
-        # The canonical layout is DETECTION_CROPS_BASE/<flight>/<image>.csv.
-        if os.path.dirname(csv_file) == DETECTION_CROPS_BASE.rstrip("/"):
-            print(f"Skipping stray top-level CSV (no flight dir): {csv_file}")
-            continue
-        flight_name = os.path.basename(os.path.dirname(csv_file))
+    for project, csv_file in crop_csvs:
+        flight_name = flight_of(csv_file)
         annotations = pd.read_csv(csv_file)
         annotations["flight"] = flight_name
+        annotations["project"] = project
         if "original_label" not in annotations.columns and "label" in annotations.columns:
             annotations["original_label"] = annotations["label"].astype(str)
         # Paths must be basename-only so they resolve under flat UBFAI_CROPS
@@ -637,6 +523,7 @@ def collect_workflow_annotations(update_labels: bool = True) -> pd.DataFrame:
             print(f"Skipping {csv_file}, already exists in {dest_csv}")
             annotations = pd.read_csv(dest_csv)
             annotations["flight"] = flight_name
+            annotations["project"] = project
             if "original_label" not in annotations.columns and "label" in annotations.columns:
                 annotations["original_label"] = annotations["label"].astype(str)
             annotations["image_path"] = annotations["image_path"].astype(str).apply(
@@ -654,12 +541,13 @@ def collect_workflow_annotations(update_labels: bool = True) -> pd.DataFrame:
                     print(f"Warning: {src_basename} not found in png_pool, skipping copy")
                     continue
                 dst = os.path.join(UBFAI_CROPS, src_basename)
-                if not os.path.exists(dst):
+                # A frame tiled again at another patch size reuses tile names; stale pixels would shift its boxes.
+                if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src_path):
                     shutil.copy2(src_path, dst)
 
-        flight_annotations.append(annotations)
+        flight_annotations[os.path.basename(csv_file)] = annotations
 
-    return pd.concat(flight_annotations)
+    return pd.concat(flight_annotations.values())
 
 
 # ---------------------------------------------------------------------------
@@ -671,8 +559,7 @@ def create_train_test_split(
     train: pd.DataFrame,
     test: pd.DataFrame,
     flight_annotations: pd.DataFrame,
-    n_zeroshot_flights: int = 2,
-    zero_shot_flights: list[str] | None = None,
+    projects: dict,
     max_test_images: int | None = None,
     max_zeroshot_images: int | None = None,
 ):
@@ -680,21 +567,17 @@ def create_train_test_split(
 
     - Respects existing train/validation/review assignments from the annotation
       directories when splitting workflow data.
-    - Holds out n_zeroshot_flights entirely for zero-shot evaluation (saved as
-      zero_shot.csv); these flights are excluded from train and test.
+    - Excludes every project's holdout_flights from train and test. Gulf's are saved as zero_shot.csv.
     - Keeps empty-image rows in test and zero-shot; limits each to max_test_images
       and max_zeroshot_images unique images. Removes oversized (2000 px) images.
     - Saves train.csv, test.csv, and zero_shot.csv to UBFAI_CROPS.
     """
     # Load flight-level train/val assignments from annotation directories
-    train_csvs = glob.glob(os.path.join(ANNOTATIONS_BASE, "train", "*", "*.csv"))
-    reviewed_csvs = glob.glob(os.path.join(ANNOTATIONS_BASE, "review", "*", "*.csv"))
-    val_csvs = glob.glob(os.path.join(ANNOTATIONS_BASE, "validation", "*", "*.csv"))
-
     # Not plain read_csv: a rejected box would come back as its prefilled species, and a
     # relabelled one under both labels (see read_label_studio_csvs).
-    flight_train = pd.concat([read_label_studio_csvs(train_csvs), read_label_studio_csvs(reviewed_csvs)])
-    flight_val = read_label_studio_csvs(val_csvs)
+    flight_train = pd.concat([read_label_studio_csvs(annotation_csvs(cfg, i))
+                              for cfg in projects.values() for i in ("train", "review")])
+    flight_val = pd.concat([read_label_studio_csvs(annotation_csvs(cfg, "validation")) for cfg in projects.values()])
 
     # NOTE: do NOT filter or transform flight_annotations here. The
     # consolidated hard-negative split runs once below (after combined_train /
@@ -708,15 +591,12 @@ def create_train_test_split(
     flight_val = read_file(flight_val, root_dir=UBFAI_CROPS)
 
     unique_flights = sorted(flight_annotations.loc[flight_annotations["xmin"] != 0,"flight"].unique())
-    if zero_shot_flights is not None:
-        missing = [f for f in zero_shot_flights if f not in unique_flights]
-        if missing:
-            raise ValueError(f"Specified zero-shot flights not found in data: {missing}")
-        zero_shot_flights = set(zero_shot_flights)
-    else:
-        n_holdout = min(n_zeroshot_flights, len(unique_flights))
-        zero_shot_flights = set(random.sample(unique_flights, n_holdout))
-    print(f"Zero-shot held-out flights: {zero_shot_flights}")
+    zero_shot_flights = set(projects["gulf"].project.holdout_flights)
+    missing = zero_shot_flights - set(unique_flights)
+    if missing:
+        raise ValueError(f"Gulf holdout flights not found in data: {missing}")
+    holdout_flights = {f for cfg in projects.values() for f in cfg.project.holdout_flights}
+    print(f"Holdout flights: {sorted(holdout_flights)}")
 
     # Map workflow crop annotations to train/test by matching parent image names
     train_parent_images = [
@@ -729,11 +609,11 @@ def create_train_test_split(
     )
     train_flight = flight_annotations[
         flight_annotations["bname_parent"].isin(train_parent_images)
-        & ~flight_annotations["flight"].isin(zero_shot_flights)
+        & ~flight_annotations["flight"].isin(holdout_flights)
     ]
     test_flight = flight_annotations[
         flight_annotations["bname_parent"].isin(test_parent_images)
-        & ~flight_annotations["flight"].isin(zero_shot_flights)
+        & ~flight_annotations["flight"].isin(holdout_flights)
     ]
     zeroshot_flight = flight_annotations[
         flight_annotations["flight"].isin(zero_shot_flights)
@@ -765,6 +645,13 @@ def create_train_test_split(
         if not zeroshot_flight.empty
         else set()
     )
+    zs_parents |= {
+        os.path.splitext(os.path.basename(p))[0]
+        for cfg in projects.values()
+        for f in annotation_csvs(cfg, "train", "validation", "review")
+        if flight_of(f) in holdout_flights
+        for p in pd.read_csv(f)["image_path"].unique()
+    }
     train_flight_parents = set(
         _parent_of(p) for p in flight_train["image_path"].unique()
     )
@@ -781,13 +668,14 @@ def create_train_test_split(
     # Parent names alone miss zero-shot rows (empty frames are named by
     # timestamp), so also drop by the flight column.
     combined_train = combined_train[
-        ~combined_train["_parent"].isin(zs_parents) & ~combined_train["flight"].isin(zero_shot_flights)
+        ~combined_train["_parent"].isin(zs_parents) & ~combined_train["flight"].isin(holdout_flights)
     ]
     combined_test = combined_test[
-        ~combined_test["_parent"].isin(zs_parents) & ~combined_test["flight"].isin(zero_shot_flights)
+        ~combined_test["_parent"].isin(zs_parents) & ~combined_test["flight"].isin(holdout_flights)
     ]
     combined_train = combined_train[~combined_train["_parent"].isin(test_flight_parents)]
-    combined_test = combined_test[~combined_test["_parent"].isin(train_flight_parents)]
+    # A frame labelled in both Test and Train/Review stays in test; dropping it from each would lose it.
+    combined_test = combined_test[~combined_test["_parent"].isin(train_flight_parents - test_flight_parents)]
     overlap_parents = set(combined_train["_parent"]) & set(combined_test["_parent"])
     if overlap_parents:
         print(
@@ -931,13 +819,46 @@ def create_train_test_split(
     else:
         print("No zero-shot flights; skipping zero_shot.csv")
 
+    # Rows without a project are the pre-workflow UBFAI annotations and Gulf tiles collected before the column.
+    for df in (combined_train, combined_test):
+        df["project"] = df["project"].fillna("gulf")
+
     # Save all splits
     combined_train.to_csv(os.path.join(UBFAI_CROPS, "train.csv"), index=False)
     combined_test.to_csv(os.path.join(UBFAI_CROPS, "test.csv"), index=False)
+    cap_empty_images(combined_train, 0.10).to_csv(os.path.join(UBFAI_CROPS, "train_max_empty_0_10.csv"), index=False)
+    cap_empty_images(combined_test, 0.25).to_csv(os.path.join(UBFAI_CROPS, "test_max_empty_0_25.csv"), index=False)
     print(
         f"Saved train ({len(combined_train)} rows), "
         f"test ({len(combined_test)} rows) to {UBFAI_CROPS}"
     )
+    return combined_train, combined_test
+
+
+def label_coverage(projects: dict, train: pd.DataFrame, test: pd.DataFrame) -> pd.DataFrame:
+    """One row per labelled frame: project, flight, frame and where it ended up (train, test, holdout, unused)."""
+    frames = pd.concat([
+        pd.DataFrame({"project": name, "flight": flight_of(f),
+                      "frame": pd.read_csv(f)["image_path"].astype(str).map(os.path.basename).unique()})
+        for name, cfg in projects.items() for f in annotation_csvs(cfg, "train", "validation", "review")
+    ]).drop_duplicates(["project", "frame"])
+    stem = frames["frame"].map(lambda x: os.path.splitext(x)[0])
+    parents = {k: set(df["image_path"].str.replace(r"_\d+\.png$", "", regex=True)) for k, df in (("train", train), ("test", test))}
+    holdout = [f in set(projects[p].project.holdout_flights) for p, f in zip(frames["project"], frames["flight"])]
+    frames["used_in"] = np.select([holdout, stem.isin(parents["train"]), stem.isin(parents["test"])],
+                                  ["holdout", "train", "test"], "unused")
+    return frames
+
+
+def back_up_splits() -> str:
+    """Copy the current split files to training/splits/<time>/: /blue has no snapshots."""
+    backup = os.path.join(TRAINING_BASE, "splits", time.strftime("%Y%m%d_%H%M%S"))
+    os.makedirs(backup)
+    for name in ("train.csv", "test.csv", "zero_shot.csv", "train_max_empty_0_10.csv", "test_max_empty_0_25.csv"):
+        if os.path.exists(os.path.join(UBFAI_CROPS, name)):
+            shutil.copy2(os.path.join(UBFAI_CROPS, name), backup)
+    print(f"Previous split files copied to {backup}")
+    return backup
 
 
 # ---------------------------------------------------------------------------
@@ -977,38 +898,38 @@ def apply_dolphin_review(df: pd.DataFrame, min_iou: float = 0.5) -> pd.DataFrame
 def main():
     args = parse_args()
     set_seed(args.seed)
+    projects = load_projects()
+    backup = back_up_splits()
 
-    # Generate detection crops from annotations (default: on; only refreshes when newer)
+    # Stage 0: tile new labels
     if not args.no_generate_detection_crops:
-        generate_detection_crops()
+        for project, cfg in projects.items():
+            generate_detection_crops(project, cfg)
 
-    # Stage 1: crop and label-normalise pre-workflow annotations
-    train, test = process_preworkflow_annotations(
-        regenerate_crops=args.regenerate_crops
-    )
+    # Stage 1: collect them. Before stage 2, which reads the collected CSVs back: the other way round it would
+    # read the previous labels of a frame that was just labelled again, and train on both.
+    flight_annotations = collect_workflow_annotations(list(projects), update_labels=not args.no_update_labels)
 
-    # Stage 2: collect annotations from the active-learning workflow
-    flight_annotations = collect_workflow_annotations(
-        update_labels=not args.no_update_labels
-    )
+    # Stage 2: every tile CSV, with the pre-workflow annotations
+    train, test = process_preworkflow_annotations(regenerate_crops=args.regenerate_crops)
 
     train, test, flight_annotations = (apply_dolphin_review(d) for d in (train, test, flight_annotations))
 
     # Stage 3: combine everything and produce final train/test splits
-    explicit_zs_flights = (
-        [f.strip() for f in args.zero_shot_flights.split(",")]
-        if args.zero_shot_flights
-        else None
-    )
-    create_train_test_split(
+    train, test = create_train_test_split(
         train,
         test,
         flight_annotations,
-        n_zeroshot_flights=args.n_zeroshot_flights,
-        zero_shot_flights=explicit_zs_flights,
+        projects,
         max_test_images=args.max_test_images,
         max_zeroshot_images=args.max_zeroshot_images,
     )
+
+    frames = label_coverage(projects, train, test)
+    print("\nLabelled frames by project:")
+    print(frames.pivot_table(index="project", columns="used_in", values="frame", aggfunc="count", fill_value=0).to_string())
+    frames[frames["used_in"] == "unused"].to_csv(os.path.join(backup, "unused_frames.csv"), index=False)
+    print(f"Unused frames listed in {backup}/unused_frames.csv")
 
 
 if __name__ == "__main__":

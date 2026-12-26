@@ -7,3 +7,4 @@ project:
   root: /blue/ewhite/b.weinstein/BOEM
   source: disk      # frames are folders on /blue; image_dir picks the flight
   retention: keep   # nothing is deleted after prediction
+  holdout_flights: [JPG_20260201_134000, JPG_20260202_141900]

@@ -1,8 +1,15 @@
+"""Combined detector training: the manual reset that makes a new general detector for every project.
+
+Trains on every project's labels (scripts/prepare_USGS.py writes the split files) from the BOEM-clean general
+bird detector, backbone included. The defaults are the recipe of the production detector. Submit with
+slurm/submit_combined_detector.sh. To adapt the current detector to one project's labels instead, use
+scripts/project_finetune.py.
+"""
 from deepforest import main
 import pandas as pd
 import os
 from pytorch_lightning.loggers import CometLogger
-from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
+from pytorch_lightning.callbacks import ModelCheckpoint
 from pytorch_lightning import Callback
 import torch
 import argparse
@@ -11,8 +18,10 @@ from contextlib import nullcontext
 from deepforest import visualize
 from deepforest import augmentations as df_aug
 from deepforest.callbacks import ImagesCallback
-from deepforest.utilities import read_file
 from omegaconf import OmegaConf
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src import detection, small_objects  # noqa: E402
 import kornia.augmentation as K
 
 # Register RandomAffine so it can be referenced from the augmentations config.
@@ -20,130 +29,61 @@ df_aug._SUPPORTED_TRANSFORMS["RandomAffine"] = (
     K.RandomAffine, {"degrees": 0, "scale": (0.9, 1.1), "p": 0.2}
 )
 
-# Parse arguments
-parser = argparse.ArgumentParser(description="Train DeepForest model")
-parser.add_argument("--batch_size", type=int, default=12, help="Batch size for training")
-parser.add_argument("--workers", type=int, default=5, help="Number of workers for data loading")
-parser.add_argument("--lr", type=float, default=0.001, help="Initial learning rate")
-parser.add_argument("--epochs", type=int, default=30, help="Max epochs for training")
-parser.add_argument(
-    "--early-stopping-patience",
-    type=int,
-    default=None,
-    help="If set, enable EarlyStopping on val_classification with this patience (epochs).",
-)
-parser.add_argument(
-    "--n-log-images",
-    type=int,
-    default=20,
-    help="Number of validation/zero-shot images to log with predictions.",
-)
-parser.add_argument(
-    "--max-empty-fraction",
-    type=float,
-    default=None,
-    help="Cap proportion of empty images in train (e.g. 0.3 = max 30%%). Subsamples empty images and saves train_max_empty_<frac>.csv.",
-)
-parser.add_argument(
-    "--max-test-empty-fraction",
-    type=float,
-    default=None,
-    help="Cap proportion of empty images in the validation/test set (e.g. 0.25 = max 25%%).",
-)
-parser.add_argument(
-    "--positive-batch-fraction",
-    type=float,
-    default=None,
-    help="Fraction of each train batch reserved for annotated images "
-         "(rest are hard negatives). None = uniform shuffle (DeepForest default). "
-         "Requires the balanced-batch DeepForest branch.",
-)
-parser.add_argument(
-    "--exp-name",
-    type=str,
-    default=None,
-    help="Comet experiment name. Falls back to EXP_NAME env var, then an auto-derived name.",
-)
+CROPS = "/blue/ewhite/b.weinstein/BOEM/training/crops"
+BIRD_DETECTOR = "/blue/ewhite/b.weinstein/bird_detector_retrain/scale_experiments/runs/B1_boem_clean/54023561/bird-05-0.645.ckpt"
+
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("--train-csv", default=f"{CROPS}/train_max_empty_0_10.csv")
+parser.add_argument("--val-csv", default=f"{CROPS}/test_max_empty_0_25.csv")
+parser.add_argument("--zero-shot-csv", default=f"{CROPS}/zero_shot.csv")
+parser.add_argument("--init-checkpoint", default=BIRD_DETECTOR,
+                    help="Lightning checkpoint whose full state_dict initialises the model, loaded strictly before "
+                         "the small anchors are added.")
+parser.add_argument("--weights", default="facebook/dinov3-vitl16-pretrain-lvd1689m",
+                    help="HF repo the init checkpoint was built from.")
+parser.add_argument("--input-size", type=int, default=1000,
+                    help="Resize tiles to this many px inside the model. Recorded in every checkpoint.")
+parser.add_argument("--batch_size", type=int, default=16, help="Per GPU")
+parser.add_argument("--workers", type=int, default=10)
+parser.add_argument("--lr", type=float, default=0.02)
+parser.add_argument("--epochs", type=int, default=15)
+parser.add_argument("--precision", default="bf16-mixed")
+parser.add_argument("--gradient-clip", type=float, default=1.0)
+parser.add_argument("--checkpoint-root", default="/blue/ewhite/b.weinstein/BOEM/training/checkpoints/combined",
+                    help="Checkpoints go to <root>/<comet id>/, one per epoch.")
+parser.add_argument("--exp-name", default="combined_detector", help="Comet experiment name")
+parser.add_argument("--n-log-images", type=int, default=20,
+                    help="Validation/zero-shot images to log with predictions (1 GPU only).")
+parser.add_argument("--smoke", type=int, default=None,
+                    help="Plumbing test: N random tiles each from train / val / zero-shot, 3 epochs, scratch dir.")
 args = parser.parse_args()
-
-exp_name = args.exp_name or os.environ.get("EXP_NAME")
-if not exp_name:
-    parts = ["detection"]
-    if args.positive_batch_fraction is not None:
-        parts.append(f"posfrac{args.positive_batch_fraction}")
-    exp_name = "_".join(parts)
-
-# Use parsed arguments
+exp_name = args.exp_name
 batch_size = args.batch_size
 workers = args.workers
+savedir = root_dir = CROPS
+train_csv_path, test_csv_path = args.train_csv, args.val_csv
+train = pd.read_csv(train_csv_path, low_memory=False)
+test = pd.read_csv(test_csv_path, low_memory=False)
 
-savedir = "/blue/ewhite/b.weinstein/BOEM/training/crops"
-root_dir = "/blue/ewhite/b.weinstein/BOEM/training/crops"
-
-train = pd.read_csv(os.path.join(savedir, "train.csv"), low_memory=False)
-test = pd.read_csv(os.path.join(savedir, "test.csv"), low_memory=False)
-
-# Optional: limit proportion of empty images in train
-train_csv_path = os.path.join(savedir, "train.csv")
-if args.max_empty_fraction is not None:
-    if "empty_image" not in train.columns:
-        train["empty_image"] = (
-            (train["xmin"] == 0)
-            & (train["xmax"] == 0)
-            & (train["ymin"] == 0)
-            & (train["ymax"] == 0)
-        )
-    per_image_empty = train.groupby("image_path")["empty_image"].all()
-    empty_images = set(per_image_empty[per_image_empty].index)
-    with_object_images = set(per_image_empty[~per_image_empty].index)
-    n_with = len(with_object_images)
-    max_empty = int(n_with * args.max_empty_fraction / (1 - args.max_empty_fraction)) if args.max_empty_fraction < 1.0 else len(empty_images)
-    keep_empty = set(pd.Series(list(empty_images)).sample(n=min(max_empty, len(empty_images)), random_state=42).values)
-    keep_images = with_object_images | keep_empty
-    train = train[train["image_path"].isin(keep_images)].copy()
-    frac_str = f"{args.max_empty_fraction:.2f}".replace(".", "_")
-    train_csv_path = os.path.join(savedir, f"train_max_empty_{frac_str}.csv")
+# Smoke test: N random tiles per split, written to a scratch dir (never over the real split files).
+smoke_zeroshot_csv = None
+if args.smoke is not None:
+    smoke_dir = tempfile.mkdtemp(prefix="usgs_smoke_")
+    def _tiles(df, n):
+        keep = pd.Series(df.image_path.unique()).sample(min(n, df.image_path.nunique()), random_state=0)
+        return df[df.image_path.isin(keep)].copy()
+    train, test = _tiles(train, args.smoke), _tiles(test, args.smoke)
+    train_csv_path, test_csv_path = f"{smoke_dir}/train.csv", f"{smoke_dir}/val.csv"
     train.to_csv(train_csv_path, index=False)
-    print(f"Limited empty images to {args.max_empty_fraction:.0%}; saved {len(train)} rows to {train_csv_path}")
-
-# Optional: limit proportion of empty images in validation/test set
-test_csv_path = os.path.join(savedir, "test.csv")
-if args.max_test_empty_fraction is not None:
-    if "empty_image" not in test.columns:
-        test["empty_image"] = (
-            (test["xmin"] == 0)
-            & (test["xmax"] == 0)
-            & (test["ymin"] == 0)
-            & (test["ymax"] == 0)
-        )
-    per_image_empty_test = test.groupby("image_path")["empty_image"].all()
-    empty_test_images = set(per_image_empty_test[per_image_empty_test].index)
-    with_object_test_images = set(per_image_empty_test[~per_image_empty_test].index)
-    n_with_test = len(with_object_test_images)
-    max_empty_test = int(n_with_test * args.max_test_empty_fraction / (1 - args.max_test_empty_fraction)) if args.max_test_empty_fraction < 1.0 else len(empty_test_images)
-    keep_empty_test = set(pd.Series(list(empty_test_images)).sample(n=min(max_empty_test, len(empty_test_images)), random_state=42).values)
-    keep_test_images = with_object_test_images | keep_empty_test
-    test = test[test["image_path"].isin(keep_test_images)].copy()
-    frac_str_test = f"{args.max_test_empty_fraction:.2f}".replace(".", "_")
-    test_csv_path = os.path.join(savedir, f"test_max_empty_{frac_str_test}.csv")
     test.to_csv(test_csv_path, index=False)
-    print(f"Limited test empty images to {args.max_test_empty_fraction:.0%}; saved {len(test)} rows to {test_csv_path}")
+    smoke_zeroshot_csv = f"{smoke_dir}/zero_shot.csv"
+    _tiles(pd.read_csv(args.zero_shot_csv, low_memory=False), args.smoke).to_csv(
+        smoke_zeroshot_csv, index=False)
+    # 3 epochs so the every-3rd-epoch box-metric validation runs too.
+    args.epochs, args.n_log_images = 3, 2
+    print(f"SMOKE: {args.smoke} tiles per split in {smoke_dir}, 3 epochs")
 
 # Print the number of empty images in train and test sets
-if "empty_image" not in train.columns:
-    train["empty_image"] = (
-        (train["xmin"] == 0)
-        & (train["xmax"] == 0)
-        & (train["ymin"] == 0)
-        & (train["ymax"] == 0)
-    )
-if "empty_image" not in test.columns:
-    test["empty_image"] = (
-        (test["xmin"] == 0)
-        & (test["xmax"] == 0)
-        & (test["ymin"] == 0)
-        & (test["ymax"] == 0)
-    )
 print("Number of empty images in train set:", train["empty_image"].sum())
 print("Number of empty images in test set:", test["empty_image"].sum())
 
@@ -151,8 +91,19 @@ print("Number of empty images in test set:", test["empty_image"].sum())
 # score_thresh must be set via config_args here: it is baked into the torchvision
 # RetinaNet at model construction. Assigning m.config["score_thresh"] after this
 # point updates only the dict, not the live model.
-m = main.deepforest(config_args={"score_thresh": 0.4})
-m.load_model("weecology/deepforest-bird")
+m = main.deepforest(config_args={
+    "architecture": "retinanet_dinov3",
+    "model": {"name": args.weights, "revision": "main"},
+    "num_classes": 1,
+    "label_dict": {"Object": 0},
+    "score_thresh": 0.4,
+})
+# Before the small anchors: their extra FPN conv is not in the checkpoint and starts fresh.
+state = torch.load(args.init_checkpoint, map_location="cpu", weights_only=False)["state_dict"]
+print(f"Loaded {args.init_checkpoint}: {m.load_state_dict(state, strict=True)}")
+small_objects.use_small_anchors(m.model)
+detection.set_input_size(m, args.input_size)
+print(f"Input resize {detection.input_size(m)}, anchors {m.model.anchor_generator.sizes}")
 m.label_dict = {"Object":0}
 m.numeric_to_label_dict = {0:"Object"}
 
@@ -170,22 +121,14 @@ m.config["validation"]["val_accuracy_interval"] = 3
 # check takes hours of pure I/O on Lustre with no findings.
 m.config["train"]["validate_coordinates"] = False
 m.config["validation"]["validate_coordinates"] = False
-m.config["train"]["scheduler"]["type"] = "ReduceLROnPlateau"
-m.config["train"]["scheduler"]["params"]["mode"] = "min"
-m.config["train"]["scheduler"]["params"]["patience"] = 3
-m.config["train"]["scheduler"]["params"]["factor"] = 0.5
-m.config["train"]["scheduler"]["params"]["eps"] = 0
-m.config["validation"]["lr_plateau_target"] = "val_classification"
 m.config["train"]["lr"] = args.lr
-# TF32 matmul for B200 speedup. bf16-mixed is disabled because DeepForest's
-# format_boxes calls .numpy() on prediction tensors and numpy doesn't support
-# bfloat16, which makes validation crash. Re-enable once upstream casts to float.
+m.config["train"]["optimizer"]["type"] = "SGD"
+m.config["train"]["optimizer"]["weight_decay"] = 0.0
+m.config["train"]["scheduler"]["type"] = "cosine"
+m.config["train"]["scheduler"]["params"]["T_max"] = args.epochs
+m.config["train"]["scheduler"]["params"]["eta_min"] = 1e-5
 m.config["matmul_precision"] = "high"
-if args.positive_batch_fraction is not None:
-    m.config = OmegaConf.merge(
-        m.config,
-        {"train": {"positive_batch_fraction": args.positive_batch_fraction}},
-    )
+m.config["precision"] = args.precision
 
 # Augmentations (kornia-based in DeepForest >=2.1). Aligned with the bird detector's
 selected_augs = []
@@ -198,33 +141,15 @@ m.config = OmegaConf.merge(m.config, {"train": {"augmentations": selected_augs}}
 
 comet_logger = CometLogger(project_name="BOEM", workspace="bw4sz")
 comet_logger.experiment.add_tag("detection")
-comet_logger.experiment.set_name(exp_name)
+comet_logger.experiment.set_name(exp_name + ("_smoke" if args.smoke is not None else ""))
+if args.smoke is not None:
+    comet_logger.experiment.add_tag("smoke")
 comet_logger.experiment.log_parameter("exp_name", exp_name)
-
-# Log the training and test sets
-#comet_logger.experiment.log_table("train.csv", train)
-#comet_logger.experiment.log_table("test.csv", test)
 
 # Log the devices
 devices = torch.cuda.device_count()
 comet_logger.experiment.log_parameter("devices", devices)
-if args.max_empty_fraction is not None:
-    comet_logger.experiment.log_parameter("max_empty_fraction", args.max_empty_fraction)
-if args.max_test_empty_fraction is not None:
-    comet_logger.experiment.log_parameter("max_test_empty_fraction", args.max_test_empty_fraction)
-comet_logger.experiment.log_parameter("workers", m.config["workers"])
-comet_logger.experiment.log_parameter("batch_size", m.config["batch_size"])
-comet_logger.experiment.log_parameter("lr", m.config["train"]["lr"])
-comet_logger.experiment.log_parameter("epochs", m.config["train"]["epochs"])
-if args.early_stopping_patience is not None:
-    comet_logger.experiment.log_parameter(
-        "early_stopping_patience", args.early_stopping_patience
-    )
-if args.positive_batch_fraction is not None:
-    comet_logger.experiment.log_parameter(
-        "positive_batch_fraction", args.positive_batch_fraction
-    )
-    comet_logger.experiment.add_tag("balanced_batches")
+comet_logger.experiment.log_parameters(vars(args))
 
 # Log data sizes
 comet_logger.experiment.log_parameter("train_size", train.shape[0])
@@ -254,6 +179,11 @@ if not isinstance(_run_id, str):
 def _log_prediction_images(model, ann_df, image_root, context, n_images, tmpdir):
     """Run predict_image on n sample non-empty images and log overlays to Comet."""
     if ann_df is None or ann_df.empty:
+        return
+    if devices > 1:
+        # predict_image goes through the DDP trainer: one image leaves the other ranks with an
+        # empty DataLoader, which raises on those ranks and deadlocks rank 0 (job 52507234).
+        print(f"Skipping {context} prediction images on {devices} GPUs (single-image predict is not DDP-safe)")
         return
     if "empty_image" in ann_df.columns:
         candidates = ann_df[~ann_df["empty_image"]]
@@ -301,7 +231,7 @@ def _log_prediction_images(model, ann_df, image_root, context, n_images, tmpdir)
 
 
 # Pre-training zero-shot evaluation: metrics + sample prediction images on held-out flights
-zeroshot_csv = os.path.join(savedir, "zero_shot.csv")
+zeroshot_csv = smoke_zeroshot_csv or args.zero_shot_csv
 zero_shot_df = pd.read_csv(zeroshot_csv, low_memory=False) if os.path.exists(zeroshot_csv) else None
 if zero_shot_df is not None and "empty_image" not in zero_shot_df.columns:
     zero_shot_df["empty_image"] = (
@@ -343,21 +273,33 @@ with comet_context("zero_shot_pretraining"):
 m.config["validation"]["csv_file"] = test_csv_path
 m.config["validation"]["root_dir"] = root_dir
 
-# Optional EarlyStopping on val_classification (loss; lower is better)
 callbacks = []
-if args.early_stopping_patience is not None:
-    callbacks.append(
-        EarlyStopping(
-            monitor="val_classification",
-            mode="min",
-            patience=args.early_stopping_patience,
-            verbose=True,
-        )
-    )
+
+
+class RecordInputSize(Callback):
+    """Store the resize scale in each checkpoint; detection.load() re-applies it."""
+
+    def on_save_checkpoint(self, trainer, pl_module, checkpoint):
+        checkpoint["input_size"] = args.input_size
+        checkpoint["small_anchors"] = True
+
+
+callbacks.append(RecordInputSize())
+
+class SafeImagesCallback(ImagesCallback):
+    """DeepForest's ImagesCallback crashes (no image_path column) on an epoch with no
+    predictions above score_thresh, e.g. an untrained DINOv3 head early in training."""
+
+    def _log_last_predictions(self, trainer, pl_module):
+        if not any(len(p) for p in pl_module.predictions):
+            pl_module.print("No predictions above score_thresh this epoch; skipping prediction images")
+            return
+        super()._log_last_predictions(trainer, pl_module)
+
 
 images_save_dir = tempfile.mkdtemp(prefix="deepforest_images_")
 callbacks.append(
-    ImagesCallback(
+    SafeImagesCallback(
         save_dir=images_save_dir,
         prediction_samples=5,
         dataset_samples=5,
@@ -366,7 +308,8 @@ callbacks.append(
     )
 )
 
-checkpoint_dir = f"/blue/ewhite/b.weinstein/BOEM/training/checkpoints/{_run_id}"
+checkpoint_dir = (f"{smoke_dir}/checkpoints" if args.smoke is not None
+                  else f"{args.checkpoint_root}/{_run_id}")
 os.makedirs(checkpoint_dir, exist_ok=True)
 callbacks.append(
     ModelCheckpoint(
@@ -374,6 +317,8 @@ callbacks.append(
         filename="epoch{epoch:02d}-val_cls{val_classification:.4f}",
         auto_insert_metric_name=False,
         save_top_k=-1,
+        monitor="val_classification",
+        mode="min",
         every_n_epochs=1,
         save_last=True,
     )
@@ -384,13 +329,13 @@ strategy = "ddp" if devices > 1 else "auto"
 m.create_trainer(
     logger=comet_logger, accelerator="gpu", strategy=strategy,
     num_nodes=1, devices=devices, fast_dev_run=False,
-    callbacks=callbacks,
+    callbacks=callbacks, gradient_clip_val=args.gradient_clip,
 )
 
 m.trainer.fit(m)
 
 # Save the model
-m.trainer.save_checkpoint("/blue/ewhite/b.weinstein/BOEM/training/checkpoints/{}.pl".format(_run_id))
+m.trainer.save_checkpoint(f"{checkpoint_dir}.pl")
 
 # Post-training validation prediction images (in-distribution errors)
 with comet_context("validation_predictions"):

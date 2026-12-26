@@ -10,6 +10,15 @@ project:
   root: /blue/ewhite/b.weinstein/BOEM/arctic
   source: disk
   retention: keep
+  holdout_flights:
+    - 20250801_KAMERA_fl102_C
+    - 20250801_KAMERA_fl102_L
+    - 20250801_KAMERA_fl102_R
+    - 20250812_NIKON_207_103NCZ_8
+    - 20250812_NIKON_207_104NCZ_8
+    - 20250821_NIKON_210_106NCZ_8
+    - 20250821_NIKON_210_107NCZ_8
+    - 20250821_NIKON_210_108NCZ_8
 
 hydra:
   run:

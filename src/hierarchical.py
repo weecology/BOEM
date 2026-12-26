@@ -462,7 +462,7 @@ def load_species_to_ranks(
     Sources are merged in increasing order of priority, so the H-CAST label CSV
     (which defines the names H-CAST itself emits) wins any conflict:
 
-    1. ``taxonomy_path`` (taxonomy.json) — broad coverage, includes crop-model
+    1. ``taxonomy_path`` (transformed_taxonomy.json) — broad coverage, includes crop-model
        species that H-CAST has never heard of.
     2. ``label_csv`` — the H-CAST species/genus/family table.
 

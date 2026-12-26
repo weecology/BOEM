@@ -5,6 +5,12 @@ Hydra configs and trained checkpoints, a **MAJOR** bump means a config key, outp
 default-checkpoint change that breaks existing runs; **MINOR** adds capability without breaking them;
 **PATCH** is fixes only. Job-level history lives in `JOB_LEDGER.md`.
 
+## Unreleased
+
+- One taxonomy for every project, `transformed_taxonomy.json`: the Gulf tree plus the Arctic taxa. It is both the
+  Label Studio dropdown and the H-CAST family/genus/species source. Removed `taxonomy.json`, `arctic_taxonomy.json`,
+  `scripts/arctic_taxonomy.py` and the `annotation.label_studio.taxonomy_url` key.
+
 ## 1.2.0 - 2026-12-24
 
 Existing Gulf runs are unchanged: their resolved config is identical to 1.1.0. No models changed.

@@ -40,8 +40,6 @@ report:
 annotation:
   label_studio:
     # Arctic basenames (bowheads_2025_*, <flight>_KBB_*) cannot collide with Gulf ones on the shared server folder.
-    # Full species from the start: the Gulf tree plus Arctic taxa (scripts/arctic_taxonomy.py).
-    taxonomy_url: "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/arctic_taxonomy.json"
     instances:
       validation:
         csv_dir: ${project.root}/annotations/test   # Arctic's test CSVs were pulled here before the shared naming

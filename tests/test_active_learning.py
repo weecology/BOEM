@@ -90,7 +90,7 @@ def test_select_train_images(detection_model):
 
 
 def test_get_leaf_labels_for_taxonomy_aliases():
-    """Taxonomy expansion: Aves -> bird species, Cepphus -> Cepphus grylle."""
+    """Taxonomy expansion: Aves -> bird species, Cepphus -> its guillemots."""
     repo_root = Path(__file__).resolve().parent.parent
     path = repo_root / "transformed_taxonomy.json"
     if not path.exists():
@@ -98,7 +98,7 @@ def test_get_leaf_labels_for_taxonomy_aliases():
     aves = get_leaf_labels_for_taxonomy_aliases(path, ["Aves"])
     assert len(aves) > 1
     cepphus = get_leaf_labels_for_taxonomy_aliases(path, ["Cepphus"])
-    assert cepphus == {"Cepphus grylle"}
+    assert cepphus == {"Cepphus grylle", "Cepphus columba"}
     combined = get_leaf_labels_for_taxonomy_aliases(path, ["Aves", "Cepphus"])
     assert "Cepphus grylle" in combined
     assert len(combined) >= len(aves)

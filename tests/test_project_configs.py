@@ -67,4 +67,3 @@ def test_label_studio_projects_are_unique_across_projects():
 def test_arctic_is_isolated_from_gulf_services():
     cfg = _compose("arctic")
     assert cfg.comet.project == "boem-arctic"
-    assert cfg.annotation.label_studio.taxonomy_url.endswith("/arctic_taxonomy.json")

@@ -93,7 +93,7 @@ def test_select_train_images(detection_model):
 
 
 def test_get_leaf_labels_for_taxonomy_aliases():
-    """Taxonomy expansion: Aves -> bird species, Cepphus -> Cepphus grylle."""
+    """Taxonomy expansion: Aves -> bird species, Cepphus -> its guillemots."""
     repo_root = Path(__file__).resolve().parent.parent
     path = repo_root / "transformed_taxonomy.json"
     if not path.exists():
@@ -101,7 +101,7 @@ def test_get_leaf_labels_for_taxonomy_aliases():
     aves = get_leaf_labels_for_taxonomy_aliases(path, ["Aves"])
     assert len(aves) > 1
     cepphus = get_leaf_labels_for_taxonomy_aliases(path, ["Cepphus"])
-    assert cepphus == {"Cepphus grylle"}
+    assert cepphus == {"Cepphus grylle", "Cepphus columba"}
     combined = get_leaf_labels_for_taxonomy_aliases(path, ["Aves", "Cepphus"])
     assert "Cepphus grylle" in combined
     assert len(combined) >= len(aves)
@@ -445,7 +445,8 @@ def test_draw_test_frames_holds_the_draw_until_annotated(tmp_path):
 def test_projects_target_seals_and_whales():
     from src.project_labels import load_projects
 
-    targets = {name: get_leaf_labels_for_taxonomy_aliases(cfg.active_learning.taxonomy_path, cfg.active_learning.taxonomy_aliases)
+    taxonomy = Path(__file__).resolve().parent.parent / "transformed_taxonomy.json"
+    targets = {name: get_leaf_labels_for_taxonomy_aliases(taxonomy, cfg.active_learning.taxonomy_aliases)
                for name, cfg in load_projects().items()}
     assert {"Pusa hispida", "Erignathus barbatus", "Phoca vitulina"} <= targets["arctic"]
     assert {"Eubalaena glacialis", "Physeter macrocephalus"} <= targets["neaq"]

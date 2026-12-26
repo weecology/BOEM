@@ -151,7 +151,7 @@ def test_indeterminate_classes_keep_real_ancestor_ids():
     from scripts.taxonomy_hier import load_taxonomy_restricted_to_species
 
     nb_classes, name_to_ids = load_taxonomy_restricted_to_species(
-        "taxonomy.json",
+        "transformed_taxonomy.json",
         ["Tursiops truncatus", "Larus argentatus", "Delphinidae sp", "Larus sp"],
         include_ancestor_labels=True,
     )

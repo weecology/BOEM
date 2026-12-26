@@ -253,6 +253,12 @@
                                             "alias": "Cepphus grylle",
                                             "isLeaf": true,
                                             "children": []
+                                        },
+                                        {
+                                            "value": "Pigeon Guillemot (Cepphus columba)",
+                                            "alias": "Cepphus columba",
+                                            "isLeaf": true,
+                                            "children": []
                                         }
                                     ]
                                 },
@@ -264,6 +270,18 @@
                                         {
                                             "value": "Atlantic Puffin (Fratercula arctica)",
                                             "alias": "Fratercula arctica",
+                                            "isLeaf": true,
+                                            "children": []
+                                        },
+                                        {
+                                            "value": "Horned Puffin (Fratercula corniculata)",
+                                            "alias": "Fratercula corniculata",
+                                            "isLeaf": true,
+                                            "children": []
+                                        },
+                                        {
+                                            "value": "Tufted Puffin (Fratercula cirrhata)",
+                                            "alias": "Fratercula cirrhata",
                                             "isLeaf": true,
                                             "children": []
                                         }
@@ -283,6 +301,25 @@
                                         {
                                             "value": "Thick-Billed Murre (Uria lomvia)",
                                             "alias": "Uria lomvia",
+                                            "isLeaf": true,
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "value": "Auklets (Aethia)",
+                                    "alias": "Aethia",
+                                    "isLeaf": false,
+                                    "children": [
+                                        {
+                                            "value": "Crested Auklet (Aethia cristatella)",
+                                            "alias": "Aethia cristatella",
+                                            "isLeaf": true,
+                                            "children": []
+                                        },
+                                        {
+                                            "value": "Least Auklet (Aethia pusilla)",
+                                            "alias": "Aethia pusilla",
                                             "isLeaf": true,
                                             "children": []
                                         }
@@ -574,6 +611,45 @@
                                                     "children": []
                                                 }
                                             ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "value": "Ivory Gulls (Pagophila)",
+                                    "alias": "Pagophila",
+                                    "isLeaf": false,
+                                    "children": [
+                                        {
+                                            "value": "Ivory Gull (Pagophila eburnea)",
+                                            "alias": "Pagophila eburnea",
+                                            "isLeaf": true,
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "value": "Ross's Gulls (Rhodostethia)",
+                                    "alias": "Rhodostethia",
+                                    "isLeaf": false,
+                                    "children": [
+                                        {
+                                            "value": "Ross's Gull (Rhodostethia rosea)",
+                                            "alias": "Rhodostethia rosea",
+                                            "isLeaf": true,
+                                            "children": []
+                                        }
+                                    ]
+                                },
+                                {
+                                    "value": "Sabine's Gulls (Xema)",
+                                    "alias": "Xema",
+                                    "isLeaf": false,
+                                    "children": [
+                                        {
+                                            "value": "Sabine's Gull (Xema sabini)",
+                                            "alias": "Xema sabini",
+                                            "isLeaf": true,
+                                            "children": []
                                         }
                                     ]
                                 }
@@ -961,6 +1037,25 @@
                                                     "alias": "Somateria spectabilis",
                                                     "isLeaf": true,
                                                     "children": []
+                                                },
+                                                {
+                                                    "value": "Spectacled Eider (Somateria fischeri)",
+                                                    "alias": "Somateria fischeri",
+                                                    "isLeaf": true,
+                                                    "children": []
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "value": "Steller's Eiders (Polysticta)",
+                                            "alias": "Polysticta",
+                                            "isLeaf": false,
+                                            "children": [
+                                                {
+                                                    "value": "Steller's Eider (Polysticta stelleri)",
+                                                    "alias": "Polysticta stelleri",
+                                                    "isLeaf": true,
+                                                    "children": []
                                                 }
                                             ]
                                         }
@@ -1023,6 +1118,19 @@
                                                 {
                                                     "value": "Mute Swan (Cygnus olor)",
                                                     "alias": "Cygnus olor",
+                                                    "isLeaf": true,
+                                                    "children": []
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "value": "Gray Geese (Anser)",
+                                            "alias": "Anser",
+                                            "isLeaf": false,
+                                            "children": [
+                                                {
+                                                    "value": "Greater White-Fronted Goose (Anser albifrons)",
+                                                    "alias": "Anser albifrons",
                                                     "isLeaf": true,
                                                     "children": []
                                                 }
@@ -1424,6 +1532,12 @@
                                             "alias": "Puffinus puffinus",
                                             "isLeaf": true,
                                             "children": []
+                                        },
+                                        {
+                                            "value": "Short-Tailed Shearwater (Puffinus tenuirostris)",
+                                            "alias": "Puffinus tenuirostris",
+                                            "isLeaf": true,
+                                            "children": []
                                         }
                                     ]
                                 }
@@ -1667,6 +1781,26 @@
                                     ]
                                 }
                             ]
+                        },
+                        {
+                            "value": "Cranes (Gruidae)",
+                            "alias": "Gruidae",
+                            "isLeaf": false,
+                            "children": [
+                                {
+                                    "value": "Cranes (Antigone)",
+                                    "alias": "Antigone",
+                                    "isLeaf": false,
+                                    "children": [
+                                        {
+                                            "value": "Sandhill Crane (Antigone canadensis)",
+                                            "alias": "Antigone canadensis",
+                                            "isLeaf": true,
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ]
                 },
@@ -1694,6 +1828,18 @@
                                         {
                                             "value": "Red-Throated Loon, Red-Throated Diver (Gavia stellata)",
                                             "alias": "Gavia stellata",
+                                            "isLeaf": true,
+                                            "children": []
+                                        },
+                                        {
+                                            "value": "Pacific Loon (Gavia pacifica)",
+                                            "alias": "Gavia pacifica",
+                                            "isLeaf": true,
+                                            "children": []
+                                        },
+                                        {
+                                            "value": "Yellow-Billed Loon (Gavia adamsii)",
+                                            "alias": "Gavia adamsii",
                                             "isLeaf": true,
                                             "children": []
                                         }
@@ -2397,6 +2543,39 @@
                                                                     "children": []
                                                                 }
                                                             ]
+                                                        },
+                                                        {
+                                                            "value": "Bowhead Whales (Balaena)",
+                                                            "alias": "Balaena",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Bowhead Whale (Balaena mysticetus)",
+                                                                    "alias": "Balaena mysticetus",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "value": "Gray Whales (Eschrichtiidae)",
+                                                    "alias": "Eschrichtiidae",
+                                                    "isLeaf": false,
+                                                    "children": [
+                                                        {
+                                                            "value": "Gray Whales (Eschrichtius)",
+                                                            "alias": "Eschrichtius",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Gray Whale (Eschrichtius robustus)",
+                                                                    "alias": "Eschrichtius robustus",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
                                                         }
                                                     ]
                                                 }
@@ -2729,6 +2908,39 @@
                                                             ]
                                                         }
                                                     ]
+                                                },
+                                                {
+                                                    "value": "Belugas, Narwhals (Monodontidae)",
+                                                    "alias": "Monodontidae",
+                                                    "isLeaf": false,
+                                                    "children": [
+                                                        {
+                                                            "value": "Belugas (Delphinapterus)",
+                                                            "alias": "Delphinapterus",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Beluga, White Whale (Delphinapterus leucas)",
+                                                                    "alias": "Delphinapterus leucas",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "value": "Narwhals (Monodon)",
+                                                            "alias": "Monodon",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Narwhal (Monodon monoceros)",
+                                                                    "alias": "Monodon monoceros",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
                                                 }
                                             ]
                                         }
@@ -2770,6 +2982,111 @@
                                                                 {
                                                                     "value": "Harbor Seal, Common Seal (Phoca vitulina)",
                                                                     "alias": "Phoca vitulina",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                },
+                                                                {
+                                                                    "value": "Spotted Seal, Largha Seal (Phoca largha)",
+                                                                    "alias": "Phoca largha",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "value": "Ringed Seals (Pusa)",
+                                                            "alias": "Pusa",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Ringed Seal (Pusa hispida)",
+                                                                    "alias": "Pusa hispida",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "value": "Bearded Seals (Erignathus)",
+                                                            "alias": "Erignathus",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Bearded Seal (Erignathus barbatus)",
+                                                                    "alias": "Erignathus barbatus",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "value": "Ribbon Seals (Histriophoca)",
+                                                            "alias": "Histriophoca",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Ribbon Seal (Histriophoca fasciata)",
+                                                                    "alias": "Histriophoca fasciata",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "value": "Walruses (Odobenidae)",
+                                                    "alias": "Odobenidae",
+                                                    "isLeaf": false,
+                                                    "children": [
+                                                        {
+                                                            "value": "Walruses (Odobenus)",
+                                                            "alias": "Odobenus",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Walrus (Odobenus rosmarus)",
+                                                                    "alias": "Odobenus rosmarus",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "value": "Bears (Ursidae)",
+                                                    "alias": "Ursidae",
+                                                    "isLeaf": false,
+                                                    "children": [
+                                                        {
+                                                            "value": "Bears (Ursus)",
+                                                            "alias": "Ursus",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Polar Bear (Ursus maritimus)",
+                                                                    "alias": "Ursus maritimus",
+                                                                    "isLeaf": true,
+                                                                    "children": []
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "value": "Dogs, Foxes (Canidae)",
+                                                    "alias": "Canidae",
+                                                    "isLeaf": false,
+                                                    "children": [
+                                                        {
+                                                            "value": "Foxes (Vulpes)",
+                                                            "alias": "Vulpes",
+                                                            "isLeaf": false,
+                                                            "children": [
+                                                                {
+                                                                    "value": "Arctic Fox (Vulpes lagopus)",
+                                                                    "alias": "Vulpes lagopus",
                                                                     "isLeaf": true,
                                                                     "children": []
                                                                 }
@@ -2829,6 +3146,33 @@
                                                                     ]
                                                                 }
                                                             ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "value": "Even-Toed Ungulates (Artiodactyla)",
+                                    "alias": "Artiodactyla",
+                                    "isLeaf": false,
+                                    "children": [
+                                        {
+                                            "value": "Deer (Cervidae)",
+                                            "alias": "Cervidae",
+                                            "isLeaf": false,
+                                            "children": [
+                                                {
+                                                    "value": "Caribou (Rangifer)",
+                                                    "alias": "Rangifer",
+                                                    "isLeaf": false,
+                                                    "children": [
+                                                        {
+                                                            "value": "Caribou, Reindeer (Rangifer tarandus)",
+                                                            "alias": "Rangifer tarandus",
+                                                            "isLeaf": true,
+                                                            "children": []
                                                         }
                                                     ]
                                                 }

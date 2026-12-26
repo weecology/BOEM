@@ -1,6 +1,6 @@
-"""Load taxonomy.json and build hierarchical label mappings (family, genus, species).
+"""Load transformed_taxonomy.json and build hierarchical label mappings (family, genus, species).
 
-Taxonomy is a nested JSON: Class -> Order -> Family -> Genus -> Species.
+The same file is the species dropdown in every Label Studio project (nested value / alias / children).
 We extract (family, genus, species) for each species leaf and build
 stable id mappings and species_name -> (family_id, genus_id, species_id).
 """
@@ -12,34 +12,20 @@ from pathlib import Path
 from typing import Any
 
 
-def _walk_species(
-    node: dict[str, Any],
-    path: list[tuple[str, str]],
-) -> list[tuple[str, str, str]]:
-    """Recursively collect (family_scientificName, genus_scientificName, species_scientificName)."""
-    rank = (node.get("rank") or "").strip()
-    name = (node.get("scientificName") or "").strip()
-    if not name:
+def _walk_species(node: dict[str, Any], family: str | None = None) -> list[tuple[str, str, str]]:
+    """Recursively collect (family, genus, species) scientific names.
+
+    The tree has no rank field, so ranks come from the names: families end in "idae" and species are
+    binomial leaves. Ambiguous "A/B" leaves are annotation labels, not species.
+    """
+    name = node["alias"]
+    if name.endswith("idae"):
+        family = name
+    if node["children"]:
+        return [t for child in node["children"] for t in _walk_species(child, family)]
+    if family is None or " " not in name or "/" in name:
         return []
-    path = path + [(rank, name)]
-    children = node.get("children") or []
-    if not children:
-        if rank == "Species":
-            family = genus = species = None
-            for r, n in path:
-                if r == "Family":
-                    family = n
-                elif r == "Genus":
-                    genus = n
-                elif r == "Species":
-                    species = n
-            if family is not None and genus is not None and species is not None:
-                return [(family, genus, species)]
-        return []
-    out = []
-    for c in children:
-        out.extend(_walk_species(c, path))
-    return out
+    return [(family, name.split()[0], name)]
 
 
 def load_taxonomy(taxonomy_path: str | Path) -> tuple[list[tuple[str, str, str]], dict[str, tuple[int, int, int]]]:
@@ -54,8 +40,8 @@ def load_taxonomy(taxonomy_path: str | Path) -> tuple[list[tuple[str, str, str]]
     with path.open() as f:
         data = json.load(f)
     triples: list[tuple[str, str, str]] = []
-    for root in data if isinstance(data, list) else [data]:
-        triples.extend(_walk_species(root, []))
+    for root in data["items"]:
+        triples.extend(_walk_species(root))
     families = sorted({t[0] for t in triples})
     genera = sorted({t[1] for t in triples})
     species_list = sorted({t[2] for t in triples})
@@ -120,7 +106,7 @@ def load_taxonomy_restricted_to_species(
 
     # "Larus sp" -> genus Larus; "Delphinidae sp" -> family Delphinidae. Anything whose stem
     # is neither a genus nor a family in the taxonomy is left for the caller (e.g. the
-    # TURTLE_CLASS block in USGS_hierarchical.py, whose stem is absent from taxonomy.json).
+    # TURTLE_CLASS block in USGS_hierarchical.py, whose stem is absent from the taxonomy).
     all_genus_family = {g: f for (f, g, _) in triples}
     all_families = {f for (f, _, _) in triples}
     indeterminate_genus: dict[str, str] = {}

@@ -264,7 +264,7 @@ report:
     # Broad species -> genus/family source, used for crop-model classes that are
     # absent from hierarchical.label_csv (the CropModel has 70 classes, the wired
     # H-CAST has 37). Falls back to the first token of the binomial on a miss.
-    taxonomy_path: /blue/ewhite/b.weinstein/src/BOEM/taxonomy.json
+    taxonomy_path: /blue/ewhite/b.weinstein/src/BOEM/transformed_taxonomy.json
 
 # Flythrough video: generate from cached predictions and log to Comet at end of run.
 flythrough_video:

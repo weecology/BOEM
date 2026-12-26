@@ -33,7 +33,7 @@ CHECKPOINT_DIR="/blue/ewhite/b.weinstein/BOEM/training/classification/checkpoint
 # wired 39614374 checkpoint (76.72), which had no backup and is unrecoverable. Promote
 # into output/usgs_hier/ by hand only after a run finishes and its accuracy checks out.
 OUTPUT_DIR="${BOEM_OUTPUT_DIR:-output/usgs_hier/run_${SLURM_JOB_ID}}"
-TAXONOMY="taxonomy.json"
+TAXONOMY="transformed_taxonomy.json"
 EXPAND_PIXELS="${BOEM_EXPAND_PIXELS:-30}"
 
 cd /blue/ewhite/b.weinstein/src/BOEM

@@ -3,11 +3,15 @@ import os
 import shutil
 import subprocess
 from datetime import datetime
+from pathlib import Path
 from omegaconf import DictConfig
 
 from src.active_learning import (
+    draw_test_frames,
     generate_pool_predictions,
     human_review,
+    mark_test_uploaded,
+    pending_test_uploads,
     review_holdout,
     write_review_provenance,
     load_species_to_genus_from_csv,
@@ -426,6 +430,8 @@ class Pipeline:
                 preannotations=preannotations,
                 species_to_genus=species_to_genus if species_to_genus else None,
             )
+        if len(instances.get("validation", [])):
+            mark_test_uploaded(self.config.image_dir, instances["validation"])
         write_review_provenance(self.config.image_dir, detector, held_frames)
 
     def _flight_frame_count(self, pool) -> int:
@@ -810,9 +816,20 @@ class Pipeline:
             pool_limit = len(prediction_pool)
         else:
             pool_limit = configured_pool_limit
+        partial = pool_limit is not None and pool_limit < len(prediction_pool)
+
+        # Drawn before detection, from every frame. They are always predicted, so annotators get their boxes.
+        # Once empty frames were deleted, what is left favours frames with a detection, so nothing more is drawn.
+        deleted = any(Path(self.config.project.root, "deletions").glob(f"{Path(self.config.image_dir).name}_*.csv"))
+        test_paths = draw_test_frames(pool, self.config.image_dir, 0 if deleted else self.config.active_testing.n_images)
+        test_frames = [os.path.basename(p) for p in test_paths]
+        others = [p for p in prediction_pool if os.path.basename(p) not in test_frames]
+        if partial:
+            others = random.sample(others, min(len(others), max(0, pool_limit - len(test_paths))))
+        prediction_pool = test_paths + others
         flightline_predictions = generate_pool_predictions(
             pool=prediction_pool,
-            pool_limit=pool_limit,
+            pool_limit=None,
             patch_size=self.config.active_learning.patch_size,
             patch_overlap=self.config.active_learning.patch_overlap,
             min_score=self.config.predict.min_score,
@@ -827,8 +844,12 @@ class Pipeline:
             metadata_lookup=self._metadata_lookup_for_pool(prediction_pool),
         )
 
+        pending_test = pending_test_uploads(self.config.image_dir) if self.config.active_testing.n_images else []
         if flightline_predictions is None:
             print("No predictions")
+            if not self.config.cache_only and pending_test:
+                self._upload_for_annotation(pd.DataFrame(columns=["image_path"]), {"validation": pending_test},
+                                            species_to_genus, actual_detection_checkpoint, [])
             return None
 
         n_images_with_detections = flightline_predictions["image_path"].nunique()
@@ -864,13 +885,13 @@ class Pipeline:
         # Which frames the cache speaks for, so retain() never deletes a frame that was not predicted. A reused cache
         # keeps its file (same checkpoint); a partial run (debug, pool_limit) removes it, as it no longer holds.
         coverage = os.path.join(cache_dir, "predicted_frames.txt")
-        if not use_cached_pool and not self.config.debug and (pool_limit is None or pool_limit >= len(prediction_pool)):
+        if not use_cached_pool and not self.config.debug and not partial:
             with open(coverage, "w") as f:
                 f.write("\n".join(prediction_pool))
         elif not use_cached_pool and os.path.exists(coverage):
             os.remove(coverage)
         sources.retain(self.config.project, self.config.image_dir, self.config.predict.min_score,
-                       annotated=set(self.existing_images), audit_frac=self.config.project.get("audit_frac", 0.0))
+                       annotated={*self.existing_images, *test_frames}, audit_frac=self.config.project.get("audit_frac", 0.0))
         if self.config.cache_only:
             print(f"cache_only: wrote {cache_dir}; stopping before the CPU-only report stages")
             return None
@@ -899,19 +920,10 @@ class Pipeline:
                 print("Pipeline performance is satisfactory, exiting")
                 return None
 
-        test_preannotations = flightline_predictions[~flightline_predictions.image_path.isin(self.existing_images)]
-        test_images_to_annotate, preannotations, _al_stats_test = select_images(
-            preannotations=test_preannotations,
-            strategy="random",
-           n=self.config.active_testing.n_images,
-        )
-        if len(test_images_to_annotate) < self.config.active_testing.n_images and len(test_images_to_annotate) > 0:
-            print(f"Test: requested {self.config.active_testing.n_images} images but only {flightline_predictions['image_path'].nunique()} images have any detection ≥min_score; using all {len(test_images_to_annotate)}")
-
-        print(f"Test images to annotate: {len(test_images_to_annotate)}")
+        print(f"Test frames: {len(test_frames)} drawn and not yet annotated, {len(pending_test)} to upload")
 
         # Select images to annotate based on the strategy
-        training_preannotations = flightline_predictions[~flightline_predictions.image_path.isin(self.existing_images + test_images_to_annotate)]
+        training_preannotations = flightline_predictions[~flightline_predictions.image_path.isin(self.existing_images + test_frames)]
         
         # Default taxonomy path: project root transformed_taxonomy.json (for strategy "taxonomy")
         _default_taxonomy_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "transformed_taxonomy.json")
@@ -952,7 +964,7 @@ class Pipeline:
             print("Training images to annotate: 0 (all images with detections ≥min_score were assigned to test)")
         
         print(f"Training images to annotate: {len(train_images_to_annotate)}")
-        human_review_pool = flightline_predictions[~flightline_predictions.image_path.isin(self.existing_images + test_images_to_annotate + train_images_to_annotate)]
+        human_review_pool = flightline_predictions[~flightline_predictions.image_path.isin(self.existing_images + test_frames + train_images_to_annotate)]
         
         confident_predictions, uncertain_predictions = self._review_split(human_review_pool)
 
@@ -998,7 +1010,7 @@ class Pipeline:
         print(f"Images requiring human review: {len(uncertain_predictions.image_path.unique())}")
         print(f"Images auto-annotated: {len(confident_predictions.image_path.unique())}")
 
-        review_instances = {"train": train_images_to_annotate, "validation": test_images_to_annotate, "review": review_images_to_annotate}
+        review_instances = {"train": train_images_to_annotate, "validation": pending_test, "review": review_images_to_annotate}
         pre_holdout, final_predictions = self._assemble_and_report(
             flightline_predictions, held_frames,
             provenance=self._provenance(actual_detection_checkpoint, mode="full pipeline"),

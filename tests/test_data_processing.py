@@ -198,3 +198,29 @@ def test_download_records_what_the_model_proposed_for_each_box(tmp_path):
     assert df.loc["FalsePositive", "model_label"] == "Gavia immer"
     assert df.loc["Sterna hirundo", ["model_det_score", "model_label"]].isna().all()
     assert "region" not in df.columns
+
+
+def test_quick_species_key_overrides_the_prefilled_species():
+    """A species hotkey changes the rectangle label and leaves the model's species in the dropdown."""
+    from src.label_studio import convert_json_to_dataframe
+
+    value = dict(x=10, y=10, width=5, height=5)
+    region = lambda id, **v: dict(id=id, original_width=100, original_height=100, value={**value, **v})
+    parsed = convert_json_to_dataframe([
+        region("r1", taxonomy=[["Aves", "Laridae"]]), region("r1", rectanglelabels=["Thalasseus maximus"]),
+        region("drawn", rectanglelabels=["Larus argentatus"]),
+    ])
+    assert dict(zip(parsed.region, parsed.label)) == {"r1": "Thalasseus maximus", "drawn": "Larus argentatus"}
+
+
+def test_quick_species_are_pinned_then_predicted_then_recent(tmp_path):
+    import pandas as pd
+    from src.label_studio import quick_species_labels
+
+    pd.DataFrame({"label": ["Phoca vitulina", "Phoca vitulina", "FalsePositive", "0"]}).to_csv(
+        tmp_path / "20261224_170608.csv", index=False)
+    predictions = {"a.jpg": pd.DataFrame({"label": "Object", "cropmodel_label": ["Larus argentatus", "Megaptera novaeangliae"]})}
+    quick = quick_species_labels(["Megaptera novaeangliae"], predictions, tmp_path)
+    assert [(q["hotkey"], q["alias"]) for q in quick] == [
+        ("3", "Megaptera novaeangliae"), ("4", "Larus argentatus"), ("5", "Phoca vitulina")]
+    assert quick[0]["value"] == "Humpback Whale (Megaptera novaeangliae)"

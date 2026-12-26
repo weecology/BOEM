@@ -285,6 +285,37 @@ def write_review_provenance(image_dir: str, detector: str, pending) -> None:
     )
 
 
+TEST_FRAMES = ".test_frames.json"
+
+
+def draw_test_frames(pool: list[str], image_dir: str, n: int) -> list[str]:
+    """Paths of the flight's Test frames: a random draw from every unannotated frame, whatever the detector finds.
+
+    Drawing from frames with a detection would leave out the animals the detector misses and overstate recall.
+    The draw is recorded in the flight folder, so a frame stays in Test (out of Train and Review, and not deleted as
+    empty) until it is annotated. Each call tops up the unannotated ones to n; n=0 draws nothing.
+    """
+    path = Path(image_dir) / TEST_FRAMES
+    uploaded = json.loads(path.read_text()) if path.exists() else {}
+    drawn = [p for p in pool if os.path.basename(p) in uploaded]
+    rest = [p for p in pool if os.path.basename(p) not in uploaded]
+    new = random.sample(rest, min(len(rest), max(0, n - len(drawn))))
+    if new:
+        path.write_text(json.dumps(uploaded | {os.path.basename(p): False for p in new}, indent=1))
+    return drawn + new
+
+
+def pending_test_uploads(image_dir: str) -> list[str]:
+    """Test frames drawn but not yet in Label Studio."""
+    path = Path(image_dir) / TEST_FRAMES
+    return [name for name, uploaded in json.loads(path.read_text()).items() if not uploaded] if path.exists() else []
+
+
+def mark_test_uploaded(image_dir: str, names: list[str]) -> None:
+    path = Path(image_dir) / TEST_FRAMES
+    path.write_text(json.dumps(json.loads(path.read_text()) | {n: True for n in names}, indent=1))
+
+
 def generate_pool_predictions(
     pool,
     patch_size=512,

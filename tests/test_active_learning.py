@@ -7,6 +7,9 @@ import pytest
 from deepforest.utilities import read_file
 
 from src.active_learning import (
+    draw_test_frames,
+    mark_test_uploaded,
+    pending_test_uploads,
     format_ensemble_suggestion_line,
     generate_pool_predictions,
     get_leaf_labels_for_taxonomy_aliases,
@@ -421,3 +424,29 @@ def test_human_review_small_flight_reviews_everything():
     assert list(confident.image_path) == ["a.jpg"]
     confident, _ = human_review(df, review_all_below=25, n_flight_frames=40)
     assert list(confident.image_path) == ["a.jpg"]
+
+
+def test_draw_test_frames_holds_the_draw_until_annotated(tmp_path):
+    pool = [f"{tmp_path}/{i}.jpg" for i in range(50)]
+    draw = draw_test_frames(pool, str(tmp_path), 5)
+    names = [os.path.basename(p) for p in draw]
+    assert len(set(draw)) == 5 and sorted(pending_test_uploads(str(tmp_path))) == sorted(names)
+
+    mark_test_uploaded(str(tmp_path), names)
+    assert set(draw_test_frames(pool, str(tmp_path), 5)) == set(draw)  # uploaded, not annotated: no new draw
+    assert pending_test_uploads(str(tmp_path)) == []
+
+    rest = [p for p in pool if p not in draw[:2]]  # two were annotated and left the pool
+    topped_up = draw_test_frames(rest, str(tmp_path), 5)
+    assert len(topped_up) == 5 and set(draw[2:]) < set(topped_up)
+    assert len(pending_test_uploads(str(tmp_path))) == 2
+
+
+def test_projects_target_seals_and_whales():
+    from src.project_labels import load_projects
+
+    targets = {name: get_leaf_labels_for_taxonomy_aliases(cfg.active_learning.taxonomy_path, cfg.active_learning.taxonomy_aliases)
+               for name, cfg in load_projects().items()}
+    assert {"Pusa hispida", "Erignathus barbatus", "Phoca vitulina"} <= targets["arctic"]
+    assert {"Eubalaena glacialis", "Physeter macrocephalus"} <= targets["neaq"]
+    assert not {"Delphinus delphis", "Phocoena phocoena"} & targets["neaq"]

@@ -24,6 +24,12 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
   detector and classifier on a project's Train and Review labels and scores both on its Test frames and on Gulf data.
   New species become classes, and the calibration temperature is refit.
 
+**Frame selection**
+- Test frames are drawn from every unannotated frame of a flight before detection. They came only from frames with a
+  detection, which left out the animals the detector missed and overstated recall. The draw is kept in
+  `<image_dir>/.test_frames.json`: those frames stay out of Train and Review and `delete_empties` keeps them.
+- Train targets are set per project (`active_learning.taxonomy_aliases`): any seal for Arctic, any whale for NEAQ.
+
 ## 1.2.0 - 2026-12-24
 
 Existing Gulf runs are unchanged: their resolved config is identical to 1.1.0. No models changed.

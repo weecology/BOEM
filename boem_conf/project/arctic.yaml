@@ -29,6 +29,10 @@ hydra:
 comet:
   project: boem-arctic
 
+active_learning:
+  taxonomy_path: /blue/ewhite/b.weinstein/src/BOEM/arctic_taxonomy.json
+  taxonomy_aliases: [Phocidae]
+
 # Symlink dirs of RGB frames only, made by scripts/arctic_manifest.py. Never point at the NOAA originals:
 # KAMERA folders hold an IR .tif per frame, and the pipeline also globs *.tif.
 image_dir: ${project.root}/imagery/20250731_KAMERA_fl101_C

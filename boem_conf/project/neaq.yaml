@@ -24,6 +24,9 @@ hydra:
 comet:
   project: boem-neaq
 
+active_learning:
+  taxonomy_aliases: [Mysticeti, Physeteridae, Kogiidae, Hyperoodontidae, Globicephala, Orcinus, Pseudorca, Peponocephala, Feresa]
+
 image_dir: ${project.root}/batches
 
 detection_model:

@@ -68,7 +68,10 @@ A run then:
    Globus projects record every frame in `<root>/ledger.csv` and never pull one twice.
 3. Selects frames for annotators. `active_learning.strategy` is one of `random`, `taxonomy`, `target-labels`,
    `rarest`, `most-detections` or `model-disagreement`. The human review band (`human_review`) adds boxes the
-   classifier is unsure of or the two classifiers disagree on, and `active_testing` adds a random sample.
+   classifier is unsure of or the two classifiers disagree on, and `active_testing` keeps `active_testing.n_images` unannotated Test frames
+   per flight, drawn at random from every frame before detection, so animals the detector misses are counted too.
+   A `delete_empties` project draws them only on a batch's first run, before frames are deleted.
+   Each project sets its Train targets in its config: seals for Gulf and Arctic, whales for NEAQ.
 4. Uploads them to the project's Label Studio projects with the model's boxes pre-filled.
 5. Writes the flight report from predictions plus human labels, and a flythrough video.
 

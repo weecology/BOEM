@@ -146,7 +146,7 @@ active_learning:
 
 active_testing:
   strategy: random
-  n_images: 1
+  n_images: 25
   m: 
   patch_size: 1000
   patch_overlap: 0

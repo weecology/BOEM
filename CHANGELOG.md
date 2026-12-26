@@ -19,6 +19,11 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
 - Both training jobs log to Comet offline and can be uploaded later with `comet upload`.
 - Fixed: tiling a frame with both empty and labelled tiles raised a type error in `process_image`.
 
+**Project training** (one actively learned project)
+- `scripts/project_finetune.py`, submitted with `slurm/submit_project_finetune.sh <project> <run>`, fine-tunes the shared
+  detector and classifier on a project's Train and Review labels and scores both on its Test frames and on Gulf data.
+  New species become classes, and the calibration temperature is refit.
+
 ## 1.2.0 - 2026-12-24
 
 Existing Gulf runs are unchanged: their resolved config is identical to 1.1.0. No models changed.

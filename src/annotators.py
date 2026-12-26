@@ -149,6 +149,8 @@ class LabelStudioAnnotator(BaseAnnotator):
             preannotations=preannotations,
             species_to_genus=species_to_genus,
             metadata_dir=self.cfg.report.metadata_dir,
+            annotations_dir=os.path.join(self.cfg.project.root, "annotations"),
+            quick_species=self.cfg.annotation.label_studio.quick_species,
         )
 
     def check_for_new_annotations(self, instance_name: str, image_dir: str) -> Optional[pd.DataFrame]:

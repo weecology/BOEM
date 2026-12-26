@@ -3,6 +3,10 @@ annotation_tool: label_studio
 label_studio:
   url: "https://labelstudio.naturecast.org/"
   folder_name: "/media/T/lab-white-ernest/label_studio_data/BOEM"
+  # Species pinned to hotkeys 3, 4, ... for this upload (scientific names, at most 7). Keys left over up to 9 go to
+  # the commonest species in the batch's predictions and in recent annotations. For a whale batch:
+  #   'annotation.label_studio.quick_species=[Eubalaena glacialis,Megaptera novaeangliae]'
+  quick_species: []
   # One Label Studio project per instance per project: "<project.label_studio> - Train", "- Test", "- Review".
   # validation is the pipeline's held-out test set (active_testing uploads there).
   instances:

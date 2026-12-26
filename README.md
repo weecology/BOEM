@@ -122,8 +122,8 @@ sbatch slurm/submit_USGS_classification.sh    # new species classifier from the 
 `prepare_USGS.py` reads every config in `boem_conf/project/`, so a new project's labels flow in by themselves. Its log
 ends with a table of how many labelled frames of each project reached train, test or the holdout, and it lists the
 unused ones. The previous split files are kept in `training/splits/`. Flights in a project's `holdout_flights` are
-never in the detector's train or validation set; Gulf's are the zero-shot test. The classifier skips `NEAQ_*` frames
-and species with too few images (see `USGS_classification.py`).
+never in the detector's train or validation set; Gulf's are the zero-shot test. The classifier trains on
+every project too, and skips species with too few images (see `USGS_classification.py`).
 
 ## Scripts
 

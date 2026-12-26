@@ -53,18 +53,8 @@ def _flight_name_from_image_path(image_path: str) -> str | None:
     m = _FLIGHT_DATETIME_RE.search(os.path.basename(str(image_path)))
     return m.group(1) if m else None
 
-# Detection-task combined splits: exclude so we only load per-image CSVs (avoids duplicate rows and Object vs species label conflicts).
-UBFAI_CROPS_EXCLUDE_CSV = frozenset({"train.csv", "test.csv", "zero_shot.csv"})
-UBFAI_CROPS_EXCLUDE_PREFIX = "train_max_empty_"  # e.g. train_max_empty_0_10.csv
-
-# NEAQ is a different imaging platform (variable-distance/boat-based) mixed in with the
-# fixed-altitude UBFAI aerial surveys. Its crops span a much wider and differently-scaled
-# range of apparent object size for the same species, which the classifier picks up as a
-# size/fill-fraction shortcut for species identity -- confirmed as the mechanism behind
-# Delphinus delphis being classified as Megaptera novaeangliae (see JOB_LEDGER.md,
-# classifier confusion matrix 56e8585). Excluding NEAQ until it has its own scale-aware
-# handling (or its own model); BOEM-platform data only for now.
-UBFAI_CROPS_EXCLUDE_NEAQ_PREFIX = "NEAQ"
+# Detection-task split files, in the same folder: only the per-image CSVs hold species labels.
+SPLIT_CSV_PREFIXES = ("train.csv", "test.csv", "zero_shot.csv", "train_max_empty_", "test_max_empty_")
 
 
 def _crop_path_to_parent_stem(crop_path: str) -> str | None:
@@ -218,23 +208,11 @@ def main(cfg: DictConfig):
     # duplicates and Object vs species label conflicts (prepare_USGS sets label=Object in combined splits).
     ubfai_crops_dir = "/blue/ewhite/b.weinstein/BOEM/training/crops"
     all_csvs = glob.glob(os.path.join(ubfai_crops_dir, "*.csv"))
-    per_image_csvs = [
-        x for x in all_csvs
-        if os.path.basename(x) not in UBFAI_CROPS_EXCLUDE_CSV
-        and not os.path.basename(x).startswith(UBFAI_CROPS_EXCLUDE_PREFIX)
-        and not os.path.basename(x).startswith(UBFAI_CROPS_EXCLUDE_NEAQ_PREFIX)
-    ]
-    n_neaq_excluded = sum(
-        1 for x in all_csvs if os.path.basename(x).startswith(UBFAI_CROPS_EXCLUDE_NEAQ_PREFIX)
-    )
-    n_excluded = len(all_csvs) - len(per_image_csvs)
-    if n_excluded:
-        print(f"[annotation pool] Loading {len(per_image_csvs)} per-image CSVs (excluded {n_excluded} combined splits: train/test/zero_shot, train_max_empty_*, NEAQ_* [{n_neaq_excluded} files])")
+    per_image_csvs = [x for x in all_csvs if not os.path.basename(x).startswith(SPLIT_CSV_PREFIXES)]
     if not per_image_csvs:
-        raise ValueError(
-            f"No per-image CSVs found in {ubfai_crops_dir}. "
-            "Excluded combined splits: train.csv, test.csv, zero_shot.csv, train_max_empty_*.csv"
-        )
+        raise ValueError(f"No per-image CSVs found in {ubfai_crops_dir}; run scripts/prepare_USGS.py first")
+    print(f"[annotation pool] Loading {len(per_image_csvs)} per-image CSVs, "
+          f"{sum(os.path.basename(x).startswith('NEAQ') for x in per_image_csvs)} of them NEAQ")
     crop_annotations = [pd.read_csv(x) for x in per_image_csvs]
     crop_annotations = pd.concat(crop_annotations)
 

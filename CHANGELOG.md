@@ -14,6 +14,9 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
 - Frames downloaded more than once are tiled from the newest download, so boxes an annotator removed no longer train.
 - `scripts/USGS_backbone.py` is now the recipe of the production detector (DINOv3 ViT-L, 16 px anchors), submitted with
   `slurm/submit_combined_detector.sh`. The ResNet-50 recipe and `submit_USGS_detection_combined.sh` are removed.
+- `scripts/USGS_classification.py` trains on NEAQ frames again. They were excluded when a scale difference made the
+  classifier call *Delphinus delphis* humpbacks; check that pair with `scripts/classifier_confusion.py` before promoting.
+- Both training jobs log to Comet offline and can be uploaded later with `comet upload`.
 - Fixed: tiling a frame with both empty and labelled tiles raised a type error in `process_image`.
 
 ## 1.2.0 - 2026-12-24

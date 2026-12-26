@@ -19,4 +19,7 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR}"
 export HF_HOME=/blue/ewhite/b.weinstein/.cache/huggingface
 export NCCL_IB_DISABLE=1 NCCL_NVLS_ENABLE=0
+# Logs to a local zip, because the Comet API key is rejected. Upload later with `comet upload <zip>`.
+export COMET_START_ONLINE=0 COMET_OFFLINE_DIRECTORY=/blue/ewhite/b.weinstein/BOEM/training/comet_offline
+mkdir -p $COMET_OFFLINE_DIRECTORY
 srun uv run --no-sync python -u scripts/USGS_backbone.py "$@"

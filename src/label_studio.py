@@ -6,6 +6,7 @@ import datetime
 import pandas as pd
 from label_studio_sdk import Client
 import glob
+from itertools import zip_longest
 import shutil
 from PIL import Image
 from deepforest.utilities import read_file
@@ -39,15 +40,75 @@ def get_taxonomy_leaf_paths(taxonomy_path):
     return result
 
 # One taxonomy for every project. Label Studio fetches it live from main, so the file must keep this path.
+TAXONOMY_PATH = Path(__file__).resolve().parents[1] / "transformed_taxonomy.json"
 TAXONOMY_URL = "https://raw.githubusercontent.com/weecology/BOEM/refs/heads/main/transformed_taxonomy.json"
 
 
+# Object and FalsePositive take keys 1 and 2; quick species take the rest of the number row.
+QUICK_SPECIES_COLORS = ["#1677FF", "#52C41A", "#722ED1", "#FA8C16", "#13C2C2", "#EB2F96", "#A0D911"]
+
+
+def taxonomy_display_names() -> dict[str, str]:
+    """Scientific name -> "Herring Gull (Larus argentatus)", using only the first common name."""
+    names = {}
+
+    def visit(node):
+        names[node["alias"]] = f'{node["value"].split(" (")[0].split(",")[0]} ({node["alias"]})'
+        for child in node["children"]:
+            visit(child)
+
+    for item in json.loads(TAXONOMY_PATH.read_text())["items"]:
+        visit(item)
+    return names
+
+
+def recent_human_labels(annotations_dir: str | Path, n_files: int = 200, n_boxes: int = 2000) -> pd.Series:
+    """Species of the latest human boxes in a project's <annotations_dir>/**/<timestamp>.csv pulls."""
+    pulls = sorted(Path(annotations_dir).rglob(f"{'[0-9]' * 8}_{'[0-9]' * 6}.csv"), key=lambda p: p.stem)[-n_files:]
+    labels = [pd.read_csv(p, usecols=["label"]).label.astype(str) for p in pulls]
+    if not labels:
+        return pd.Series(dtype=str)
+    labels = pd.concat(labels)
+    return labels[labels.isin(taxonomy_display_names())].tail(n_boxes)
+
+
+def quick_species_labels(pinned: list[str], preannotations: dict | None, annotations_dir: str | Path) -> list[dict]:
+    """Species buttons (keys 3-9) shared by every task of one upload, so a key means one species per batch.
+
+    Pinned species come first. The rest alternate between the batch's commonest predictions and the commonest
+    recent human labels: predictions alone miss the species annotators most often correct boxes to.
+    """
+    names = taxonomy_display_names()
+    unknown = [s for s in pinned if s not in names]
+    if unknown:
+        raise ValueError(f"quick_species not in {TAXONOMY_PATH.name}: {unknown}")
+    if len(pinned) > len(QUICK_SPECIES_COLORS):
+        raise ValueError(f"At most {len(QUICK_SPECIES_COLORS)} quick_species, got {len(pinned)}")
+
+    boxes = [df for df in (preannotations or {}).values() if not df.empty]
+    predicted = pd.concat(
+        [df["cropmodel_label"].fillna(df["label"]) if "cropmodel_label" in df else df["label"] for df in boxes]
+    ) if boxes else pd.Series(dtype=str)
+    predicted = predicted[predicted.isin(names)].value_counts().index
+    recent = recent_human_labels(annotations_dir).value_counts().index
+    common = [s for pair in zip_longest(predicted, recent) for s in pair if s is not None]
+    species = list(dict.fromkeys([*pinned, *common]))[:len(QUICK_SPECIES_COLORS)]
+    return [
+        {"value": names[s], "alias": s, "hotkey": str(key), "background": color}
+        for key, (s, color) in enumerate(zip(species, QUICK_SPECIES_COLORS), start=3)
+    ]
+
+
 def label_config() -> str:
-    """Label Studio config: Object / FalsePositive boxes with a per-region species Taxonomy."""
+    """Label Studio config: Object / FalsePositive / quick species boxes with a per-region species Taxonomy.
+
+    The quick species come from each task's data (quick_species_labels), so they change with every upload
+    without touching the project. Label Studio rejects tasks that lack the field.
+    """
     return (
         '<View>\n'
         '  <Image name="image" value="$image"/>\n'
-        '  <RectangleLabels name="label" toName="image">\n'
+        '  <RectangleLabels name="label" toName="image" value="$quick_species">\n'
         '    <Label value="Object" background="#D4380D"/>\n'
         '    <Label value="FalsePositive" background="#FFA39E"/>\n'
         '  </RectangleLabels>\n'
@@ -70,6 +131,9 @@ def upload_to_label_studio(
     species_to_genus=None,
     import_chunk_size=100,
     metadata_dir=None,
+    *,
+    annotations_dir,
+    quick_species=(),
 ):
     """
     Upload images to Label Studio and import image tasks.
@@ -85,10 +149,14 @@ def upload_to_label_studio(
         metadata_dir (str, optional): Directory of flight `*_captures.csv` files (see
             cfg.report.metadata_dir). When set, each task's data is annotated with the
             image's lat/lon (from the captures CSV) and a clickable Google Maps link.
+        annotations_dir (str): The project's annotation pulls, read for its recently used species.
+        quick_species (list): Species pinned to the first hotkeys, see quick_species_labels.
 
     Returns:
         None
     """
+    quick_labels = quick_species_labels(list(quick_species), preannotations, annotations_dir)
+    print("Quick species keys:", {q["hotkey"]: q["value"] for q in quick_labels})
     label_studio_project = connect_to_label_studio(url=url, project_name=project_name, label_config=label_config())
     upload_images(sftp_client=sftp_client, images=images, folder_name=folder_name)
     import_image_tasks(
@@ -99,6 +167,7 @@ def upload_to_label_studio(
         species_to_genus=species_to_genus,
         chunk_size=import_chunk_size,
         metadata_dir=metadata_dir,
+        quick_labels=quick_labels,
     )
 
 def check_for_new_annotations(url, project_name, csv_dir, image_dir):
@@ -269,6 +338,7 @@ def convert_json_to_dataframe(x):
 
         # Create dictionary
         result = {
+            "is_box": "taxonomy" not in annotation["value"],
             "region": annotation.get("id", f"_{len(results)}"),
             "xmin": xmin,
             "ymin": ymin,
@@ -282,12 +352,11 @@ def convert_json_to_dataframe(x):
 
     df = pd.DataFrame(results)
 
-    # A region carries a rectangle label (Object / FalsePositive) and a per-region taxonomy
-    # prefilled with the model's species. Rejecting the box changes only the rectangle label,
-    # so FalsePositive must override the species left in the dropdown.
-    rejected = df.groupby("region")["label"].transform(lambda s: (s == "FalsePositive").any())
-    df.loc[rejected, "label"] = "FalsePositive"
-    df = df.drop_duplicates()
+    # A region carries a rectangle label (Object / FalsePositive / quick species) and a per-region
+    # taxonomy prefilled with the model's species. Rejecting the box or pressing a species key changes
+    # only the rectangle label, so anything but Object overrides the species left in the dropdown.
+    decided = df[df.is_box & (df.label != "Object")].region
+    df = df[df.is_box | ~df.region.isin(decided)].drop(columns="is_box").drop_duplicates()
 
     # Drop the 'Object' labels for the taxonomy row
     df = df[~(df.label == "Object")]
@@ -441,6 +510,7 @@ def import_image_tasks(
     species_to_genus=None,
     chunk_size=100,
     metadata_dir=None,
+    quick_labels=None,
 ):
     """
     Import image tasks into Label Studio project.
@@ -453,6 +523,7 @@ def import_image_tasks(
         metadata_dir (str, optional): Directory of flight `*_captures.csv` files. When set,
             each task's data is annotated with lat/lon and a Google Maps link, matched on
             the frame Basename (tile suffix stripped for crops).
+        quick_labels (list, optional): Species buttons from quick_species_labels, stored on every task.
 
     Returns:
         None
@@ -483,6 +554,8 @@ def import_image_tasks(
             'flight_name': flight_name,
             'image_relative_path': relative_path,
         }
+        if quick_labels is not None:
+            data_dict['quick_species'] = quick_labels
 
         stem = _image_stem(image_name)
         meta = capture_index.get(stem) or capture_index.get(_TILE_SUFFIX_RE.sub("", stem))

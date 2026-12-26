@@ -10,6 +10,9 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
 - One taxonomy for every project, `transformed_taxonomy.json`: the Gulf tree plus the Arctic taxa. It is both the
   Label Studio dropdown and the H-CAST family/genus/species source. Removed `taxonomy.json`, `arctic_taxonomy.json`,
   `scripts/arctic_taxonomy.py` and the `annotation.label_studio.taxonomy_url` key.
+- Quick species buttons in Label Studio on keys 3-9, chosen for every upload: `annotation.label_studio.quick_species`
+  first, then the commonest species in the batch's predictions and in recent annotations. A quick species overrides
+  the dropdown. New Label Studio projects get the buttons; existing ones need their labeling config updated once.
 
 ## 1.2.0 - 2026-12-24
 

@@ -125,12 +125,24 @@ unused ones. The previous split files are kept in `training/splits/`. Flights in
 never in the detector's train or validation set; Gulf's are the zero-shot test. The classifier trains on
 every project too, and skips species with too few images (see `USGS_classification.py`).
 
+**Project training** fine-tunes the shared detector and classifier on one project's labels (its Train and Review
+downloads, without its holdout flights and Test frames). It always starts from the shared models and mixes in Gulf
+data against forgetting. Run it when a project has a useful batch of new labels.
+
+```bash
+sbatch slurm/submit_project_finetune.sh arctic round_1   # -> <project.root>/models/round_1/
+```
+
+`summary.json` there has both models' scores before and after on the project's validation and Test frames and on Gulf
+validation data. Nothing is promoted: to use the new models for the project, set the two checkpoints and the
+classifier temperature in `boem_conf/project/<project>.yaml`.
+
 ## Scripts
 
 | Purpose | Scripts |
 | --- | --- |
 | Run batches | `stage_batch.py`; `slurm/run_batch.sh`, `slurm/submit_all_flights.sh`, `slurm/submit_arctic_zeroshot.sh` |
-| Training data and models | `prepare_USGS.py`, `USGS_classification.py`, `USGS_hierarchical.py`, `USGS_backbone.py`, `build_hcast_label_csv.py`, `taxonomy_hier.py` |
+| Training data and models | `prepare_USGS.py`, `USGS_classification.py`, `USGS_hierarchical.py`, `USGS_backbone.py`, `project_finetune.py`, `build_hcast_label_csv.py`, `taxonomy_hier.py` |
 | Thresholds | `threshold_sweep.py`, `review_load_by_threshold.py` |
 | Labels | `pull_annotations.py`, `download_annotations.py`, `delete_unlabeled_tasks.py`, `backup_annotations.py`, `upload_full_flight.py` |
 | Evaluation | `classifier_confusion.py`, `score_flights.py`, `survey_metrics.py` |

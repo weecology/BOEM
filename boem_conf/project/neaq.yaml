@@ -13,6 +13,7 @@ project:
     path: /neaq
   retention: delete_empties
   audit_frac: 0.01
+  holdout_flights: []
 
 hydra:
   run:

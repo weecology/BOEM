@@ -108,6 +108,23 @@ The default detector and classifier are set in `boem_conf/boem_config.yaml` (`de
 PR that changes those lines, plus `scripts/tag_production.py`, which moves the Comet `production` tag the
 webapp reads. `CHANGELOG.md` records each release's models and their measured recall and precision.
 
+## Training
+
+**Combined training** makes a new general detector and classifier from every project's labels. It is a manual reset,
+not part of the active learning loop: run it to give all projects, and new ones, a better starting point.
+
+```bash
+sbatch slurm/submit_prepare_annotations.sh    # tiles new labels of every project, rewrites the split files
+sbatch slurm/submit_combined_detector.sh      # new detector, backbone included, from the general bird detector
+sbatch slurm/submit_USGS_classification.sh    # new species classifier from the same labels
+```
+
+`prepare_USGS.py` reads every config in `boem_conf/project/`, so a new project's labels flow in by themselves. Its log
+ends with a table of how many labelled frames of each project reached train, test or the holdout, and it lists the
+unused ones. The previous split files are kept in `training/splits/`. Flights in a project's `holdout_flights` are
+never in the detector's train or validation set; Gulf's are the zero-shot test. The classifier skips `NEAQ_*` frames
+and species with too few images (see `USGS_classification.py`).
+
 ## Scripts
 
 | Purpose | Scripts |

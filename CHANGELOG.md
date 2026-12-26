@@ -28,6 +28,7 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
 - Test frames are drawn from every unannotated frame of a flight before detection. They came only from frames with a
   detection, which left out the animals the detector missed and overstated recall. The draw is kept in
   `<image_dir>/.test_frames.json`: those frames stay out of Train and Review and `delete_empties` keeps them.
+- `active_testing.n_images` is 25 per flight (was 1), since most random frames are empty.
 - Train targets are set per project (`active_learning.taxonomy_aliases`): any seal for Arctic, any whale for NEAQ.
 
 ## 1.2.0 - 2026-12-24

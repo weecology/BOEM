@@ -5,6 +5,7 @@ import types
 import numpy as np
 import rasterio
 from PIL import Image
+from deepforest.datasets import cropmodel
 from deepforest.model import CropModel
 import torch
 import datetime
@@ -246,6 +247,25 @@ def preprocess_images(model, annotations, root_dir, save_dir, expand_pixels: int
     write_crops(model=model, boxes=boxes, root_dir=root_dir, images=images, labels=labels, savedir=save_dir)
 
     return annotations
+
+
+class SquareCropDataset(cropmodel.BoundingBoxDataset):
+    """DeepForest's prediction crops, cut like the training crops in preprocess_images: context added, then squared.
+
+    DeepForest adds the context but does not square, so the resize to 224x224 stretches the animal.
+    """
+
+    def __init__(self, df, *args, expand: int = 0, **kwargs):
+        super().__init__(df, *args, **kwargs)
+        columns = ["xmin", "ymin", "xmax", "ymax"]
+        boxes = (df[columns].to_numpy(float) + [-expand, -expand, expand, expand]).clip(min=0)
+        squares = [CropModel.expand_bbox_to_square(None, box, self._image_width, self._image_height) for box in boxes]
+        self.df = df.assign(**dict(zip(columns, np.array(squares).astype(int).T)))
+
+
+# predict_tile(crop_model=...) looks the class up here and has no option for the crop shape.
+cropmodel.BoundingBoxDataset = SquareCropDataset
+
 
 def preprocess_and_train(
     train_df,

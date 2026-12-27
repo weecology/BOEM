@@ -27,6 +27,8 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
 - Fixed: tiling a frame with both empty and labelled tiles raised a type error in `process_image`.
 
 **Project training** (one actively learned project)
+- Arctic uses its own classifier, `models/round_1/classifier.ckpt` with temperature 2.6; the detector stays shared. On held-out
+  Test boxes, belugas named correctly go from 0 to 13 of 18. The next run of each flight rescores its cached detections.
 - `scripts/project_finetune.py`, submitted with `slurm/submit_project_finetune.sh <project> <run>`, fine-tunes the shared
   detector and classifier on a project's Train and Review labels and scores both on its Test frames and on Gulf data.
   New species become classes, and the calibration temperature is refit.

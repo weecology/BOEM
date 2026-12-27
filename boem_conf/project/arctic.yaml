@@ -41,6 +41,8 @@ detection_model:
   crop_image_dir: ${project.root}/detection/crops/
 
 classification_model:
+  checkpoint: ${project.root}/models/round_1/classifier.ckpt
+  temperature: 2.6
   checkpoint_train_dir: ${project.root}/classification/crops/train
   checkpoint_dir: ${project.root}/classification/checkpoints
   train_crop_image_dir: ${project.root}/classification/crops/train

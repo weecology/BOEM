@@ -1,5 +1,6 @@
 import os
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -163,3 +164,22 @@ def test_indeterminate_classes_keep_real_ancestor_ids():
     # Every id must be addressable by the model heads.
     for fid, gid, sid in name_to_ids.values():
         assert sid < nb_classes[0] and gid < nb_classes[1] and fid < nb_classes[2]
+
+
+def test_prediction_crops_match_training_crops(sample_model, tmp_path):
+    """predict_tile's crops must equal the training crops, including at the image edges."""
+    from deepforest import predict
+    from src.classification import preprocess_images
+    from PIL import Image
+
+    width, height = Image.open("tests/data/birds.jpg").size
+    boxes = pd.DataFrame(
+        [[100, 100, 180, 120], [2, 100, 20, 190], [width - 90, height - 12, width - 1, height - 1]],
+        columns=["xmin", "ymin", "xmax", "ymax"],
+    ).assign(image_path="birds.jpg", label="Larus marinus")
+    preprocess_images(sample_model, boxes, "tests/data", tmp_path, expand_pixels=30)
+    crops = predict.cropmodel.BoundingBoxDataset(boxes, root_dir="tests/data", transform=lambda crop: crop, expand=30)
+    for i in range(len(boxes)):
+        trained = np.array(Image.open(tmp_path / "Larus marinus" / f"birds_{i}.png"))
+        assert trained.shape[0] == trained.shape[1]
+        np.testing.assert_array_equal(crops[i], trained)

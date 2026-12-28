@@ -13,7 +13,7 @@ from deepforest import main, visualize
 import torch
 
 # Local imports
-from src import data_processing, small_objects
+from src import classification, data_processing, small_objects  # noqa: F401  classification squares predict_tile's crops
 from omegaconf import OmegaConf
 
 def evaluate(model, test_csv, image_root_dir):

@@ -14,6 +14,12 @@ default-checkpoint change that breaks existing runs; **MINOR** adds capability w
   first, then the commonest species in the batch's predictions and in recent annotations. A quick species overrides
   the dropdown. New Label Studio projects get the buttons; existing ones need their labeling config updated once.
 
+**Prediction**
+- The classifier predicts on square crops, as it was trained. DeepForest stretched each box to a square instead, which cost
+  1.7 points of species accuracy on the Gulf validation boxes (78.1 to 76.4%). Temperatures and review cutoffs are unchanged.
+  Caches written before this are out of date: the next full run of a flight rescores its cached detections, and
+  `report_only=True` stops until then.
+
 **Combined training** (the manual reset that makes a new general detector)
 - `scripts/prepare_USGS.py` builds the training set from every project in `boem_conf/project/`, not only Gulf. It
   reports how many labelled frames of each project were used, and keeps the previous split files.

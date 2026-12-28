@@ -258,7 +258,7 @@ class Pipeline:
                 f"{self.config.classification_model.checkpoint}|"
                 f"{getattr(self.config.classification_model, 'temperature', None)}|"
                 f"{getattr(self.config.hierarchical, 'checkpoint', None)}|"
-                f"{self.config.detection_model.checkpoint}|{self.config.predict.min_score}"
+                f"{self.config.detection_model.checkpoint}|{self.config.predict.min_score}|square"
             )
             cached_stamp = None
             if os.path.isfile(full_flight_stamp):
@@ -278,7 +278,7 @@ class Pipeline:
                 if os.path.isfile(full_flight_cache):
                     print(
                         f"Ignoring {full_flight_cache}: written under a different classifier, "
-                        f"temperature, H-CAST, detector or min_score ({cached_stamp or 'unstamped/raw'} != {current_stamp}); "
+                        f"temperature, H-CAST, detector, min_score or crop shape ({cached_stamp or 'unstamped/raw'} != {current_stamp}); "
                         f"re-predicting."
                     )
                 # No valid cache — load models and run predictions
@@ -466,6 +466,7 @@ class Pipeline:
         return {
             "checkpoint": str(self.config.classification_model.checkpoint),
             "temperature": str(getattr(self.config.classification_model, "temperature", None)),
+            "crop": "square",
             "hcast": str(hcast),
             "hcast_modified": datetime.fromtimestamp(os.path.getmtime(hcast)).isoformat(timespec="seconds") if hcast else "None",
         }
@@ -506,7 +507,7 @@ class Pipeline:
         cached_min_score = float(read("min_score.txt"))
         cached = dict(line.split("=", 1) for line in read("classifier.txt").splitlines())
         # Caches written before the H-CAST stamp existed are accepted, and reported as unstamped.
-        cached = {"hcast": "not recorded in cache", "hcast_modified": "not recorded in cache", **cached}
+        cached = {"hcast": "not recorded in cache", "hcast_modified": "not recorded in cache", "crop": "not squared", **cached}
         stale = {
             k: (v, cached[k]) for k, v in self._classifier_stamp().items()
             if cached[k] not in (v, "not recorded in cache")

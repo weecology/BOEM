@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+1516.0,4576.0,1566.9999999999998,4618.0,Aves,,Sterninae,,C5_L5_F4411_T20260713_153927_646.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260713_141400

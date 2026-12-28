@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+7.000000000000001,2491.0,38.0,2508.0,FalsePositive,,FalsePositive,,C3_L1_F1405_T20260711_111812_531.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_105000

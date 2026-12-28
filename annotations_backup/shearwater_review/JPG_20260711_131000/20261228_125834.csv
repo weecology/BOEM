@@ -1,0 +1,7 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+4683.0,296.99999999999994,4788.0,358.9999999999999,Procellariidae,,Procellariidae,,C2_L3_F3426_T20260711_135758_578.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_131000
+4241.436691002336,4150.436691002337,4371.436691002336,4203.436691002337,Procellariidae,,Procellariidae,,C2_L3_F3427_T20260711_135759_312.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_131000
+3106.0,3538.0,3184.0,3589.0,Stercorarius,0.9333235,Puffinus griseus,,C3_L3_F2862_T20260711_135115_336.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_131000
+5651.0,2304.0,5744.0,2351.0,Unknown/Other,0.74719524,Puffinus gravis,,C4_L3_F2254_T20260711_134359_678.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_131000
+1987.4658603007113,1686.000000000006,2107.0000000000086,1757.1195095785076,Procellariidae,,Procellariidae,,C4_L3_F2905_T20260711_135145_167.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_131000
+575.0,2258.0,679.0,2304.0,Unknown/Other,0.7401267,Puffinus griseus,,C5_L3_F2253_T20260711_134359_240.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_131000

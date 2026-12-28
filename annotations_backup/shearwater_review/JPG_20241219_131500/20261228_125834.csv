@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+1281.174611810638,2224.0000000000005,1303.174611810638,2277.0000000000005,FalsePositive,,Calonectris diomedea,,C3_L1_F1582_T20241219_134616_904.jpg," benweinstein2010@gmail.com, 2",JPG_20241219_131500

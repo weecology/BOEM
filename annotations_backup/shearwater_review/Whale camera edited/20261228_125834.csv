@@ -1,0 +1,720 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+7443.999999999999,2114.0,7541.999999999999,2266.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1733.0,2808.9999999999995,1834.0,2868.9999999999995,Larus argentatus,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7344.0,635.0,7460.0,797.0,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7529.751144076589,3909.9999999999886,7632.000000000014,4048.139588352603,Larus argentatus,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8298.0,1637.0,8381.0,1771.0,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6007.0,4557.0,6095.0,4698.0,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5838.0,3596.0,5881.0,3646.0,Oceanites oceanicus,,Calonectris Puffinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7861.0,81.0,7990.0,144.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5795.0,3747.000000000001,5875.0,3797.000000000001,Fulmarus glacialis,,Morus bassanus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5584.0,5422.0,5620.0,5493.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4000.9999999999995,2650.0,4058.0,2709.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4076.0,4424.0,4139.0,4494.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8344.0,639.0,8429.0,730.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6006.0,3610.0,6043.0,3668.0,Oceanites oceanicus,,Larus fuscus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2176.0,1442.0,2228.0,1485.0,Calonectris Puffinus,,Calonectris Puffinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3532.0000000000005,6100.0,3588.0000000000014,6159.000000000001,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1598.0,1147.0,1678.0,1196.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7774.0,4434.0,7822.000000000002,4487.0,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+447.0,1564.0,505.0,1633.0,Larus marinus,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6472.0,4264.0,6566.0,4390.0,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4748.0,2767.0,4819.0,2831.0,Aves,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3455.0,1485.0,3542.0,1532.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+245.0,2106.0,308.0,2166.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3543.0,1180.0,3594.0,1203.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6373.0,1455.0,6455.0,1517.0,Larus marinus,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6017.0,2709.0,6123.0,2871.0,Larus argentatus,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7048.000000000001,4892.0,7117.000000000001,4925.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9082.0,2158.0000000000005,9120.0,2201.0000000000005,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4875.0,3426.0000000000005,4971.0,3491.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8751.0,2371.0,8787.0,2448.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3162.0,2804.9999999999995,3210.0,2877.9999999999995,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+738.0,5822.0,791.0000000000001,5868.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4322.0,5688.0,4384.0,5770.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5543.0,83.99999999999999,5627.000000000002,142.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2655.0,2483.0,2689.0,2547.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1652.0,3160.0,1725.0,3215.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6269.0,1766.0,6315.0,1823.9999999999998,Oceanites oceanicus,,Calonectris Puffinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5629.0,4128.000000000001,5716.0,4259.000000000002,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8564.0,3024.0,8612.000000000002,3068.0,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5223.0,3185.0,5267.0,3246.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4227.719381267713,2994.307878151437,5338.49166171852,4606.057674508564,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3932.0,5615.0,3981.9999999999995,5686.0,Aves,,Larus marinus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3726.0,4120.0,3782.0,4156.000000000001,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+535.0,5149.0,589.0,5183.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2440.0000000000005,3350.0000000000005,2487.0,3420.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3553.0,2826.0,3609.0,2903.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1435.0,1713.0000000000002,1472.0,1782.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3955.953201988571,2375.999999999993,4021.000000000013,2435.3787681045646,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2942.646452812136,2932.2185351416147,3057.9999999999973,3081.9999999999945,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1496.0,2557.0,1532.0,2586.0,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8540.0,3913.0,8585.0,3961.0,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4397.0,906.0000000000001,4456.0,927.0000000000001,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5702.0,5620.0,5729.999999999998,5667.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4552.000000000001,4030.0,4669.000000000001,4109.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5121.0,4734.0,5163.0,4775.0,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4791.0000000000055,3619.27185072153,4896.000000000001,3690.0000000000027,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8678.0,4942.0,8709.0,4988.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+762.0,4583.999999999999,780.0,4629.999999999999,Hydrobatidae,,Hydrobatidae,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4744.999999999999,3524.0000000000005,4841.999999999999,3589.0,Larus,,Larus,,NEAQ_20220525_00002.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3779.0,2815.0,3843.0,2878.0,Aves,,Larus marinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4834.0,2547.0,4897.0,2624.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6576.0,4592.0,6702.000000000001,4769.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9119.999999999985,3907.2007484498113,9270.699812887544,4085.999999999996,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5285.0,3034.0,5356.0,3091.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5545.0,2045.0,5664.000000000002,2168.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7284.0,744.0,7349.0,812.9999999999999,Larus,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3042.0,1181.0,3118.0,1226.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4565.0,1835.0,4625.0,1904.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8179.0,3086.0,8241.0,3154.0,Larus,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5575.0,3675.9999999999995,5639.0,3730.0,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2865.0,3356.9999999999995,2913.0,3428.9999999999995,Fulmarus glacialis,,Larus marinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1749.9999999999998,1406.0,1808.0000000000002,1473.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4574.0,2935.0,4646.0,2988.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4017.0,2582.0,4055.0000000000014,2644.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7498.0,2138.0,7593.999999999999,2187.0,Larus,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3320.0,5834.0,3383.0,5895.0,Larus,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5952.0,5643.0,5988.0,5706.0,Oceanites oceanicus,,Calonectris Puffinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2528.0,2754.0,2612.0,2815.0,Larus,,Larus argentatus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5948.0,4084.000000000001,5977.0,4162.000000000001,Oceanites oceanicus,,Calonectris Puffinus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7327.0,2428.0,7352.0,2468.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3670.0,5929.0,3722.9999999999995,5996.999999999999,Larus,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4496.0,4345.0,4613.0,4420.0,Larus argentatus,,Larus argentatus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7168.0,5304.0,7250.0,5342.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5062.0,2492.0,5110.000000000002,2529.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2167.9999999999995,3086.0000000000005,2254.9999999999995,3128.000000000001,Aves,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4876.017301269507,3876.8788911134534,4981.999999999983,3954.9999999999754,Larus delawarensis/argentatus,,Larus delawarensis/argentatus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3512.0,3860.0,3556.0000000000005,3924.9999999999995,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3888.999999999999,4668.0,3939.999999999999,4740.0,Aves,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4145.695136678893,2959.000000000004,4197.999999999979,3031.6346949199014,Fulmarus glacialis,,Larus argentatus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3459.0,3061.0,3511.0,3102.0000000000005,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1633.0000000000002,2001.0,1665.0000000000005,2068.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4361.0,2965.0,4414.0,2989.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+679.0,1117.0,715.0,1167.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5038.0,3839.0,5156.0,3910.0,Larus delawarensis/argentatus,,Larus delawarensis/argentatus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4880.040149689963,3971.5602245349423,4983.000000000005,4050.000000000002,Larus delawarensis/argentatus,,Larus delawarensis/argentatus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4408.0,5716.0,4443.0,5747.0,Unknown/Other,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2603.0,1742.0,2648.0000000000005,1811.9999999999998,Aves,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2524.0,4119.0,2581.0,4147.0,Oceanites oceanicus,,Hydrobatidae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1456.0,1933.0,1492.0,1993.0,Fulmarus glacialis,,Larus,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3946.000000000001,4611.0,3976.0,4646.000000000001,FalsePositive,,FalsePositive,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4138.730843956701,3340.96289096704,5443.326389056689,4967.259353252219,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3504.297458661958,2694.916902876986,3556.0725647077948,2730.3419754346633,Oceanites oceanicus,,,,NEAQ_20220525_00005.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5025.0,1459.0,5066.000000000002,1505.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4668.0,2871.0,4708.0,2918.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4821.0,3507.0,4885.0,3635.0,Puffinus gravis,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5211.0,1107.0,5250.0,1153.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5220.0,2111.0,5242.999999999999,2154.9999999999995,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7333.999999999999,3896.000000000001,7459.000000000001,3985.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7038.0,1885.0,7189.0,1944.0,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4696.0,3400.0000000000005,4770.999999999999,3507.0000000000005,Puffinus gravis,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6636.0,3768.0,6676.0,3818.0,Aves,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3354.0000000000005,3397.0,3496.9999999999995,3484.0,Puffinus gravis,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5766.0,4531.0,5800.0,4589.0,Aves,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6697.0,1135.0000000000002,6799.0,1225.0000000000002,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6136.0,2571.0,6260.000000000002,2645.0,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8162.0,3502.9999999999995,8196.0,3552.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5361.0,3457.0,5482.000000000002,3570.9999999999995,Puffinus gravis,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7589.0,3293.0,7628.000000000002,3347.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5121.0,3939.0,5153.0,3992.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5769.0,3222.0,5919.000000000002,3302.0000000000005,Puffinus gravis,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5257.0,2776.0,5382.0,2853.0,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7558.0,4136.000000000001,7662.999999999998,4228.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1904.0,5153.0,1935.0000000000002,5207.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8397.0,3656.0,8442.0,3695.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8818.0,4011.0,8987.0,4070.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8176.0,1647.0,8251.0,1787.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2256.0,2507.9999999999995,2321.0,2629.9999999999995,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8529.0,5152.000000000001,8690.000000000002,5227.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8041.0,2747.0,8094.0,2776.0,Procellariidae,,Balaenoptera physalus,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7453.999999999999,1639.0000000000002,7601.999999999999,1719.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6651.0,1051.0,6706.000000000001,1084.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5498.0,1658.0,5615.0,1743.0,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7065.0,520.0,7093.0,572.0,Somateria mollissima,,Somateria mollissima,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5087.0,785.0000000000001,5225.0,891.0,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5342.0,3353.9999999999995,5471.0,3426.9999999999995,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6823.0,2247.0,6871.0,2283.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5299.0,898.0,5333.0,944.0000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8031.0,4011.0,8169.0,4108.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7318.000000000001,2767.0,7369.000000000002,2800.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8262.0,208.00000000000003,8297.0,257.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7321.0,5385.999999999999,7462.0,5485.999999999999,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8605.0,3224.0,8750.0,3322.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6613.999999999998,1952.9921066693282,6785.801204441227,2038.9999999999995,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7689.000000000001,2379.0,7717.000000000001,2432.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4495.917324444222,5510.999999999999,4561.917324444222,5651.999999999999,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7904.000000000001,2031.0,7947.000000000001,2064.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8414.0,1917.0,8458.0,1945.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8191.0,1949.0000000000002,8244.0,1982.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6961.999999999999,1582.9999999999998,6990.999999999999,1620.9999999999995,Procellariidae,,Sterna hirundo,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8815.000000000002,2184.0,8866.000000000002,2210.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7541.0,2595.0,7700.0,2655.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6048.0,5235.0,6079.0,5282.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6514.000000000001,2851.0000000000005,6612.999999999999,2916.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8491.0,1124.0,8583.0,1191.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4447.0,2517.0,4482.0,2565.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6701.999999999999,1229.0,6847.999999999999,1330.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7205.0,2274.0,7262.0,2302.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7479.000000000001,2004.0,7522.000000000001,2033.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5126.0,1584.0,5190.0,1621.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4000.000000000001,2285.0,4110.0,2377.9999999999995,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8383.0,3016.0,8475.0,3094.0,Procellariidae,,Tursiops truncatus,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8303.0,2217.0,8407.0,2327.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6769.0,2420.0,6830.0,2485.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7185.999999999999,4922.0,7350.0,4999.0,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7006.0,1242.0,7096.0,1290.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8459.0,3213.0,8583.0,3287.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7720.000000000001,3027.0,7768.000000000001,3066.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7561.0,2106.0,7678.0,2184.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8160.0,2620.0,8213.0,2662.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5829.0,1943.0,5882.000000000001,1984.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7265.0,2425.0,7320.0,2449.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4934.0,2902.0,4988.0,2996.9999999999995,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9037.0,449.0,9076.0,487.00000000000006,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6022.0,1739.9999999999998,6113.000000000001,1806.0,Puffinus griseus,,Puffinus griseus,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8670.0,1639.0000000000002,8715.0,1666.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8327.0,2556.0,8379.0,2584.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3958.9999999999886,1172.0,4041.0905688864486,1269.7933111105567,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5951.0,611.0,5979.0,661.0000000000001,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8719.0,1519.0,8782.0,1554.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7468.0,668.0,7528.0,721.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6376.0,852.0,6493.0,922.0,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2154.0,3175.0,2274.0,3251.000000000001,Procellariidae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6285.999999999999,5207.000000000001,6441.999999999999,5320.000000000001,Puffinus gravis,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9367.0,1865.0,9461.0,1946.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5074.0,1690.9999999999998,5223.0,1747.9999999999998,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7393.0,2351.0,7430.0,2380.0,Procellariidae,,Mola mola,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8783.0,2851.0000000000005,8837.000000000002,2881.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7709.0,4102.000000000001,7820.0,4183.000000000002,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7531.0,3510.0,7584.0,3543.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7469.0,869.0000000000001,7498.0,911.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7688.0,1892.0,7744.0,1918.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8379.999999999996,3090.0000000000014,8489.52949778188,3197.751973332667,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9186.000000000002,3523.0000000000005,9220.000000000002,3573.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9003.0,3023.0,9082.0,3104.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7661.0,1496.9999999999998,7811.0,1588.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5640.0,5147.0,5671.0,5203.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5454.0,1974.9999999999998,5506.0,1998.9999999999998,Pluvialis squatarola,,Pluvialis squatarola,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8271.0,1387.0000000000002,8353.000000000004,1494.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8514.000000000002,0.0,8542.000000000002,36.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5795.0,2978.0,5856.0,2998.9999999999995,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9119.0,1727.9999999999998,9166.000000000002,1748.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7264.0,1752.9999999999998,7342.0,1799.9999999999998,Procellariidae,,Branta canadensis,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5113.0,2715.0,5225.0,2813.0,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5543.586622221144,3558.206688889449,7074.057533271794,4339.864351086607,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8705.0,1944.0,8753.0,1976.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9336.0,2367.0,9385.0,2393.0,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7896.000000000001,1743.0,7929.000000000001,1779.0,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6946.0000000000255,3054.9921066693278,7072.4705022181215,3159.000000000009,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7496.0,4460.0,7556.999999999998,4497.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7782.335906764135,636.5652221861844,7895.938315646592,759.9609421791986,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7901.814302312927,587.5986666334009,8009.540724529051,744.2916444023078,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8806.716248928367,981.2897732777795,8902.69069781182,1141.9000754909089,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7980.16079119738,1643.3176043514113,8052.631293415499,1711.8707821253083,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8035.003333416497,1564.9711154669576,8127.060457855729,1655.069577684079,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8385.603871174426,1662.9042265725243,8452.198386726212,1733.4160665685329,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8796.922937817808,1721.6640932358644,8888.980062257038,1837.2251643404336,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8879.186751146482,1747.1267021233118,8965.367888919382,1819.5972043414317,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9380.604280006984,1700.1188087926405,9447.198795558772,1764.7546621223141,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7590.387008997224,2199.577675431031,7655.022862326898,2252.461555428037,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7821.509151206362,2195.6603509868078,7911.607613423484,2268.130853204927,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9245.456586681303,2181.949715432029,9357.100333341648,2299.469448758709,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8689.196515601683,2471.831724304506,8804.757586706251,2585.4341331869646,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7660.898848993232,2456.162426527616,7805.83985342947,2559.971524299516,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7958.615506754155,2315.1387465355997,8025.210022305941,2397.4025598642756,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7937.07022231093,2556.054199855294,8033.044671194385,2632.442026517636,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8769.501666708233,2409.154533196946,9504.0,2840.0602220614383,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9382.562942229097,2889.0267776142214,9484.413377778888,3008.5051731630133,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8446.322400059878,3080.975675381132,8565.800795608668,3182.826110930922,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+8546.214173387556,4072.058759769469,8667.65123115846,4171.950533097148,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6250.091150757275,2467.914399860284,6391.114830749292,2591.3101198532977,Laridae,,Laridae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6530.179848519195,2512.9636309688444,6608.52633740365,2573.6821598542965,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7010.052092936474,2221.122959874256,7086.439919598815,2270.0895154270397,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5501.882181910744,1907.7370043364415,7444.875106245188,3084.892999825355,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5543.014088575083,1353.4355954789337,5605.691279682644,1420.0301110307191,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5629.195226347981,1243.7505110406987,5725.169675231437,1335.8076354799316,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6753.467341839888,1263.337133261812,6888.615035165571,1355.3942577010448,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4908.407528611009,2932.117346500671,5010.257964160798,3067.265039826353,Anatidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4975.002044162795,4332.560835310276,5074.8938174904715,4477.501839746516,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1803.9279065645408,5270.760039701606,1970.4141954440047,5400.031746360955,Procellariidae,,Anatidae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3015.3340666283657,1480.6040972947858,5208.3042969035405,2306.4378232528425,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3567.0465138020245,2361.956056930695,5142.376394411092,3173.910224469289,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00039.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3549.0,2595.0,3606.0,2624.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3502.0,2930.0,3538.0,2967.0,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1184.0,5812.0,1238.0,5843.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1714.9999999999998,4298.0,1763.9999999999998,4328.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6427.000000000001,3305.9999999999995,6477.000000000003,3335.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+410.0,3063.0,473.99999999999994,3161.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+552.0,3195.0,609.9999999999999,3225.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4139.0,3688.0,4183.0,3714.0,Calonectris Puffinus,,Calonectris Puffinus,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+109.0,3059.0,152.0,3094.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2044.0,813.0000000000001,2089.0,848.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1252.0,2384.0,1306.0,2413.0,Aves,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4791.0,3511.0,4829.0,3547.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1534.0,5524.0,1587.0,5558.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+83.0,194.0,129.0,227.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3861.9999999999995,3039.0,3903.9999999999995,3075.0,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+264.0,4399.000000000001,324.0,4424.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2115.0,4261.000000000001,2145.0,4310.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4484.999999999999,2377.0,4519.999999999999,2422.0,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2251.0,3332.9999999999995,2323.0,3404.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6394.0,2679.0,6464.0,2791.0,Calonectris diomedea,,Larus,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2478.0000000000005,3548.0000000000005,2526.0,3580.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+561.0,5276.0,613.0,5308.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5012.0,3560.0,5044.0,3594.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2201.9999999999927,2616.9999999999955,2275.9999999999927,2742.8096860354285,Procellariidae,,Morus bassanus,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2457.0,1421.0,2508.0,1454.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+319.00000000000006,1746.0,371.99999999999994,1775.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4641.0,2300.9999999999995,4680.0,2332.9999999999995,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4081.0,196.0,4185.0,309.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2718.0,2106.9999999999995,2759.000000000001,2133.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2793.9999999999995,1085.0,2826.9999999999995,1123.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4165.82093825289,1771.0,4200.82093825289,1806.0,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+606.0,3452.0000000000005,636.9999999999998,3496.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3227.0000000000005,3182.9999999999995,3257.0000000000005,3224.9999999999995,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3464.999999999999,5938.0,3497.999999999999,5982.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+877.0,4294.0,921.0000000000001,4324.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+870.0000000000001,1859.0,919.0,1892.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2245.0,3560.0,2298.0,3585.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3412.0,4151.0,3455.0,4182.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2288.0,2817.0,2339.9999999999995,2848.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1017.0,3410.0,1073.0,3438.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+197.0,2401.0,248.0,2429.0,Puffinus griseus,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4774.0,3920.000000000001,4835.999999999998,3946.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+697.0,3452.9999999999995,763.0,3480.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3914.0,2797.0,3957.0,2839.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4287.0,2702.0,4325.0,2750.0,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3646.0,3480.9999999999995,3708.000000000001,3547.9999999999995,Aves,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+214.00000000000003,2161.0,269.00000000000006,2184.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+742.0,3267.0,785.0,3300.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1911.0,4306.0,1943.0,4345.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+461.00000000000006,1580.0,521.0,1604.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3541.0,426.0,3579.0,464.0,Puffinus griseus,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4601.0,1384.0,4628.0,1424.9999999999998,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+468.0,1693.0,506.0,1723.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1489.9999999999998,630.0,1523.9999999999998,668.0,Puffinus griseus,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+721.0,2722.0,778.0000000000002,2750.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2054.0,2471.0,2109.0,2495.0,Aves,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1331.9999999999998,2471.0,1392.0,2500.0,Aves,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+381.0,3492.0,436.0,3518.0,Procellariidae,,Larus marinus,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+9066.0,3670.0,9098.0,3721.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4586.0,4074.9999999999995,4632.0,4101.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4250.0,2076.0,4294.0,2097.0,Anatidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2445.0,3105.0,2472.0,3142.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3740.000000000001,2746.0,3766.000000000001,2787.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+596.0,4091.0,650.0,4114.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3066.0,4357.0,3103.0,4404.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+322.0,723.0,374.0,761.0,Puffinus griseus,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3960.895308735549,3934.825514559245,4030.0000000000027,4070.000000000003,Puffinus griseus,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1736.0,4111.0,1790.0,4135.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1391.0,2047.0000000000002,1444.0,2070.0,Puffinus griseus,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1322.9999999999998,4187.999999999999,1370.0000000000002,4220.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4697.0,3515.0,4724.0,3551.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3106.000000000001,1377.0,3138.0,1404.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4496.0,88.0,4958.000000000001,426.0,FalsePositive,,FalsePositive,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3939.0,3191.0,3986.0,3216.0,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3833.81976665434,3219.619580773284,3995.452490547412,3300.435942719819,Procellariidae,,Larus,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2923.983949901404,4238.948533066687,2981.3374970892673,4288.481142001661,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1342.891713627795,3609.099529158818,1398.900990587752,3649.514737748351,Procellariidae,,Anatidae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4040.3350491459214,2642.139049121088,6197.415725453426,3491.5594190660127,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2067.6680057869858,3826.8569335179545,4532.104737008772,4760.101682075864,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+925.1421937933152,1356.9820769795097,3579.6077415156387,2495.105867375487,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2550.212825392861,3720.861132481818,2576.4410041134493,3750.086817341902,Procellariidae,,,,NEAQ_20220611_00041.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2022.0,2745.0,2074.0,2774.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1227.0,2514.0,1274.0,2546.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3413.0,3616.0,3471.0,3641.0,Melanitta fusca,,Melanitta fusca,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5231.0,3694.0,5286.0,3722.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3076.0,2842.0,3142.9999999999995,2955.0,Puffinus gravis,,Branta canadensis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+210.00000000000003,5504.000000000001,310.00000000000006,5575.000000000001,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+658.0,3459.0,706.9999999999999,3483.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3789.0,3279.0000000000005,3831.0,3305.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3555.0000000000005,2366.0,3602.0,2392.0,Procellariidae,,Mola mola,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4333.0,4771.0,4480.0,4826.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5310.0,2405.0,5399.0,2493.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6566.0,6261.0,6620.0,6292.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4279.0,2857.0,4323.0,2897.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+927.0,3241.0,968.0,3273.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6335.999999999998,2927.0,6375.0,2967.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4237.0,1505.0,4322.0,1572.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3196.0,2226.0,3322.0,2314.0,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3889.9999999999995,3085.0,3930.0,3117.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3189.0,2699.0,3227.0,2740.0,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5922.999999999999,1367.0,5995.999999999999,1435.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4484.0,2478.0,4538.0,2502.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5002.0,3303.0000000000005,5053.0,3328.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2490.0,2914.0,2539.0,2943.0000000000005,Melanitta fusca,,Melanitta fusca,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4758.0,3088.0,4867.0,3162.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1433.9999999999998,1422.0,1549.0000000000002,1494.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2134.0,683.0,2202.0,758.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+571.0,3795.000000000001,630.0,3818.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+687.0,1534.0,726.0000000000001,1580.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+219.0,2238.0,276.0,2262.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4093.9999999999995,1875.9999999999998,4149.0,1899.9999999999998,Procellariidae,,Melanitta fusca,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1222.0,2775.0,1331.9999999999995,2864.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2626.9999999999995,2281.0,2666.0000000000005,2323.0000000000005,Procellariidae,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3521.0,3727.9999999999995,3573.999999999999,3755.0,Gavia immer,,Gavia immer,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+916.0,2823.0,965.0,2851.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6232.0,3582.0,6263.0,3624.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3294.999999999999,2715.0,3380.999999999999,2822.0,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2569.0,2528.0,2623.0,2555.0,Procellariidae,,Gavia immer,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1472.0,3955.0,1532.0,3984.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3622.0,2302.0,3757.0,2363.0,Puffinus gravis,,Calonectris Puffinus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+817.6092440010979,2972.9911302238074,927.9999999999995,3067.999999999996,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5104.999999999999,4812.0,5227.000000000001,4887.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2910.000000000002,2501.000000000003,3059.873237581752,2575.9048430177145,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2721.0,5203.0,2841.0,5263.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1471.0000000000002,312.0,1537.0000000000002,371.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3263.9999999999995,3362.0,3313.9999999999986,3384.0,Mola mola,,Mola mola,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1152.0,1154.0,1281.0,1204.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1515.0,3862.0,1556.0000000000002,3901.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2264.0,1825.0000000000002,2301.0,1856.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2135.0,873.0,2207.0,962.9999999999999,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3413.0,2729.0,3554.9999999999995,2797.9999999999995,Calonectris diomedea,,Larus argentatus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1052.0,2339.0000000000005,1101.0,2361.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3833.9999999999995,1900.9999999999998,3970.0,1960.9999999999998,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4579.0,1923.0000000000002,4727.0,1988.0000000000002,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5628.0,3687.0,5727.999999999998,3766.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2891.0,3525.0000000000005,2992.0,3595.0,Larus argentatus,,Larus argentatus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5855.0,3016.0,5957.999999999998,3106.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4037.000000000001,5109.0,4068.0,5155.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4107.0,2524.0,4146.0,2557.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7046.0,2446.0,7138.0,2531.0,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1655.0,5802.0,1793.0,5869.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1044.0,3625.000000000001,1107.0,3648.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2986.450482103158,914.1126205257896,3085.999999999995,994.9999999999987,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2225.9999999999995,2788.0,2329.9999999999995,2887.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5921.000000000001,536.0,5977.0,592.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5293.0,3625.000000000001,5336.0,3665.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5896.999999999992,4948.999999999988,6060.944910218317,5029.626983553483,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4740.0,2370.0,4784.0,2401.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2624.0,690.0,2671.0,722.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3424.0000000000005,2601.9999999999995,3472.9999999999995,2630.0,Procellariidae,,Melanitta fusca,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2654.0,3780.0,2681.9999999999995,3820.9999999999995,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1179.0000000000002,3443.0,1220.0000000000005,3484.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3577.0,4377.0,3652.0,4429.0,Calonectris Puffinus,,Calonectris Puffinus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2376.0,453.00000000000006,2427.0,481.00000000000006,Puffinus griseus,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1185.0,3105.9999999999995,1226.0,3140.9999999999995,Procellariidae,,Calonectris diomedea,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3855.0,3551.9999999999995,3893.0,3579.9999999999995,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+314.0,3903.0,370.0000000000001,3928.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2003.0,2418.0,2132.0,2483.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+208.0,2044.0,334.0,2133.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+887.0,2718.0,935.0000000000001,2747.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5899.0,1265.0,5933.0,1299.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3583.0,3300.0000000000005,3620.0,3334.0000000000005,Melanitta fusca,,Melanitta fusca,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1387.0000000000002,3455.9999999999995,1454.0000000000002,3488.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5115.0,2283.9999999999995,5183.0,2399.9999999999995,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+294.0,3229.9999999999995,460.0,3287.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1125.0,3393.0,1167.0,3423.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+760.0,2859.0,798.0,2889.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2791.0,1309.0,2842.0,1341.0,Procellariidae,,Larus argentatus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4425.000000000001,1594.0,4468.000000000001,1631.0,Procellariidae,,Calonectris Puffinus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3202.0000000000005,1581.0,3290.9999999999995,1636.0,Procellariidae,,Calonectris diomedea,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2284.0,3890.0,2317.0,3936.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3224.0,619.0,3306.0,672.0,Procellariidae,,Larus argentatus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2045.5452844432248,2006.999999999998,2148.9999999999964,2075.5275448908405,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1945.982260447615,1452.1456586681302,2089.999999999998,1554.9999999999975,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+84.99999999999999,2972.0000000000005,135.99999999999997,2997.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5113.0,2190.0,5145.0,2231.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4330.912950168438,1776.3910477448621,5835.620442919578,2450.4054879036585,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2114.4729425650844,602.6486283767227,2163.4729425650844,620.6486283767227,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6037.0,1949.9999999999998,6067.999999999998,1978.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7795.0,2424.0,7819.0,2459.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1296.0,2085.0,1417.0,2161.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1537.072829334065,2974.1456586681297,1598.0000000000002,3018.9999999999945,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1000.0000000000001,2601.0,1116.0,2656.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+673.0,4076.0000000000014,720.0,4102.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1092.0,3809.0,1140.0,3833.0,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7012.0,1808.0,7119.0,1879.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5655.0,2124.0,5748.000000000001,2171.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2433.0,104.00000000000001,2500.0,140.00000000000006,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4384.0,2188.9999999999995,4456.0,2242.9999999999995,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3079.0,2152.0,3125.9999999999995,2179.0,Procellariidae,,Phoca vitulina,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3699.0,1559.0,3833.000000000001,1619.0,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3798.0,3869.0,3837.0,3910.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3706.0,1412.0,3734.9999999999995,1448.0,Procellariidae,,Calonectris Puffinus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6232.0,2884.0,6281.0,2931.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3589.0,4546.0,3642.0,4569.0,Procellariidae,,Melanitta fusca,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1642.0,1661.0,1695.0,1687.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2672.0,2395.0,2703.0,2427.9999999999995,Procellariidae,,Calonectris diomedea,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+353.99999999999994,3592.0,395.0,3629.0000000000014,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+273.0,3002.9999999999995,332.9999999999999,3024.9999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1007.9999999999999,1541.0,1038.9999999999998,1577.0,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+3495.0,765.0,3605.0,832.0000000000001,Calonectris diomedea,,Calonectris diomedea,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1292.0,2011.9999999999998,1337.0,2045.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2719.9999999999995,1801.9999999999998,2761.0000000000005,1826.9999999999998,Clangula hyemalis,,Clangula hyemalis,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+881.0000000000001,2059.0000000000005,915.0,2089.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+7088.773613914511,1078.950595853172,7239.590605017083,1178.0589042920062,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+6593.232071720341,855.3477923960206,6662.176981938658,924.2927026143394,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5031.198949586552,2335.508833645558,5156.161599357256,2447.5443127503263,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1454.6817320112518,3039.5714801866197,1540.8628697841505,3093.434691294681,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1237.0743591346825,3511.4132094932406,1273.7013426881645,3563.12189215698,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1394.3549355702228,4058.663434351148,1458.9907888998966,4101.754003237597,Procellariidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1833.8787382120067,2309.1863375613025,1950.22327420542,2468.621442441165,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2023.477241312384,2115.2787775722804,2185.066874636569,2214.387086011114,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2017.0136559794166,2016.1704691334467,2124.7400781955403,2110.969720683635,Procellariidae,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2318.2726060909777,1523.251610135986,2378.599402532007,1568.496707466758,Anatidae,,Anatidae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+346.87907953591764,1361.6619768118012,525.7049404146826,1428.4523585857976,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+4297.3964768924125,2457.7254161725177,6230.945476898621,3491.5594190660117,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1971.8280686494074,1390.224011300575,4089.790701604185,2625.2365228652347,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+799.1257427771326,2569.4912543231667,2598.5557370025635,3536.2657543262703,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+1754.7236589651727,2938.318520220304,3906.216043365145,4190.095907507561,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2873.915403924139,2837.4073322279473,2932.3283186380436,2866.6137895849,Procellariidae,,,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+2758.549897364176,2142.293647132475,2795.057969060367,2178.801718828666,Procellariidae,,,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+5076.564195184745,1832.3693248891736,5217.923448792408,1887.1460356621374,Puffinus gravis,,,,NEAQ_20220611_00054.JPG," ajplace@alumni.cmu.edu, 37",Whale camera edited
+545.8709146614414,2104.5089286770817,590.8709146614415,2138.5089286770817,Procellariiformes,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+149.0,1599.0,209.0,1744.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4179.0,2507.0,4220.0,2547.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2389.0,1274.0,2440.999999999999,1303.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4730.0,805.0,4832.0,884.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4454.000000000001,2173.0,4524.0,2301.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2810.0,4156.0,2869.000000000001,4183.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3787.0,2757.0000000000005,3838.0,2791.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+555.0,2586.0,615.0000000000001,2626.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7695.359096860554,1846.3397742151387,7778.359096860556,1934.339774215139,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1814.0000000000002,2642.0,1878.0,2743.0000000000005,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4753.0,1910.0000000000002,4781.0,1955.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3641.0,660.0000000000001,3718.0,776.0000000000001,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4337.0,1637.0,4387.0,1663.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3754.0,2008.0,3809.0,2038.0000000000002,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3489.0,1264.0,3556.0,1317.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3013.0,3443.0,3064.0,3480.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1832.0,2261.0,1871.0000000000002,2303.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6573.0,1279.0,6623.0,1306.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3292.0,2948.0,3322.0,2992.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4621.0,2602.5911280776268,4699.0,2692.5911280776268,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2619.0,2033.0,2676.0,2064.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1401.0,370.99999999999994,1504.0,451.99999999999994,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3582.0,2236.0000000000005,3639.0,2261.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+842.4675001310558,728.064999737889,875.4675001310558,773.0649997378889,Puffinus gravis,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5334.0,1197.9999999999998,5414.0,1306.9999999999998,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3526.0000000000005,3039.0,3577.0000000000005,3063.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3369.9999999999995,220.0,3417.9999999999995,258.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3100.0000000000005,2266.0000000000005,3142.0000000000005,2306.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5006.0,3601.0000000000005,5061.999999999999,3631.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1749.0000000000002,3656.0,1834.0,3748.9999999999995,Puffinus gravis,,Larus fuscus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+393.04963301815883,2172.399510690879,435.04963301815883,2211.399510690879,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6879.0,5437.0,6995.0,5517.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7057.0,540.0,7105.0,578.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2914.9999999999977,120.99999999999977,3069.0994386626417,223.00886977619214,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2388.214993282331,2422.6074966411657,2422.2149932823304,2459.6074966411657,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5829.0,198.99999999999997,5916.0,301.99999999999994,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+888.0,2517.0,942.0,2547.0000000000005,Puffinus gravis,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3517.0000000000005,1631.0,3581.0000000000005,1747.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+547.0,3072.0,607.0,3099.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+682.1949504087243,367.7798016348968,799.1949504087244,443.7798016348968,Procellariidae,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5347.0,878.0,5475.000000000001,968.9999999999999,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7822.0,2291.0,7852.999999999998,2337.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+806.0,3291.0,862.0,3326.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2696.0,962.0000000000001,2746.0,991.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3196.72374778049,1734.6552504439032,3248.72374778049,1762.6552504439032,Procellariidae,,Mola mola,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+264.0,2817.0,318.9999999999999,2852.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+8330.000000000002,2571.9999999999995,8401.000000000002,2660.9999999999995,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3424.0000000000005,3363.0,3484.0000000000005,3388.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2691.0,696.0,2808.0,792.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6469.0,458.0,6552.000000000002,583.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5000.0,2279.0000000000005,5045.0,2303.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6467.0,2831.0,6540.0,2922.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1209.0,4047.9999999999995,1273.0,4169.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+645.0,2924.0,709.0,2957.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5020.0,2864.0000000000005,5079.0,2899.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1021.0,2885.9999999999995,1078.0,2920.999999999999,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7113.0,2502.9999999999995,7178.999999999998,2583.999999999999,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+8059.0,2162.0,8121.0,2266.9999999999995,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3337.0,868.0,3398.0,897.0,Puffinus gravis,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2932.0,294.00000000000006,2986.0,324.00000000000006,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3300.0,3595.0,3342.0,3628.000000000001,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2225.7376529697594,3343.0,2259.7376529697594,3385.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2929.000000000001,766.9999999999995,3031.4724551091595,864.23622755458,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7114.99999999999,3915.999999999996,7236.8543413318675,4047.0177395523847,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7580.0,1667.0,7676.0,1756.0,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+639.0,3585.0,697.9999999999998,3614.0,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1470.8372649375376,1324.744102593693,1526.8372649375376,1350.744102593693,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5461.0,56.0,5530.0,138.0,Morus bassanus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1094.0,1825.9999999999998,1134.0,1860.9999999999998,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4842.0,1390.0,4871.0,1427.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1695.5145280303602,734.4854719696399,1810.5145280303602,813.4854719696399,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1013.812652294612,1592.3161585535752,1073.812652294612,1618.3161585535752,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4710.050675320988,3360.949324679012,4810.0506753209875,3471.9493246790125,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+728.0,2774.0000000000005,790.9999999999999,2801.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3095.0,1727.9999999999998,3163.999999999999,1829.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4929.0,3667.0,4987.999999999999,3696.000000000001,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4688.0,2313.9999999999995,4739.0,2345.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+852.2594122864438,1233.900979522594,896.2594122864439,1263.900979522594,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2815.0,3059.0,2861.0,3090.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7951.688880555658,2787.4630324236277,8033.624920997803,2894.7809590884704,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3118.641590118722,4610.705772633817,3191.641590118722,4746.705772633816,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2469.0,1567.0,2525.0,1593.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1000.0000000000001,3912.0,1064.0,3993.000000000001,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2963.8454715556763,3324.0,2988.8454715556772,3368.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3140.0,4893.0,3193.0,4931.999999999999,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6473.077266685067,2096.0,6531.077266685066,2121.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4779.0,3240.0,4838.999999999999,3268.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2744.0,4243.000000000001,2788.0,4284.000000000001,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+757.0,1048.5747744707305,831.0,1114.5747744707305,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+257.9628828143036,1378.7195881693847,329.96288281430355,1403.7195881693847,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1294.9999999999998,2548.0,1365.9999999999998,2577.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2131.6180084071716,2812.185993461088,2275.6180084071716,2880.185993461088,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2916.0,1354.9999999999998,2950.0,1386.9999999999998,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6550.732511509781,4045.9529744729407,6638.732511509782,4152.952974472941,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+706.0,3000.0,765.0,3018.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+927.0,3427.9999999999995,993.0,3459.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2088.5610059575583,2405.5203353191864,2158.5610059575583,2490.520335319186,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2610.0,1771.0,2637.9999999999995,1809.0,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+421.0000000000001,3228.0000000000005,467.0,3259.0000000000005,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1976.7126901628187,1026.359410225589,2009.7126901628187,1065.359410225589,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+8221.000000000002,2859.0,8259.000000000002,2889.0,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3310.999999999998,1981.999999999998,3364.463585332968,2012.927170665935,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1701.0512079333876,3450.3081806946034,1730.0512079333876,3485.308180694604,FalsePositive,,Mola mola,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4005.0413375112344,3400.8346499550657,4074.041337511234,3541.8346499550653,Puffinus griseus,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3496.0453492721504,727.9999999999998,3539.0453492721513,766.9999999999998,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4243.422089936263,2213.155820127474,4285.422089936263,2248.155820127474,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3573.9999999999995,2021.0,3609.0,2064.0000000000005,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4158.999999999999,1042.9999999999998,4187.999999999999,1082.9999999999998,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3980.936122248107,508.9999999999999,4052.9999999999955,645.9999999999999,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5383.999999999991,1431.9999999999984,6135.298315987924,2085.207747101475,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+5971.999999999992,3647.536414667033,6028.008869776189,3687.999999999995,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7958.176850414513,2100.98845829966,8023.494777079364,2185.842799631526,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6116.0,2280.0,6255.999999999998,2372.0000000000005,Procellariidae,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+3775.3294052452993,2224.3294052452998,3829.3294052452993,2302.3294052452998,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+7588.120067585847,958.5130850177616,7661.374034692812,1031.7670521247258,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+6306.679788625454,3011.562610410428,6351.924885956227,3078.352992184424,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4897.618186038559,1570.651235911081,5074.289518473002,1680.5321865715268,Puffinus gravis,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2803.4165381571183,1867.5080064751965,2859.4342777095026,1906.289518473001,Anatidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2761.161993734157,1667.1846990550773,2830.1069039524764,1727.5114954961068,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1220.979169201944,739.0704715884892,1283.7087041136135,781.6508532774984,Puffinus griseus,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+713.1003786405923,1957.3430662320234,782.0452888589114,2017.6698626730529,Procellariidae,,Anatidae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+974.317924330973,2277.771090393663,1079.8898181027741,2407.042797053011,Procellariidae,,Morus bassanus,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+4776.217096211656,2313.591733145872,6905.310128750856,3288.0789996659832,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2702.545140441371,904.9726986025834,4970.190864902862,2059.578464621673,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+1404.0006114792127,2655.3550398875223,3805.5806047989176,3786.868690586231,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+849.7898437900498,1810.183619161549,3122.0539913156167,2881.657770027264,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00055.JPG," gapte3@gmail.com, 38",Whale camera edited
+2638.13704874028,2945.759489173754,2854.956386369476,3159.2175020613413,Puffinus gravis,,Puffinus gravis,,NEAQ_20220611_00065.JPG," gapte3@gmail.com, 38",Whale camera edited
+7195.587978385235,5364.068990368519,7419.059872472504,5637.040348224012,Calonectris diomedea,,Puffinus gravis,,NEAQ_20220611_00065.JPG," gapte3@gmail.com, 38",Whale camera edited
+4230.0,3735.0,6803.999999999999,5445.0,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220611_00065.JPG," gapte3@gmail.com, 38",Whale camera edited
+7179.0,1429.0,7267.000000000001,1532.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+9324.0,2755.0,9386.0,2857.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+7713.9999999999945,1893.9999999999982,7769.564569282324,2008.4205242111495,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+7349.000000000001,1800.9999999999998,7408.000000000001,1871.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+553.0,3712.0,613.0,3777.9999999999995,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+7074.703239865895,1624.703239865894,7133.703239865894,1735.703239865894,Puffinus griseus,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+7606.0,369.0,7695.0,461.99999999999994,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+7492.999999999999,696.0,7575.999999999999,747.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+357.0,3428.9999999999995,426.0,3494.9999999999995,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+1894.0,2498.9999999999995,1939.0,2525.9999999999995,Puffinus gravis,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3921.0,2525.0,3975.0,2585.0,Puffinus gravis,,Larus,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5171.0,2428.0,5219.000000000002,2453.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+850.0,1066.0,894.0000000000001,1090.0,Puffinus gravis,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+6999.999999999999,1879.0,7194.000000000001,1957.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4851.0,2493.0,4914.999999999998,2532.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5246.381272713665,2656.8775919196414,5490.556521216125,2739.7204000099805,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4116.0,2826.0,4388.0,2941.0000000000005,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+1795.0,4460.0,1847.0,4481.0,Puffinus griseus,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5887.970062927472,3002.8345111304598,5959.496466608592,3033.609148115881,Puffinus griseus,,Calonectris diomedea,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+8849.0,4949.0,8875.0,4993.0,Procellariiformes,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5016.0,3572.0,5360.0,3687.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2749.0,873.0,2798.0,891.0,Puffinus gravis,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+6724.000000000001,2076.0,6965.000000000002,2181.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4594.0,3025.0,4630.0,3054.0000000000005,Procellariiformes,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3936.4405221858387,1971.881044371677,3990.4405221858387,1994.8810443716768,Procellariiformes,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+6533.0,1704.0,6748.0,1821.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4410.00000000001,2712.000000000008,4573.979264643239,2837.515050502531,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5000.0,4194.0,5170.999999999999,4284.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5964.387959597976,2479.000000000012,6073.000000000028,2519.464214140709,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+9118.0,3451.0000000000005,9211.999999999998,3505.0000000000005,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4400.0,4239.0,4589.0,4315.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2914.0,2342.0,2959.0,2361.0,Puffinus griseus,,Larus,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2161.0,3256.9999999999995,2464.0,3374.9999999999995,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5000.0,2876.0,5173.999999999998,2947.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5102.134452492694,2762.127090904556,5327.630771698695,2858.5772565728544,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+6350.0,1808.0,6536.0,1911.0000000000002,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+6368.999999999999,2174.0,6636.000000000001,2277.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5663.999999999999,2742.0,5891.000000000001,2858.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+6820.159195969779,1979.9491636381783,7044.87759191962,2071.806020201029,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5614.000000000017,1850.000000000006,5846.882274743744,2020.1016727236447,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4033.0,3189.0,4266.0,3291.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3496.0,2780.0,3744.000000000001,2854.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5585.000000000001,2184.0,5810.000000000001,2291.9999999999995,Megaptera novaeangliae,,Megaptera novaeangliae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3610.9999999999995,1881.0,3643.9999999999995,1903.0,Puffinus gravis,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2696.4896323216203,3644.0000000000214,2998.000000000017,3779.2100323316004,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4384.0,1009.0,4478.0,1046.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4824.577891174006,2512.429450362816,5040.030735606254,2619.265571568889,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4751.573208349858,2663.780622071418,4961.684246721801,2818.6929978202243,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4530.778557857307,2736.7853048955685,4790.746452792085,2886.35587458407,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4748.012004309658,2886.35587458407,4979.490266922815,2989.6307917499407,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+5510.109668912975,3007.4368119509527,5750.490941626639,3126.7371472977343,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3923.5932690027917,3960.6769051849806,4238.759826560708,4104.905668813179,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3984.1337376862334,3526.2100122802835,4320.667519485363,3702.489612270304,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+4238.759826560708,3401.567870873198,4553.926384118622,3531.551818340587,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3713.4822306308492,3305.4153617877328,3971.6695235455254,3430.0575031948183,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3214.913665002509,3184.3344244208497,3465.97854983678,3341.0274021897567,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+3019.0474427913746,3065.0340890740686,3218.474869042711,3182.553822400749,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2864.135067042569,2924.366529486073,3054.6594831933994,3043.6668648328546,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2310.367838791091,2994.972597810244,2664.7076407912327,3132.078953358038,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+1822.4828852833587,3705.4328038306285,2116.282218600059,3863.906383619637,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2572.116335745969,3995.670933107127,2764.4213539169004,4107.848860373503,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2771.543761997306,4081.1398300719848,3004.802626630565,4205.78197147907,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+1006.9671600770018,3196.7986385615586,1222.4200045092489,3292.9511476470248,Delphinidae,,Delphinidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+431.5151955991738,520.4830635836767,467.28626281402825,544.7419109727173,Procellariiformes,,Anatidae,,NEAQ_20220614_00001.JPG," gapte3@gmail.com, 38",Whale camera edited
+2867.9999999999995,1498.0,2933.0,1565.0,Anatidae,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+8085.0,2721.0,8172.0,2811.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+9044.25489224544,3690.150603034566,9146.25489224544,3776.150603034567,Procellariidae,,Morus bassanus,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3437.9999999999995,292.0,3486.9999999999995,321.0,Anatidae,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3944.0000000000036,1577.3161903066361,4010.0152316521717,1603.9999999999998,Puffinus gravis,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+6719.0,656.0,6846.0,753.0,Puffinus gravis,,Morus bassanus,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3001.0,3915.0,3092.0,3969.000000000001,Puffinus gravis,,Puffinus gravis,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+8638.290969698483,2959.0000000000077,8762.000000000025,3035.3926424221263,Puffinus gravis,,Morus bassanus,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+1317.0,751.0,1357.0,779.0,Gavia immer,,Gavia immer,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3895.48026667332,3644.653511115549,4138.000000000016,3847.00000000002,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+8659.0,3016.0,8833.0,3163.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3304.0,4023.9999999999995,3528.0,4185.999999999999,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3847.0,387.0,3884.0,413.00000000000006,Anatidae,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+68.0,2836.0,122.0,2858.0,Puffinus griseus,,Gavia immer,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+9411.0,2819.0,9497.0,2906.0,Procellariidae,,FalsePositive,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+7372.880684412589,4166.996093462836,7424.88068441259,4191.996093462836,Procellariidae,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+8469.265539048916,2633.653107809783,8500.265539048916,2667.653107809783,Puffinus gravis,,Morus bassanus,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2862.0,2709.0,2918.0,2796.0,Puffinus gravis,,Laridae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2360.316387879396,2699.367224241222,2540.2100323316,2890.5311030351427,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3487.0,2826.0,3744.0,2981.0000000000005,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3130.2749171658866,2765.692977768907,3354.919062633118,2890.387959598012,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2763.2193979799,2371.464214140712,2895.995317175854,2519.438795959797,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+8041.0,868.0,8098.999999999999,891.0,Puffinus gravis,,FalsePositive,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+4392.0,3600.0000000000005,4668.0,3749.000000000001,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+5565.0,3900.000000000026,5729.831438381923,4083.688294944758,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+7349.000000000001,2609.0,7580.000000000001,2799.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3549.810703025162,2287.0000000000045,3702.000000000014,2401.632775758785,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+5284.0,3411.0,5547.0,3565.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+7329.0,2199.0,7538.0,2364.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2832.6234101104856,2586.8013373768626,3075.000000000009,2715.0000000000105,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+6351.0,4457.0,6550.0,4634.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+5149.0,4249.0,5369.0,4432.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+6380.0,2382.0,6623.999999999999,2571.0,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+4976.000000000026,1087.0000000000032,5033.831438381924,1128.9030101005062,Puffinus gravis,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+5459.0,4201.000000000001,5819.0,4473.000000000001,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3585.0,3191.0,3855.0,3325.0000000000005,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+7787.499652622428,3267.40470688573,7929.947814230525,3372.4602260717006,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+7710.933765758078,3162.349187699758,7858.7237334264755,3304.797349307856,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+7171.411353667408,3259.1197092651014,7370.838779918745,3444.302319355628,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+6510.808004209857,2838.8976325212143,6697.771216320487,3022.299640591639,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+6772.556501164736,938.9952770732178,6989.789947617085,1149.1063154451613,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+5923.209337576457,3187.2776159811756,6110.172549687085,3365.337817991297,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+5953.4795719181775,3579.010060403443,6149.345794129311,3773.095680594475,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+4073.1638386912946,3207.482250682166,4272.591264942629,3357.052820370668,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+4272.59126494263,2954.6367638277943,4472.018691193966,3114.890945636904,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3515.835406399614,3515.526400159676,3738.4106589122657,3688.244796109494,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3829.2213619374284,2778.357163837774,4057.138420510385,2940.391947666984,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3813.195943756517,3517.307002179778,4058.919022530484,3666.877571868279,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+4016.1845740480553,2367.0380971943923,4236.979224540606,2529.072881023604,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2541.846101404249,532.4000040102634,2607.728376147994,628.5525130957291,Anatidae,,Anatidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3439.269519535262,2311.221422091377,3610.2073134649786,2432.3023594582596,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2892.624699364188,2346.8334624934014,3031.511656932083,2521.3324604633203,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2463.499612519796,2781.300355398099,2659.365834730929,2964.702363468524,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3236.280889243722,2494.623430161802,3457.0755397362736,2599.678949347774,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3189.985236721092,2594.3371432874706,3425.0247033744513,2702.9538665136447,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2944.262157947124,2861.427446302652,3159.715002379371,3010.9980159911547,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3211.352460962305,3019.9010260916607,3414.341091253845,3149.884973559049,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2905.088913504897,3114.272933157025,3113.4193498567383,3249.598686684717,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2705.66148725356,3046.6100563931777,2940.700953906921,3217.5478503228956,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+3173.9598185401805,3635.989325046681,3394.7544690327322,3776.6568846346768,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2803.594598359128,3621.744508885871,3017.2668407712736,3783.779292715082,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited
+2301.464828690585,2454.287596179352,2513.3564690826297,2650.153818390486,Delphinidae,,Delphinidae,,NEAQ_20220614_00003.JPG," gapte3@gmail.com, 38",Whale camera edited

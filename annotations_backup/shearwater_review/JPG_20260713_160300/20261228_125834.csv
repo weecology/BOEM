@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+5278.482942954287,1304.9174134239995,5380.075407379436,1377.9443483188654,Phalacrocorax auritus,,Phalacrocorax auritus,,C7_L5_F3894_T20260713_170734_254.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260713_160300

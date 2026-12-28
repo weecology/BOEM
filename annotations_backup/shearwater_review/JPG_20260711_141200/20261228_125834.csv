@@ -1,0 +1,4 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+2076.248163546076,3332.4414540103417,2151.248163546076,3389.441454010341,Procellariidae,,Procellariidae,,C4_L1_F1653_T20260711_143450_787.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_141200
+4612.999999999999,998.5016221663094,4662.999999999999,1023.5016221663097,FalsePositive,,FalsePositive,,C5_L1_F1653_T20260711_143452_518.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_141200
+2692.0,1895.0,2778.0,1962.0,Calonectris,,Calonectris,,C7_L1_F859_T20260711_142523_421.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_141200

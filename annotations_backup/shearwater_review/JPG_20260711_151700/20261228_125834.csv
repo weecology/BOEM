@@ -1,0 +1,2 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+4267.0,2140.0,4326.0,2174.0,FalsePositive,0.73386115,Puffinus griseus,,C7_L1_F217_T20260711_152638_471.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260711_151700

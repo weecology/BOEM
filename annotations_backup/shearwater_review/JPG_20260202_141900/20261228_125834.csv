@@ -1,0 +1,4 @@
+xmin,ymin,xmax,ymax,label,model_det_score,model_label,model_cls_score,image_path,annotator,flight_name
+3641.0,1514.0000000000002,3719.9999999999995,1548.0000000000002,FalsePositive,0.9317120313644408,Calonectris diomedea,,C3_L1_F346_T20260202_144453_433.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260202_141900
+2633.0,1723.0,2739.0,1887.0000000000002,Pelecanus occidentalis,0.9898294806480408,Calonectris diomedea,,C6_L7_F7277_T20260202_164505_515.jpg," ajplace@alumni.cmu.edu, 37",JPG_20260202_141900
+6248.0,4308.0,6405.0,4405.0,Pelecanus occidentalis,0.976820707321167,Calonectris diomedea,,C7_L7_F7222_T20260202_164426_215.jpg," benweinstein2010@gmail.com, 2",JPG_20260202_141900

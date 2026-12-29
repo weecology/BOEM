@@ -23,7 +23,7 @@ label = df.label.to_numpy()
 
 
 def species_mean(names: np.ndarray, right: np.ndarray) -> float:
-    return pd.Series(right).groupby(names).mean().mean()
+    return pd.Series(np.asarray(right, float)).groupby(np.asarray(names)).mean().mean()
 
 
 def prior_weight(z) -> float:
@@ -39,7 +39,7 @@ def right(z, part: str, term: str | None, weight: float = 1) -> np.ndarray:
 
 def bootstrap(d: pd.DataFrame, columns: list[str]) -> dict[str, np.ndarray]:
     """Species average of each column for B resamples of the flights."""
-    unit, cls = d.unit.astype("category").cat.codes.to_numpy(), d.label.astype("category").cat.codes.to_numpy()
+    unit, cls = (d[c].astype("category").cat.codes.to_numpy().astype(int) for c in ("unit", "label"))
     shape = (unit.max() + 1, cls.max() + 1)
     table = lambda v: np.bincount(unit * shape[1] + cls, v, shape[0] * shape[1]).reshape(shape)
     draws = np.random.default_rng(0).multinomial(shape[0], np.full(shape[0], 1 / shape[0]), size=B)

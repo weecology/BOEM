@@ -5,12 +5,14 @@ boxes. New York Bight frames have a date but no coordinates, so they get the mid
 Writes to geo_transfer/: crops.npy (n x 224 x 224 x 3, uint8), manifest.csv (one row per crop, same order), classes.txt.
 
 Columns that define the experiments:
+  known     False: label above species or outside classes.txt, or a repeated crop. Never trained on or scored as a species.
   fold      0-2, by survey day over all regions: E9 trains on two folds and tests on the third. Arctic: "train" for its
             training flights and "test" for its holdout flights, in every fold.
   inner     day used to tune the prior's weight; never trained on in E9 or in the E10 source models. Atlantic only.
   target    E10 held-out target: midatlantic, winter (northern Atlantic, January-February), gulf, arctic
   half      A/B, by survey day within a target: adapt on flights of one half, test on the other
 """
+import hashlib
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -30,7 +32,7 @@ ROOT = Path("/blue/ewhite/b.weinstein/BOEM")
 OUT = ROOT / "geo_transfer"
 XY = ["xmin", "ymin", "xmax", "ymax"]
 NY_BIGHT = (40.0, -72.6)  # approximate middle of the NYSERDA survey area
-EXPAND, MIN_NEW = 30, 5
+EXPAND, MIN_NEW, MAX_INNER_DAY = 30, 5, 1000
 Image.MAX_IMAGE_PIXELS = None
 
 
@@ -74,7 +76,7 @@ def split_days(df: pd.DataFrame, k: int, tries: int = 3000, seed: int = 0) -> di
     days = np.array(sorted(df.day.unique()))
     at = counts.day.map({d: i for i, d in enumerate(days)}).to_numpy()
     cell = counts.groupby(["subregion", "label"]).ngroup().to_numpy()
-    species, region = counts.label.astype("category").cat.codes.to_numpy(), counts.subregion.astype("category").cat.codes.to_numpy()
+    species, region = counts.label.astype("category").cat.codes.to_numpy().astype(int), counts.subregion.astype("category").cat.codes.to_numpy().astype(int)
     n, rng, best = counts.n.to_numpy(), np.random.default_rng(seed), (-np.inf, None)
     for _ in range(tries):
         fold = rng.integers(k, size=len(days))
@@ -110,8 +112,10 @@ def main() -> None:
 
     south = df.subregion != "Arctic"
     df.loc[south, "fold"] = df[south].day.map(split_days(df[south], 3)).astype(str)
-    # ~10% of Atlantic days tune the prior's weight. Days shared with the Gulf stay in training.
-    atlantic = sorted(set(df[df.region == "Atlantic"].day) - set(df[df.region == "Gulf"].day))
+    # ~10% of Atlantic days tune the prior's weight. Days shared with the Gulf and the few very large days (one holds
+    # nearly all snow geese) stay in training.
+    size = df[df.region == "Atlantic"].day.value_counts()
+    atlantic = sorted(set(size.index[size <= MAX_INNER_DAY]) - set(df[df.region == "Gulf"].day))
     inner = np.random.default_rng(1).choice(atlantic, round(0.1 * len(atlantic)), replace=False)
     df["inner"] = (df.region == "Atlantic") & df.day.isin(inner)
 
@@ -120,11 +124,6 @@ def main() -> None:
     for t in ("midatlantic", "winter", "gulf"):
         sel = df.target == t
         df.loc[sel, "half"] = df[sel].day.map(split_days(df[sel], 2)).map({0: "A", 1: "B"})
-    keep = ["path", "label", "known", "region", "subregion", "flight", "day", "doy", "lat", "lon", "exact_location",
-            "basename", "fold", "inner", "target", "half"]
-    df[keep].to_csv(OUT / "manifest.csv", index=False)
-    (OUT / "classes.txt").write_text("\n".join(classes))
-
     pixels = np.lib.format.open_memmap(OUT / "crops.npy", mode="w+", dtype=np.uint8, shape=(len(df), 224, 224, 3))
     with ProcessPoolExecutor(16) as pool:
         for i, x in enumerate(pool.map(read_crop, e6.path, chunksize=64)):
@@ -132,11 +131,23 @@ def main() -> None:
     pixels[len(e6):] = arctic_pixels
     pixels.flush()
 
+    # The same crop can be annotated twice. Use one copy, and none if the copies disagree.
+    pixel_hash = pd.Series([hashlib.md5(x.tobytes()).hexdigest() for x in pixels], index=df.index)
+    repeat = south & (pixel_hash.duplicated() | (df[south].groupby(pixel_hash[south]).label.transform("nunique") > 1).reindex(df.index, fill_value=False))
+    df["known"] &= ~repeat
+    print(f"{repeat.sum()} repeated or contradictory crops are not used")
+
+    keep = ["path", "label", "known", "region", "subregion", "flight", "day", "doy", "lat", "lon", "exact_location",
+            "basename", "fold", "inner", "target", "half"]
+    df[keep].to_csv(OUT / "manifest.csv", index=False)
+    (OUT / "classes.txt").write_text("\n".join(classes))
+
+
     print(f"{len(df):,} crops, {len(classes)} classes; new: {sorted(set(classes) - set(e6.label))}")
     print(df.pivot_table(index="subregion", columns="fold", values="label", aggfunc="size", fill_value=0))
     print(df[df.target != ""].groupby(["target", "half"], dropna=False).agg(
         n=("label", "size"), days=("day", "nunique"), flights=("flight", "nunique"), classes=("label", "nunique")))
-    print("inner days", len(inner), "crops", df.inner.sum())
+    print("inner days", len(inner), "crops", (df.inner & df.known).sum())
 
 
 if __name__ == "__main__":

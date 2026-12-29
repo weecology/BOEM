@@ -5,6 +5,7 @@
   encoder  fit the GBIF-only location encoder that the "pretrained" arm starts from
   recipe   image model on E6's exact non-Gulf training crops, to compare this training loop with E6's
   e9       meta-model on all regions: 3 folds x {none, learned, pretrained}, then single-region image models
+  e9_seeds two more seeds of the three meta-model arms
   source   E10 source models: every region except one target
   adapt    E10 curves: add 1, 2, 4 or 8 target flights to a source model, three random flight orders per half
 
@@ -38,6 +39,7 @@ STAGES = {
     "encoder": [()],
     "recipe": [(1e-4,), (3e-4,)],
     "e9": [(f, g) for f in range(3) for g in GEO] + [(f, r) for f in range(3) for r in REGIONS],
+    "e9_seeds": [(f, g, s) for s in (1, 2) for f in range(3) for g in GEO],
     "source": [(t, g) for t in TARGETS for g in ("none", "pretrained")],
     "adapt": [(t, g) for t in TARGETS for g in ("none", "pretrained")],
 }
@@ -193,7 +195,13 @@ def recipe(lr: float) -> None:
         rows(df.path.str.contains("/crops/val/")), lr)
 
 
-def e9(fold: int, arm: str) -> None:
+def e9_seeds(fold: int, arm: str, seed: int) -> None:
+    """Repeats of the three arms, to separate the effect of location from run-to-run noise."""
+    torch.manual_seed(1000 * seed + 10 * fold + GEO.index(arm))
+    e9(fold, arm, f"_s{seed}")
+
+
+def e9(fold: int, arm: str, suffix: str = "") -> None:
     arctic, k = df.region == "Arctic", str(fold)
     test = ~arctic & (df.fold == k) | arctic & (df.fold == "test")
     train = df.known & ~df.inner & (~arctic & (df.fold != k) | arctic & (df.fold == "train"))
@@ -201,7 +209,7 @@ def e9(fold: int, arm: str) -> None:
     if arm in REGIONS:
         train &= df.subregion.isin(REGIONS[arm])
         test &= df.subregion.isin(REGIONS[arm])
-    fit(f"e9_{arm}_f{fold}", arm if arm in GEO else "none", rows(train), rows(test), rows(val))
+    fit(f"e9_{arm}_f{fold}{suffix}", arm if arm in GEO else "none", rows(train), rows(test), rows(val))
 
 
 def source_mask(target: str) -> pd.Series:

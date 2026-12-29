@@ -49,28 +49,37 @@ def bootstrap(d: pd.DataFrame, columns: list[str]) -> dict[str, np.ndarray]:
 
 
 def e9() -> None:
+    """Correctness of each box is averaged over the seeds, so an interval covers which flights were sampled; the spread
+    between seeds is printed separately. B1 is the prior at weight 1, the weight C and D use: the tuned weight (B) swings
+    between folds because the tuning days are few. B1 was added after seeing the tuned weights of seed 0."""
     parts, weights = [], {}
     for fold in range(3):
-        arms = {g: RUNS / f"e9_{g}_f{fold}.npz" for g in ("none", "learned", "pretrained")}
-        if not all(p.exists() for p in arms.values()):
-            continue
-        z = {g: np.load(p) for g, p in arms.items()}
-        w = weights[fold] = prior_weight(z["none"])
-        d = df.iloc[z["none"]["test_rows"]][["label", "known", "region", "subregion", "unit"]].assign(fold=fold)
-        d["A"] = right(z["none"], "test", None)
-        d["B"], d["B_wrong_place"] = right(z["none"], "test", "loc", w), right(z["none"], "test", "shuffled", w)
-        for arm, g in (("C", "learned"), ("D", "pretrained")):
-            d[arm], d[f"{arm}_hidden"] = right(z[g], "test", "loc"), right(z[g], "test", None)
-            d[f"{arm}_wrong_place"] = right(z[g], "test", "shuffled")
-        for region in ("north", "mid", "gulf"):
-            if (p := RUNS / f"e9_{region}_f{fold}.npz").exists():
-                s = np.load(p)
-                d.loc[d.index[np.isin(z["none"]["test_rows"], s["test_rows"])], "single_region"] = right(s, "test", None)
-        parts.append(d[d.known & (d.region != "Arctic")])
+        for seed, suffix in enumerate(("", "_s1", "_s2")):
+            z = {g: np.load(RUNS / f"e9_{g}_f{fold}{suffix}.npz") for g in ("none", "learned", "pretrained")}
+            w = weights[fold, seed] = prior_weight(z["none"])
+            rows = z["none"]["test_rows"]
+            d = df.iloc[rows][["label", "known", "region", "subregion", "unit"]].assign(row=rows, fold=fold, seed=seed)
+            d["A"], d["B"] = right(z["none"], "test", None), right(z["none"], "test", "loc", w)
+            d["B1"], d["B1_wrong_place"] = right(z["none"], "test", "loc"), right(z["none"], "test", "shuffled")
+            for arm, g in (("C", "learned"), ("D", "pretrained")):
+                d[arm], d[f"{arm}_hidden"] = right(z[g], "test", "loc"), right(z[g], "test", None)
+                d[f"{arm}_wrong_place"] = right(z[g], "test", "shuffled")
+            d["single_region"] = np.nan
+            for region in ("north", "mid", "gulf"):
+                s = np.load(RUNS / f"e9_{region}_f{fold}.npz")  # one seed
+                d.loc[np.isin(rows, s["test_rows"]), "single_region"] = right(s, "test", None).astype(float)
+            parts.append(d[d.known & (d.region != "Arctic")])
     d = pd.concat(parts, ignore_index=True)
+    print("prior weight per (fold, seed):", weights)
+    columns = ["A", "B", "B1", "B1_wrong_place", "C", "C_hidden", "C_wrong_place", "D", "D_hidden", "D_wrong_place", "single_region"]
+    d[columns] = d[columns].astype(float)
+    for name, g in (("all regions", d), ("Gulf", d[d.region == "Gulf"])):
+        n = g[g.seed == 0].label.value_counts()
+        g = g[g.label.map(n) >= MIN_BOXES]
+        print(f"species average per seed, {name}")
+        print((100 * g.groupby(["seed", "label"])[columns[:-1]].mean().groupby("seed").mean()).round(1).to_string())
+    d = d.groupby(["row", "label", "region", "subregion", "unit", "fold"], as_index=False)[columns].mean()
     d.to_csv(RESULTS / "e9_per_box.csv", index=False)
-    print("prior weight per fold:", weights)
-    columns = [c for c in d.columns if c[0] in "ABCD" and c != "region"] + ["single_region"] * ("single_region" in d)
     groups = {"all regions": d, "Gulf": d[d.region == "Gulf"], "Gulf without the gull flight": d[(d.region == "Gulf") & (d.unit != GULL_FLIGHT)],
               **{r: g for r, g in d.groupby("subregion")}}
     out = []
@@ -82,12 +91,12 @@ def e9() -> None:
         boot = bootstrap(common, cols)
         for c in cols:
             q = lambda x: np.percentile(x, [2.5, 97.5]) * 100
-            for metric, base in (("vs_A", "A"), ("vs_B", "B")):
+            for metric, base in (("vs_A", "A"), ("vs_B1", "B1")):
                 boot[metric] = boot[c] - boot[base]
             point = species_mean(common.label, common[c].to_numpy(float))
             out.append({"region": name, "arm": c, "boxes": len(g), "species_n": common.label.nunique(), "flights": g.unit.nunique(),
                         "box": 100 * g[c].astype(float).mean(), "species": 100 * point, "lo": q(boot[c])[0], "hi": q(boot[c])[1],
-                        **{f"{m}{s}": v for m, b in (("vs_A", "A"), ("vs_B", "B")) for s, v in
+                        **{f"{m}{s}": v for m, b in (("vs_A", "A"), ("vs_B1", "B1")) for s, v in
                            (("", 100 * (point - species_mean(common.label, common[b].to_numpy(float)))), ("_lo", q(boot[m])[0]), ("_hi", q(boot[m])[1]))}})
     res = pd.DataFrame(out)
     res.to_csv(RESULTS / "e9_summary.csv", index=False)
@@ -107,7 +116,7 @@ def e10() -> None:
             keep = np.isin(label[at], list(common)) & (df.half.to_numpy()[at] != half)
             new = df[(df.target == target) & (df.half == half)]
             used = new.flight.isin(np.random.default_rng(order).permutation(sorted(new[new.known].flight.unique()))[:budget])
-            for arm, term, weight in ([("A", None, 0), ("B", "loc", w)] if geo == "none" else [("D", "loc", 1)]):
+            for arm, term, weight in ([("A", None, 0), ("B", "loc", w), ("B1", "loc", 1)] if geo == "none" else [("D", "loc", 1)]):
                 ok, val = right(z, "test", term, weight), right(z, "val", term, weight)
                 out.append({"target": target, "arm": arm, "method": method, "half": half, "order": order, "flights": budget,
                             "local_boxes": int(used.sum()), "species": 100 * species_mean(label[at][keep], ok[keep]),
